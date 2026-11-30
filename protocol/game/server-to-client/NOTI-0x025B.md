@@ -106,3 +106,9 @@ BodyLength = 未知（字段集合已知不完整）
 ## 三国活动副本（#506）
 
 **CurrentImplementation。** 复用 A21 静态普查得到的 9 字节形状，依次写 `u32 108`、`u8` 普通线连续通关关数（0–2）、`u32` 当日四图通关掩码（低四位依次对应 `4115–4118`）。三国形状映射参考第三方 v3.3 的 `ThreeKingdomNormalProgressService.BuildState`。答复 [CMD 0x035D](../client-to-server/0x035D.md#三国活动副本506)，活动开放时也随角色次数投影发送。现有登录兼容帧仍保留其调用方式。顺序查询及通关后的帧由自动演练检查，原生菜单如何应用掩码待实机确认。
+
+## A21 静态复核与主线投影
+
+**ClientStatic / Confirmed。** A21 b1 full 镜像基址 `0x00400000`，SHA-256 `E5A34BBFCF5F7DA99A71CBE6C4A7D10DD8ED700C68059F2C7DDAFA3F141C0EE8`。RVA `0x00D6263A / 0x00D62645 / 0x00D6264E` 依次读取 `u32 / u8 / u32`，在 `0x00D6266A` 交给 `0x00698EA0`，它在 `0x0069900F` 按第一项写入 [CMD 0x035D](../client-to-server/0x035D.md) 查询所用的缓存。第一项为序列 key。第二项是进度、第三项是路线掩码的解释来自同版参照。生成区的「恒为 0」对应旧参照发送器，`1870c8586` 查询应答已传状态的 `RouteMask` 并在无状态时写 0。A21 安徒恩路线位在什么状态下变化仍待实测。
+
+**WireCaptured（选角） / CurrentImplementation。** [A21 选角帧清单](../../patterns/data/traces/a21-world-entry-20260823.log#L341) 有一条 9 字节 NOTI `0x025B`。[`ChampionBreakStateMessage`](../../../Server/src/Dfo.Server.Protocol/Game/StateSynchronization/StateSynchronizationMessages.cs) 在选角批次编码三个玩家存储字段；`SequentialDungeonInfoSlice` 当前已覆盖圆桌和三国查询，尚无安徒恩普通／觉醒征伐快照投影。选角帧和 A12 的旧全零样本各自只证明对应场景。
