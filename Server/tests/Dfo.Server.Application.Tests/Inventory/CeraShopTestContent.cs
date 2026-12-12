@@ -3,6 +3,7 @@ using System.Collections.Immutable;
 using Dfo.Server.Abstractions.Content;
 using Dfo.Server.Abstractions.Inventory;
 using Dfo.Server.Application.Inventory;
+using Dfo.Server.Application.PremiumContracts;
 using Dfo.Server.Data.Content;
 using Dfo.Server.Data.Inventory;
 
@@ -59,7 +60,11 @@ internal sealed class CeraShopTestContent : ICeraShopDefinitionSource, IItemPlac
             _ => new(2, 10, new(BusinessInventorySpace.Consumable, 0, 1)),
         };
     }
-    public CeraShopRuleService Rules() => new(this, new ItemPlacementRuleService(this, new NoWearables()), new ItemArrivalRuleService(), new Dfo.Server.Application.Accounts.AccountWalletRuleService(), expansionContent: TestRequired.Absent<Dfo.Server.Abstractions.Content.IInventoryExpansionDefinitionSource>(), expirationRules: TestRequired.NoExpiration, services: TestRequired.Absent<Dfo.Server.Abstractions.Inventory.IServiceItemRewardRuleService>(), participants: CeraShopParticipants.Empty);
+    public CeraShopRuleService Rules() => new(this, new ItemPlacementRuleService(this, new NoWearables()),
+        new ItemArrivalRuleService(), new Dfo.Server.Application.Accounts.AccountWalletRuleService(),
+        expansionContent: TestRequired.Absent<IInventoryExpansionDefinitionSource>(), expirationRules: TestRequired.NoExpiration,
+        services: TestRequired.Absent<IServiceItemRewardRuleService>(),
+        participants: CeraShopParticipants.Empty, contracts: PremiumContractsRegistration.BuiltIn);
     public ValueTask<CeraShopProductDefinition?> GetProductAsync(int id, CancellationToken ct) => ValueTask.FromResult(Products.GetValueOrDefault(id));
     public ValueTask<CeraShopItemDefinition?> GetItemAsync(int id, CancellationToken ct) => ValueTask.FromResult(Items.GetValueOrDefault(id));
     public ValueTask<ItemPlacement?> GetAsync(int id, CancellationToken ct) => ValueTask.FromResult(Placements.GetValueOrDefault(id));

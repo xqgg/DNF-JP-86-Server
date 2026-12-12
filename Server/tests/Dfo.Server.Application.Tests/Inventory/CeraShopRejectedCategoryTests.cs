@@ -4,6 +4,7 @@ using Dfo.Server.Abstractions.Characters;
 using Dfo.Server.Abstractions.Content;
 using Dfo.Server.Abstractions.Inventory;
 using Dfo.Server.Abstractions.Transactions;
+using Dfo.Server.Application.PremiumContracts;
 using Dfo.Server.Application.Transactions;
 using Dfo.Server.Data.Characters;
 using Dfo.Server.Data.Content;
@@ -366,7 +367,8 @@ public sealed class CeraShopRejectedCategoryTests
             new Dfo.Server.Application.Inventory.ItemArrivalRuleService(), new Dfo.Server.Application.Accounts.AccountWalletRuleService(),
             TestRequired.Absent<IInventoryExpansionDefinitionSource>(), TestRequired.NoExpiration,
             TestRequired.Absent<IServiceItemRewardRuleService>((_, _) => ValueTask.FromResult(false)),
-            Dfo.Server.Application.Inventory.CeraShopParticipants.Empty);
+            Dfo.Server.Application.Inventory.CeraShopParticipants.Empty,
+            PremiumContractsRegistration.BuiltIn);
         var input = new CeraShopPurchaseInput(0, gift ? (byte)1 : (byte)0, 0, [CeraShopTestContent.Entry(product)])
             { GiftRecipientName = gift ? "gift3"u8.ToArray() : null };
         return rules.QuoteAsync(input, 85, CeraShopTestContent.Now, default);

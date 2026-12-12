@@ -77,6 +77,22 @@ public sealed class GmInitializationHttpTests
     }
 
     [Fact]
+    public async Task Lethe_contract_is_listed_and_can_be_saved_for_account_initialization()
+    {
+        await using var host = await GmTestHost.StartAsync();
+        var csrf = await GmCeraHttpTests.Login(host);
+        var view = (await host.Client.GetFromJsonAsync<InitializationView>(Prefix))!;
+        Assert.Contains(new InitializationChoice(33, "遗忘之契约"), view.Options.Contracts);
+
+        var contract = new InitialContract(33, 2);
+        using var saved = await host.PostAsync(Prefix + "/account", csrf,
+            new SaveInitializationRequest<AccountInitialization>(view.Account.Revision, Account() with { Contracts = [contract] }));
+        Assert.Equal(HttpStatusCode.OK, saved.StatusCode);
+        var result = (await saved.Content.ReadFromJsonAsync<InitializationDocument<AccountInitialization>>())!;
+        Assert.Equal(contract, Assert.Single(result.Input.Contracts));
+    }
+
+    [Fact]
     public async Task Invalid_snapshots_capacity_and_failed_audit_do_not_replace_the_active_configuration()
     {
         var fault = new GmAuditFault();
