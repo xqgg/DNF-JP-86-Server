@@ -1,4 +1,5 @@
 using Dfo.Server.Abstractions.Accounts;
+using Dfo.Server.Application.PremiumContracts.Features;
 using Dfo.Server.Abstractions.Characters;
 using Dfo.Server.Abstractions.Effects;
 using Dfo.Server.Abstractions.Inventory;
@@ -33,7 +34,7 @@ internal sealed class CharacterSkillRefundService(
         // is active. Honor Lethe contract first in PvE town so River of Lethe (item 3) is neither required nor consumed.
         if (group == SkillGroup.Pve
             && onlineCharacters.StandingOf(session) is not null
-            && await premiums.For(session.AccountId).IsActiveAsync(PremiumServiceType.LetheContract, ct)
+            && await LetheContract.IsActiveAsync(premiums.For(session.AccountId), ct)
                 .ConfigureAwait(false))
         {
             var captured = await letheContracts.EnsureCapturedOnActivationAsync(

@@ -1,7 +1,6 @@
 using Dfo.Server.Application.Events;
 using Dfo.Server.Application.Administration;
 using Dfo.Server.Abstractions.Benefits;
-using Dfo.Server.Data.Accounts;
 using Dfo.Server.Abstractions.Authentication;
 using Dfo.Server.Abstractions.Networking;
 using Dfo.Server.Data.Authentication;
@@ -74,8 +73,6 @@ internal static class DungeonDropsRegistration
         services.TryAddSingleton<EpicLootRuleService>();
         services.TryAddSingleton<IEpicLootDomainService, EpicLootDomainService>();
         services.TryAddEnumerable(ServiceDescriptor.Singleton<IGameplayBenefitSource<DungeonCellCreationContext>, LuckySharedDropBenefits>());
-        services.TryAddEnumerable(ServiceDescriptor.Singleton<IGameplayBenefitSource<MonsterDropContext>, GrowthBossDropBenefits>());
-        services.TryAddEnumerable(ServiceDescriptor.Singleton<IGameplayBenefitSource<AccountId>, QuestHelperDropBenefits>());
         services.TryAddSingleton<MonsterDropDomainService>();
         services.TryAddSingleton<IMonsterDropDomainService>(services =>
             services.GetRequiredService<MonsterDropDomainService>());

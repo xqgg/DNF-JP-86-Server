@@ -1,4 +1,6 @@
 using System.Collections.Frozen;
+using Dfo.Server.Abstractions.Benefits;
+using Microsoft.Extensions.DependencyInjection;
 using System.Collections.Immutable;
 using Dfo.Server.Abstractions.Accounts;
 using Dfo.Server.Abstractions.Persistence;
@@ -15,7 +17,8 @@ internal sealed record ContractAction(ContractActionId Id, ImmutableArray<Contra
 
 internal sealed record ContractDefinition(ContractId Id, PremiumServiceType Service,
     int? ServiceSlot = null, string? InitializationName = null, bool SoldDirectly = false,
-    PremiumBenefit? Benefit = null, ImmutableArray<ContractAction> Actions = default)
+    PremiumBenefit? Benefit = null, ImmutableArray<ContractAction> Actions = default,
+    ImmutableArray<ServiceDescriptor> Contributions = default)
 {
     public int ExpiryKey => (int)Service;
 }
@@ -28,6 +31,7 @@ internal sealed class ContractRegistry
     private readonly FrozenDictionary<ContractActionKey, ContractAction> byAction;
     public FrozenDictionary<int, ContractDefinition> ByExpiry { get; }
     public FrozenDictionary<ContractId, ContractDefinition> ById { get; }
+    public ImmutableArray<ServiceDescriptor> Contributions { get; }
     public ImmutableArray<(byte Slot, string Key)> DisplayCounters { get; }
 
     public ContractRegistry(IEnumerable<ContractDefinition> definitions)
@@ -39,6 +43,7 @@ internal sealed class ContractRegistry
         var actions = new Dictionary<ContractActionKey, ContractAction>();
         var counters = new HashSet<string>(StringComparer.Ordinal) { Features.QuestHelperContract.PuppetCheck };
         var display = new Dictionary<byte, string>();
+        var contributions = new Dictionary<(Type, Type), ServiceDescriptor>();
         foreach (var definition in definitions)
         {
             var id = definition.Id;
@@ -55,6 +60,24 @@ internal sealed class ContractRegistry
             else if (definition.ExpiryKey > 127) throw Invalid("ordinary premium type");
             if (definition.Benefit is { } benefit && !benefits.TryAdd(benefit, definition.Service))
                 throw Invalid("benefit");
+            if (!definition.Contributions.IsDefaultOrEmpty)
+            {
+                var activation = false;
+                foreach (var contribution in definition.Contributions)
+                {
+                    var service = contribution.ServiceType;
+                    var isActivation = service == typeof(IContractActivationParticipant);
+                    var isBenefit = service.IsConstructedGenericType
+                        && service.GetGenericTypeDefinition() == typeof(IGameplayBenefitSource<>);
+                    if ((!isBenefit && !isActivation) || (activation && isActivation)
+                        || contribution.IsKeyedService || contribution.Lifetime != ServiceLifetime.Singleton
+                        || contribution.ImplementationType is not { IsAbstract: false } implementation
+                        || !service.IsAssignableFrom(implementation)
+                        || !contributions.TryAdd((service, implementation), contribution))
+                        throw Invalid($"contribution {service.Name}");
+                    activation |= isActivation;
+                }
+            }
             if (definition.Actions.IsDefaultOrEmpty) continue;
             foreach (var action in definition.Actions)
             {
@@ -74,6 +97,7 @@ internal sealed class ContractRegistry
                      || !display.TryAdd(checked((byte)index), key))) throw Invalid("display counter");
             }
         }
+        Contributions = [.. contributions.Values];
         ById = ids.ToFrozenDictionary();
         ByExpiry = expiries.ToFrozenDictionary();
         bySlot = slots.ToFrozenDictionary();

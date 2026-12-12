@@ -1,5 +1,6 @@
 using System.Collections.Immutable;
 using Dfo.Server.Abstractions.Accounts;
+using Dfo.Server.Application.PremiumContracts.Features;
 using Dfo.Server.Abstractions.Channel;
 using Dfo.Server.Abstractions.Characters;
 using Dfo.Server.Abstractions.Persistence;
@@ -64,7 +65,7 @@ internal sealed class LetheContractDomainService(
     {
         RequireTransaction();
         var characterId = character.Identity.CharacterId;
-        var active = await premiums.For(accountId).IsActiveAsync(PremiumServiceType.LetheContract, cancellationToken)
+        var active = await LetheContract.IsActiveAsync(premiums.For(accountId), cancellationToken)
             .ConfigureAwait(false);
         if (active)
         {
@@ -122,8 +123,7 @@ internal sealed class LetheContractDomainService(
             return new(LetheContractResetRejection.TownPveOnly);
 
         var now = clock.GetUtcNow();
-        var active = await premiums.For(session.AccountId)
-            .IsActiveAsync(PremiumServiceType.LetheContract, cancellationToken).ConfigureAwait(false);
+        var active = await LetheContract.IsActiveAsync(premiums.For(session.AccountId), cancellationToken).ConfigureAwait(false);
         if (!active)
         {
             if (await RestoreSnapshotsCoreAsync(session.AccountId, session.CharacterId, cancellationToken)
@@ -155,7 +155,7 @@ internal sealed class LetheContractDomainService(
         RequireTransaction();
         if (!sessions.IsInWorld(session))
             return new(false);
-        if (await premiums.For(session.AccountId).IsActiveAsync(PremiumServiceType.LetheContract, cancellationToken)
+        if (await LetheContract.IsActiveAsync(premiums.For(session.AccountId), cancellationToken)
                 .ConfigureAwait(false))
             return new(false);
 

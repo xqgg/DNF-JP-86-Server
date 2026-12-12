@@ -164,8 +164,11 @@ internal sealed class GrantOpeningVirtualEffectHandler(ICharacterContainerDomain
 
 internal sealed class SetOpeningPremiumEffectHandler(
     IPremiumServiceDomainService premiums,
-    ILetheContractDomainService letheContracts) : OpeningEffectHandler<SetOpeningPremiumEffect>
+    IEnumerable<IContractActivationParticipant> participants) : OpeningEffectHandler<SetOpeningPremiumEffect>
 {
+    private readonly IReadOnlyDictionary<PremiumServiceType, IContractActivationParticipant> activations =
+        participants.ToDictionary(x => x.Service);
+
     public override ValueTask ValidateAsync(EffectExecutionContext context, SetOpeningPremiumEffect effect, CancellationToken ct)
     {
         if (!ContractTermRuleService.CanExtend(effect.Type) || effect.ExpectedExpiry < 0
@@ -183,8 +186,8 @@ internal sealed class SetOpeningPremiumEffectHandler(
     {
         context.Footprint.DemandEffects(context.Owner);
         await premiums.For(context.AccountId).SetExpiryAsync(effect.Type, effect.ExpectedExpiry, effect.NextExpiry, ct).ConfigureAwait(false);
-        var captured = effect.Type == PremiumServiceType.LetheContract
-            ? await letheContracts.EnsureCapturedOnActivationAsync(context.AccountId, context.CharacterId, ct).ConfigureAwait(false)
+        var captured = activations.TryGetValue(effect.Type, out var activation)
+            ? await activation.CapturePagesAsync(new(context.AccountId, context.CharacterId), ct).ConfigureAwait(false)
             : [];
         return new OpeningPremiumChange(new((int)effect.Type, effect.NextExpiry), new(null, effect.Reward.ItemId, effect.Reward.Count, 0, 0, 0), captured);
     }

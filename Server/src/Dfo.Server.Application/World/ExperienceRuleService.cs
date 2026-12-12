@@ -5,6 +5,7 @@ using Dfo.Server.Abstractions.Channel;
 using Dfo.Server.Abstractions.Content;
 using Dfo.Server.Abstractions.Quests;
 using Dfo.Server.Abstractions.World;
+using Dfo.Server.Application.PremiumContracts.Features;
 using Dfo.Server.Data.Accounts;
 
 namespace Dfo.Server.Application.World;
@@ -86,12 +87,9 @@ internal sealed class ExperienceRuleService(
     {
         var found = ImmutableArray.CreateBuilder<GameplayBenefit>();
         ExperienceBonusRules.FromAccountEntitlements(entries, at, occasion, entitlements, found);
-        var growth = entries.SingleOrDefault(item => item.PremiumType == (int)PremiumServiceType.GrowthContract);
-        if (occasion is ExperienceEvent.MonsterKill or ExperienceEvent.DungeonClear
-            && growth is { } term && term.ExpiresAtUnixSeconds > at.ToUnixTimeSeconds()
-            && premiumRules.GrowthExperienceBonusRate is > 0 and var growthRate)
-            found.Add(DungeonExperienceBenefits.Entry("growth-contract", "growth contract", 200, occasion,
-                growthRate, ExperienceBonusKind.GrowthContract, DateTimeOffset.FromUnixTimeSeconds(term.ExpiresAtUnixSeconds)));
+        if (GrowthContract.ExperienceExpiry(entries, at, occasion) is { } expiry
+            && GrowthContract.ExperienceContribution(occasion, expiry, premiumRules.GrowthExperienceBonusRate) is { } growth)
+            found.Add(growth);
         if (occasion == ExperienceEvent.DungeonClear && blackDiamond > 0)
             found.Add(DungeonExperienceBenefits.Entry("black-diamond", "black diamond", 400, occasion,
                 blackDiamond, ExperienceBonusKind.BlackDiamond, basis: ExperienceBonusBasis.BaseAndClearRank));

@@ -12,8 +12,6 @@ public enum PremiumBenefit { LearnSkillsEarly, EquipItemsEarly, FreeWeaknessReco
 public interface IPremiumServiceDomainService
 {
     IAccountPremiumServices For(AccountId accountId);
-    ValueTask<int> GetBossEquipmentDropBonusPercentAsync(IReadOnlyList<AccountId> participants,
-        CancellationToken cancellationToken);
 }
 
 public interface IAccountPremiumServices
@@ -28,7 +26,6 @@ public interface IAccountPremiumServices
     ValueTask SetExpiryAsync(PremiumServiceType type, long expectedExpiry, long nextExpiry, CancellationToken cancellationToken);
     ValueTask<IReadOnlyList<AccountPremiumEntryState>> ReadAsync(CancellationToken cancellationToken);
     ValueTask<ushort> GetExtraFatigueAsync(CancellationToken cancellationToken);
-    ValueTask<double> GetExperienceBonusRateAsync(CancellationToken cancellationToken);
     ValueTask<double> GetBlackDiamondExperienceBonusRateAsync(CancellationToken cancellationToken);
     ValueTask<bool> IsActiveAsync(PremiumServiceType type, CancellationToken cancellationToken);
     ValueTask<bool> HasBenefitAsync(PremiumBenefit benefit, CancellationToken cancellationToken);

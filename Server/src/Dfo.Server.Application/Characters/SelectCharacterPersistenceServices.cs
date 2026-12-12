@@ -2,6 +2,7 @@ using Dfo.Server.Abstractions.Accounts;
 using Dfo.Server.Abstractions.Characters;
 using Dfo.Server.Abstractions.Content;
 using Dfo.Server.Abstractions.Persistence;
+using Dfo.Server.Application.PremiumContracts.Features;
 using Dfo.Server.Data.Accounts;
 using Dfo.Server.Data.Characters;
 
@@ -28,19 +29,9 @@ internal sealed class ExpertSkillContractReconciliationService(
         IReadOnlyDictionary<int, byte> freeBaseline,
         CancellationToken cancellationToken)
     {
-        if (overSkillPremiumTypes.Count == 0)
-        {
+        if (!await ExpertSkillContract.RequiresReconciliationAsync(
+                premiums, accountId, overSkillPremiumTypes, cancellationToken).ConfigureAwait(false))
             return false;
-        }
-
-        var account = premiums.For(accountId);
-        var held = await account.ReadAsync(cancellationToken).ConfigureAwait(false);
-        var types = held.Where(row => overSkillPremiumTypes.Contains(row.PremiumType))
-            .Select(row => row.PremiumType).Distinct().ToArray();
-        if (types.Length == 0) return false;
-        foreach (var type in types)
-            if (await account.IsActiveAsync((PremiumServiceType)type, cancellationToken).ConfigureAwait(false))
-                return false;
 
         if (await characters.FindOwnerAsync(characterId, cancellationToken).ConfigureAwait(false)
             != accountId)

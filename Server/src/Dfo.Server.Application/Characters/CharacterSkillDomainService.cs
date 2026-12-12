@@ -4,6 +4,7 @@ using Dfo.Server.Abstractions.Characters;
 using Dfo.Server.Abstractions.Effects;
 using Dfo.Server.Abstractions.Persistence;
 using Dfo.Server.Abstractions.Transactions;
+using Dfo.Server.Application.PremiumContracts.Features;
 using Dfo.Server.Data.Characters;
 using Dfo.Server.Data.World;
 
@@ -138,9 +139,9 @@ internal sealed class CharacterSkillDomainService(
         var current = page.Skills;
         if (current.Select(skill => skill.SkillId).Distinct().Count() != current.Count)
             return new(CharacterSkillLearningRejection.IncompleteLedger);
-        var learningLevel = facts.Level;
-        if (await premiums.For(session.AccountId).HasBenefitAsync(PremiumBenefit.LearnSkillsEarly, ct).ConfigureAwait(false))
-            learningLevel = checked(learningLevel + premiumRules.LevelAllowance(PremiumBenefit.LearnSkillsEarly));
+        var allowance = await ExpertSkillContract.LearningAllowanceAsync(premiums.For(session.AccountId), premiumRules, ct)
+            .ConfigureAwait(false);
+        var learningLevel = checked(facts.Level + allowance);
         if (changes.Any(change => change.Refund != 0))
             return await refunds.ApplyAsync(session, group, build, changes, facts, current, learningLevel, footprint, ct)
                 .ConfigureAwait(false);

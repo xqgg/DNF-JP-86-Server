@@ -14,7 +14,7 @@ public sealed class ContractRegistryTests
     {
         var services = new Microsoft.Extensions.DependencyInjection.ServiceCollection();
         services.AddPremiumContracts();
-        var registry = (ContractRegistry)Assert.Single(services).ImplementationInstance!;
+        var registry = (ContractRegistry)Assert.Single(services, x => x.ServiceType == typeof(ContractRegistry)).ImplementationInstance!;
         Assert.Equal(new[] { 22, 27, 84, 97 }, registry.ByExpiry.Values.Where(x => x.SoldDirectly).Select(x => x.ExpiryKey).Order());
         Assert.Equal(new[] { 22, 27, 33, 84, 97 }, registry.ByExpiry.Values.Where(x => x.InitializationName != null).Select(x => x.ExpiryKey).Order());
         for (var i = 0; i < 8; ++i) Assert.Equal(580 + i, registry.ForSlot(i).ExpiryKey);
@@ -47,6 +47,8 @@ public sealed class ContractRegistryTests
         var action = first.Actions.Single();
         void Reject(ContractDefinition invalid) =>
             Assert.Throws<InvalidOperationException>(() => new ContractRegistry([first, invalid]));
+        var activation = LetheContract.Definition.Contributions.Single();
+        Reject(other with { Contributions = [activation, activation] });
         Reject(other with { Id = first.Id });
         Reject(other with { Service = first.Service });
         Reject(other with { ServiceSlot = 6 });

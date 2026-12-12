@@ -33,7 +33,19 @@ internal static class PremiumContractsRegistration
 
     internal static void AddPremiumContracts(this IServiceCollection services)
     {
-        Validate(BuiltIn);
-        services.AddSingleton(BuiltIn);
+        services.AddPremiumContracts(BuiltIn);
+    }
+
+    internal static void AddPremiumContracts(this IServiceCollection services, ContractRegistry registry)
+    {
+        Validate(registry);
+        services.AddSingleton(registry);
+        foreach (var descriptor in registry.Contributions)
+        {
+            if (services.Any(x => x.ServiceType == descriptor.ServiceType && !x.IsKeyedService
+                && x.ImplementationType == descriptor.ImplementationType))
+                throw new InvalidOperationException($"Duplicate contract contribution {descriptor.ImplementationType}.");
+            services.Add(descriptor);
+        }
     }
 }

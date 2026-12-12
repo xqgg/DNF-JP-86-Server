@@ -3,11 +3,14 @@ using Dfo.Server.Testing;
 using System.Collections.Immutable;
 using Dfo.Server.Abstractions.Content;
 using Dfo.Server.Abstractions.World;
+using Dfo.Server.Application.Benefits;
+using Dfo.Server.Application.Tests.Characters;
 using Dfo.Server.Application.Tests.Support;
 using Dfo.Server.Application.World;
 using Dfo.Server.Data.Accounts;
 using Dfo.Server.Data.Characters;
 using Microsoft.Extensions.Logging.Abstractions;
+using Microsoft.Extensions.DependencyInjection;
 
 namespace Dfo.Server.Application.Tests.World;
 
@@ -53,32 +56,47 @@ public sealed partial class MonsterDropDomainServiceTests
                 : [];
     }
 
-    private sealed class NoGrowthPremiums(int bonus = 0) : Dfo.Server.Abstractions.Accounts.IPremiumServiceDomainService
-    {
-        public Dfo.Server.Abstractions.Accounts.IAccountPremiumServices For(AccountId id) => throw new NotSupportedException();
-        public int Queries { get; private set; }
-        public ValueTask<int> GetBossEquipmentDropBonusPercentAsync(IReadOnlyList<AccountId> participants, CancellationToken token)
-        {
-            Queries++;
-            return ValueTask.FromResult(bonus);
-        }
-    }
-
     [Fact]
-    public async Task Generation_passes_premium_bonus_only_for_ordinary_bosses()
+    public async Task Ordinary_boss_equipment_bonus_counts_active_participants_at_generation_time()
     {
-        var premiums = new NoGrowthPremiums(27);
+        await using var storage = new LearningFixture(configure: services =>
+            services.AddSingleton<IPremiumServiceDefinitionSource>(new ShopFixtureContent()));
+        await storage.SeedAsync();
+
         var independent = new RecordingIndependent();
         var service = new MonsterDropDomainService(new RecordingDropRules(), new NoDropRateAdjustment(), new NoQuestDrops(),
             NullLogger<MonsterDropDomainService>.Instance, new NoWorldDrops(), new NoDeclaredDrops(),
-            new NoExtraDrops(), independent, TestGameplayBenefits.Query(new GrowthBossDropBenefits(premiums)), CurrentCharacterStub.Domain(), dimensions: TestRequired.Absent<Dfo.Server.Abstractions.World.IDimensionDungeonRuleService>(), materialization: new DropMaterializationRuleService(DropMaterializationProtocolCapabilities.Limits), []);
-        await service.GenerateGroundAsync(17, Kill(Run(), rank:3), default);
-        Assert.Equal(27, independent.Bonus);
-        await service.GenerateGroundAsync(17, Kill(Run(), rank:0), default);
-        Assert.Equal(0, independent.Bonus);
-        await service.GenerateGroundAsync(17, Kill(Run(), rank:3) with {SourceType=IndependentDropSourceType.APC}, default);
-        Assert.Equal(0, independent.Bonus);
-        Assert.Equal(1, premiums.Queries);
+            new NoExtraDrops(), independent, storage.Services.GetRequiredService<GameplayBenefitsQuery<MonsterDropContext>>(),
+            CurrentCharacterStub.Domain(), TestRequired.Absent<IDimensionDungeonRuleService>(),
+            new DropMaterializationRuleService(DropMaterializationProtocolCapabilities.Limits), []);
+
+        var run = Run();
+        var boss = Kill(run, rank: 3);
+        await AssertBonusAsync(boss, 0);
+        storage.Sql("INSERT INTO account_premiums(account_id,premium_type,end_time) VALUES(1,84,4000000000)");
+        await AssertBonusAsync(Kill(run, rank: 3, partyMemberCount: 2), 20);
+
+        // Each character counts, including characters on the same account.
+        var expected = new[] { 23, 27, 30 };
+        for (var index = 0; index < expected.Length; index++)
+        {
+            var partyBoss = Kill(run, rank: 3, partyMemberCount: index + 2);
+            await AssertBonusAsync(partyBoss with
+            {
+                Participants = [..partyBoss.Participants.Select(p => p with { AccountId = new(1) })],
+            }, expected[index]);
+        }
+
+        await AssertBonusAsync(boss with { MonsterRank = 0 }, 0);
+        await AssertBonusAsync(boss with { SourceType = IndependentDropSourceType.APC }, 0);
+        storage.Sql("UPDATE account_premiums SET end_time=1");
+        await AssertBonusAsync(boss, 0);
+
+        async Task AssertBonusAsync(MonsterDropContext context, int percent)
+        {
+            await service.GenerateGroundAsync(17, context, default);
+            Assert.Equal(percent, independent.Bonus);
+        }
     }
     [Fact]
     public async Task Independent_level_is_read_per_generation_and_only_for_a_declared_source()

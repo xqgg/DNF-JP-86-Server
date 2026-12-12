@@ -13,17 +13,6 @@ internal sealed class PremiumServiceDomainService(IAccountPremiumTable table,
 {
     private readonly bool blackDiamondEnabled = settings.GetConfig<bool>("Premium:BlackDiamondEnabled");
     private readonly ushort blackDiamondExtraFatigue = settings.GetConfig<ushort>("Premium:BlackDiamondExtraFatigue");
-    public async ValueTask<int> GetBossEquipmentDropBonusPercentAsync(IReadOnlyList<AccountId> participants,
-        CancellationToken cancellationToken)
-    {
-        if (participants.Count is < 1 or > 4) throw new ArgumentOutOfRangeException(nameof(participants));
-        var count = 0;
-        foreach (var account in participants)
-            if (await For(account).IsActiveAsync(PremiumServiceType.GrowthContract, cancellationToken).ConfigureAwait(false))
-                count++;
-        return rules.GrowthBossEquipmentBonusPercent(count);
-    }
-
     public IAccountPremiumServices For(AccountId accountId)
     {
         ArgumentOutOfRangeException.ThrowIfNegativeOrZero(accountId.Value);
@@ -71,10 +60,6 @@ internal sealed class PremiumServiceDomainService(IAccountPremiumTable table,
 
         public ValueTask<double> GetBlackDiamondExperienceBonusRateAsync(CancellationToken cancellationToken) =>
             ValueTask.FromResult(blackDiamondEnabled ? rules.BlackDiamondExperienceBonusRate : 0d);
-
-        public async ValueTask<double> GetExperienceBonusRateAsync(CancellationToken cancellationToken) =>
-            await IsActiveAsync(PremiumServiceType.GrowthContract, cancellationToken).ConfigureAwait(false)
-                ? rules.GrowthExperienceBonusRate : 0;
 
         public async ValueTask<bool> IsActiveAsync(PremiumServiceType type, CancellationToken cancellationToken)
         {
