@@ -155,6 +155,8 @@ public sealed class ExperienceBonusDomainServiceTests
         public IReadOnlyList<int> QuestHelperMinimumDropRates => throw new NotSupportedException();
         public int DrawQuestHelperBonusCount(ulong seed) => throw new NotSupportedException();
         public int DoublePotDailyLimit => throw new NotSupportedException();
+        public int DoublePotTotalDailyLimit => throw new NotSupportedException();
+        public int DoublePotRenewedUsage(int totalUsed) => throw new NotSupportedException();
         public bool SupportsDoublePot(int itemId) => throw new NotSupportedException();
         public int FreeWeaknessDailyLimit => throw new NotSupportedException();
         public int DungeonBuffDailyLimit => throw new NotSupportedException();

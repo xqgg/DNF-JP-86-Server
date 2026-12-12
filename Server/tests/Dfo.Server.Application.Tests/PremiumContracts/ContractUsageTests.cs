@@ -1,3 +1,4 @@
+using System.Reflection;
 using Dfo.Server.Abstractions.Accounts;
 using Dfo.Server.Abstractions.Persistence;
 using Dfo.Server.Abstractions.PremiumContracts;
@@ -183,7 +184,7 @@ public sealed class ContractUsageTests
     {
         const PremiumServiceType service = (PremiumServiceType)120;
         ContractAction Reset(string name) => new(new(name), [new(name, _ => 3)],
-            OnPurchase: facts => [new(foreign && name == "second" ? AutoRepairContract.Counter : name,
+            OnPurchase: (_, facts) => [new(foreign && name == "second" ? AutoRepairContract.Counter : name,
                 facts.Single().Row, 0)]);
         var registry = new ContractRegistry([.. PremiumContractsRegistration.BuiltIn.ById.Values,
             new(new("trial"), service, Actions: [Reset("first"), Reset("second")])]);
@@ -202,6 +203,41 @@ public sealed class ContractUsageTests
         });
         Assert.Equal(foreign ? 0 : 2, shop.Scalar("SELECT COUNT(*) FROM character_daily_counters"));
         Assert.Equal(foreign ? 0 : 1, shop.Scalar(QuotaEvents));
+    }
+
+    [Fact]
+    public async Task Double_pot_uses_the_registered_rule_service_for_both_limits_and_renewal()
+    {
+        var rules = DispatchProxy.Create<IPremiumServiceRuleService, DoublePotRulesProbe>();
+        using var shop = new ShopFixture(services => services.AddSingleton(rules));
+        var at = shop.Clock.GetUtcNow();
+        shop.Sql($"""
+            INSERT INTO character_daily_counters(character_id,counter_key,value,last_consumed_at)
+            VALUES(1,'{DoublePotContract.Counter}',2,{at.ToUnixTimeMilliseconds()}),
+                  (1,'{DoublePotContract.TotalCounter}',9,{at.ToUnixTimeMilliseconds()});
+            """);
+        var usage = shop.Services.GetRequiredService<IPremiumServiceUsageDomainService>();
+        var scope = shop.Services.GetRequiredService<DomainTransactionScope>();
+        await TestGameplay.RunAsync(shop.Services, async () =>
+        {
+            await using var tx = scope.Begin();
+            await usage.OnPurchasedAsync(Subject, [PremiumServiceType.DoublePot], default);
+            var view = await usage.ReadActionAsync(Subject, DoublePotContract.Use, at, default);
+            Assert.Contains(new CounterUsage(DoublePotContract.TotalCounter, 9, 17), view.Counters);
+            Assert.Contains(new CounterUsage(DoublePotContract.Counter, 3, 5), view.Counters);
+            await tx.CommitAsync(default);
+        });
+    }
+
+    public class DoublePotRulesProbe : DispatchProxy
+    {
+        protected override object Invoke(MethodInfo? targetMethod, object?[]? args) => targetMethod?.Name switch
+        {
+            "get_" + nameof(IPremiumServiceRuleService.DoublePotDailyLimit) => 5,
+            "get_" + nameof(IPremiumServiceRuleService.DoublePotTotalDailyLimit) => 17,
+            nameof(IPremiumServiceRuleService.DoublePotRenewedUsage) when args is [9] => 3,
+            _ => throw new NotSupportedException(targetMethod?.Name)
+        };
     }
 
     private static void GrantAutoRepair(ShopFixture shop, DateTimeOffset expiry) =>

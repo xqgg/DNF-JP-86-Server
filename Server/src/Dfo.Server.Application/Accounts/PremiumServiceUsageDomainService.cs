@@ -129,7 +129,7 @@ internal sealed class PremiumServiceUsageDomainService(IPremiumServiceDomainServ
             {
                 if (action.OnPurchase is not { } renew) continue;
                 var facts = await ReadCountersAsync(subject.Character, action, at, ct).ConfigureAwait(false);
-                foreach (var change in renew(facts))
+                foreach (var change in renew(rules, facts))
                 {
                     var fact = facts.SingleOrDefault(x => x.Usage.Key == change.Key);
                     if (fact is null || fact.Row != change.Expected || fact.Row?.LastConsumedAt > at

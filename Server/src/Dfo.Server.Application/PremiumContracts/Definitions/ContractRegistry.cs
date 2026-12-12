@@ -15,7 +15,7 @@ internal sealed record CounterFact(PremiumServiceUsageRow? Row, CounterUsage Usa
 
 internal sealed record ContractAction(ContractActionId Id, ImmutableArray<ContractCounter> Counters,
     string? DisplayCounter = null,
-    Func<ImmutableArray<CounterFact>, ImmutableArray<ContractDebit>>? OnPurchase = null);
+    Func<IPremiumServiceRuleService, ImmutableArray<CounterFact>, ImmutableArray<ContractDebit>>? OnPurchase = null);
 
 internal sealed record ContractContribution(string? Source, ServiceDescriptor Descriptor)
 {

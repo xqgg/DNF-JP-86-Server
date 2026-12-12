@@ -5,6 +5,8 @@ public interface IPremiumServiceRuleService
     IReadOnlyList<int> QuestHelperMinimumDropRates { get; }
     int DrawQuestHelperBonusCount(ulong seed);
     int DoublePotDailyLimit { get; }
+    int DoublePotTotalDailyLimit { get; }
+    int DoublePotRenewedUsage(int totalUsed);
     bool SupportsDoublePot(int itemId);
     int FreeWeaknessDailyLimit { get; }
     int DungeonBuffDailyLimit { get; }
