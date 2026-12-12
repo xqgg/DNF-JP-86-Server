@@ -127,6 +127,51 @@ public sealed class FinishQuestPayloadCodecTests
         Assert.Equal(71, body.Length);
     }
 
+    [Fact]
+    public void Encode_WritesEquipmentDurabilityAndValueInRewardEntries()
+    {
+        var body = FinishQuestPayloadCodec.Encode(
+            new FinishQuestAcknowledgement(
+                true,
+                1016,
+                0x04,
+                101,
+                [
+                    new FinishedQuestItem(4, 10088609, 3),
+                    new FinishedQuestItem(10, 100260012, 0x13572468u, Durability: 20),
+                ],
+                0x6A902D45,
+                0));
+
+        using var reader = new BinaryReader(new MemoryStream(body));
+        Assert.Equal(1, reader.ReadByte());
+        Assert.Equal((ushort)1016, reader.ReadUInt16());
+        Assert.Equal(0x04, reader.ReadByte());
+        Assert.Equal(101u, reader.ReadUInt32());
+        Assert.Equal(0u, reader.ReadUInt32());
+        Assert.Equal(0, reader.ReadByte()); // chain 0
+        Assert.Equal(2, reader.ReadByte()); // item count
+
+        // Stackable reward
+        Assert.Equal((ushort)4, reader.ReadUInt16());
+        Assert.Equal(10088609u, reader.ReadUInt32());
+        Assert.Equal(3u, reader.ReadUInt32());
+        Assert.Equal(0, reader.ReadByte());
+        Assert.Equal((ushort)0, reader.ReadUInt16());
+        Assert.Equal(0x6A902D45u, reader.ReadUInt32());
+        Assert.Equal((ushort)0, reader.ReadUInt16());
+
+        // Equipment reward with non-zero instance value and durability
+        Assert.Equal((ushort)10, reader.ReadUInt16());
+        Assert.Equal(100260012u, reader.ReadUInt32());
+        Assert.Equal(0x13572468u, reader.ReadUInt32());
+        Assert.Equal(0, reader.ReadByte());
+        Assert.Equal((ushort)20, reader.ReadUInt16());
+        Assert.Equal(0x6A902D45u, reader.ReadUInt32());
+        Assert.Equal((ushort)0, reader.ReadUInt16());
+        Assert.Equal(reader.BaseStream.Length, reader.BaseStream.Position);
+    }
+
     /// <summary>A completion that hands nothing over is the fourteen-byte head alone.</summary>
     [Fact]
     public void Encode_WritesTheHeadAloneWhenNothingWasHandedOver()

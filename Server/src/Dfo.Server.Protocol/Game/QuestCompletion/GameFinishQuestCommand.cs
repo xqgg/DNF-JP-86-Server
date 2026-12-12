@@ -372,14 +372,34 @@ public sealed class GameFinishQuestCommandHandler(
                                 checked((uint)change.Consumed)));
                         break;
                     case Dfo.Server.Abstractions.Effects.BasicCharacterItemChange basic:
-                        items.AddRange(basic.Additions.Select(x => new FinishedQuestItem(checked((ushort)A21InventoryLayout.ToGameSlot(x.Slot).Index),
-                            (uint)((Dfo.Server.Abstractions.Effects.GrantBasicCharacterItemEffect)applied.Effect).ItemId, checked((uint)x.Count))));
-                        foreach (var addition in basic.Additions.Where(x => x.Slot.Space == BusinessInventorySpace.SharedMaterial))
+                        var itemId = (uint)((Dfo.Server.Abstractions.Effects.GrantBasicCharacterItemEffect)applied.Effect).ItemId;
+                        foreach (var addition in basic.Additions)
                         {
-                            var bound = inventorySlots.Find(command.CharacterId, addition.Slot)!;
-                            var held = await bound.Container.GetAsync(bound.Slot.Index, cancellationToken).ConfigureAwait(false)
-                                ?? throw new InvalidDataException("Shared reward disappeared before commit.");
-                            account.Add(new(A21InventoryLayout.ToGameSlot(addition.Slot).Index, held.ItemId, held.Count));
+                            var wireSlot = checked((ushort)A21InventoryLayout.ToGameSlot(addition.Slot).Index);
+                            var wireValue = checked((uint)addition.Count);
+                            ushort durability = 0;
+                            if (addition.Slot.Space != BusinessInventorySpace.VirtualResource
+                                && inventorySlots.Find(command.CharacterId, addition.Slot) is { } bound)
+                            {
+                                var held = await bound.Container.GetAsync(bound.Slot.Index, cancellationToken).ConfigureAwait(false);
+                                if (held is not null)
+                                {
+                                    durability = held.Snapshot.Durability;
+                                    if (held.Snapshot.Type == ItemTraits.Equipment && held.Snapshot.InstanceValue > 0)
+                                        wireValue = checked((uint)held.Snapshot.InstanceValue);
+                                    if (addition.Slot.Space == BusinessInventorySpace.SharedMaterial)
+                                        account.Add(new(wireSlot, held.ItemId, held.Count));
+                                }
+                                else if (addition.Slot.Space == BusinessInventorySpace.SharedMaterial)
+                                {
+                                    throw new InvalidDataException("Shared reward disappeared before commit.");
+                                }
+                            }
+                            else if (addition.Slot.Space == BusinessInventorySpace.SharedMaterial)
+                            {
+                                throw new InvalidDataException("Shared reward disappeared before commit.");
+                            }
+                            items.Add(new FinishedQuestItem(wireSlot, itemId, wireValue, durability));
                         }
                         break;
                     case Dfo.Server.Abstractions.Effects.QuestRewardGoldChange gold when gold.After > gold.Before:

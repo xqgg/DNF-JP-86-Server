@@ -113,6 +113,88 @@ public sealed class MonsterDeathCodecTests
         Assert.Equal(9, BinaryPrimitives.ReadUInt16LittleEndian(body.AsSpan(3 + 48 + 44)));
     }
 
+    [Fact]
+    public void An_equipment_drop_carries_its_instance_value_and_durability()
+    {
+        const uint instance = 0x12345678u;
+        var body = MonsterDeathPayloadCodec.EncodeMonsterDeath(
+            new MonsterDeathNotification(
+                38088,
+                [
+                    new MonsterDrop(
+                        5,
+                        new RolledDrop(114000088, 1, DropRarity.Epic, DropItemKind.Equipment, Durability: 45)),
+                ],
+                Owner: 3,
+                Instance: instance));
+
+        Assert.Equal(55, body.Length);
+        var record = body.AsSpan(3, MonsterDeathPayloadCodec.DropRecordLength);
+        Assert.Equal((ushort)5, BinaryPrimitives.ReadUInt16LittleEndian(record));
+        Assert.Equal(114000088, BinaryPrimitives.ReadInt32LittleEndian(record[2..]));
+        Assert.Equal(0, record[6]);
+        Assert.Equal(instance, BinaryPrimitives.ReadUInt32LittleEndian(record[7..]));
+        Assert.Equal((ushort)45, BinaryPrimitives.ReadUInt16LittleEndian(record[11..]));
+        Assert.Equal(0, record[13]);
+        Assert.Equal((ushort)0, BinaryPrimitives.ReadUInt16LittleEndian(record[14..]));
+        Assert.Equal(instance, BinaryPrimitives.ReadUInt32LittleEndian(record[16..]));
+        Assert.All(record[20..44].ToArray(), value => Assert.Equal(0, value));
+        Assert.Equal((ushort)3, BinaryPrimitives.ReadUInt16LittleEndian(record[44..]));
+        Assert.Equal((ushort)0, BinaryPrimitives.ReadUInt16LittleEndian(record[46..]));
+        Assert.Equal([0x00, 0x00, 0xFF, 0x00], body[^4..]);
+    }
+
+    [Fact]
+    public void A_mixed_kill_encodes_equipment_instance_and_durability_without_changing_gold_or_stackables()
+    {
+        const uint instance = 0x2468ACE0u;
+        var body = MonsterDeathPayloadCodec.EncodeMonsterDeath(
+            new MonsterDeathNotification(
+                32543,
+                [
+                    new MonsterDrop(1, new RolledDrop(0, 44, DropRarity.Common, DropItemKind.Gold)),
+                    new MonsterDrop(2, new RolledDrop(10088620, 2, DropRarity.Common, DropItemKind.Stackable)),
+                    new MonsterDrop(3, new RolledDrop(114000088, 1, DropRarity.Epic, DropItemKind.Equipment, Durability: 45)),
+                ],
+                Owner: 3,
+                Instance: instance));
+
+        Assert.Equal(3 + (3 * MonsterDeathPayloadCodec.DropRecordLength) + 4, body.Length);
+
+        var gold = body.AsSpan(3, MonsterDeathPayloadCodec.DropRecordLength);
+        Assert.Equal(44u, BinaryPrimitives.ReadUInt32LittleEndian(gold[7..]));
+        Assert.Equal((ushort)0, BinaryPrimitives.ReadUInt16LittleEndian(gold[11..]));
+        Assert.Equal(instance, BinaryPrimitives.ReadUInt32LittleEndian(gold[16..]));
+
+        var stackable = body.AsSpan(3 + MonsterDeathPayloadCodec.DropRecordLength, MonsterDeathPayloadCodec.DropRecordLength);
+        Assert.Equal(2u, BinaryPrimitives.ReadUInt32LittleEndian(stackable[7..]));
+        Assert.Equal((ushort)0, BinaryPrimitives.ReadUInt16LittleEndian(stackable[11..]));
+        Assert.Equal(instance, BinaryPrimitives.ReadUInt32LittleEndian(stackable[16..]));
+
+        var equipment = body.AsSpan(3 + (2 * MonsterDeathPayloadCodec.DropRecordLength), MonsterDeathPayloadCodec.DropRecordLength);
+        Assert.Equal(instance, BinaryPrimitives.ReadUInt32LittleEndian(equipment[7..]));
+        Assert.Equal((ushort)45, BinaryPrimitives.ReadUInt16LittleEndian(equipment[11..]));
+        Assert.Equal(instance, BinaryPrimitives.ReadUInt32LittleEndian(equipment[16..]));
+    }
+
+    [Fact]
+    public void An_equipment_drop_without_an_instance_still_encodes_durability_and_falls_back_to_count()
+    {
+        var body = MonsterDeathPayloadCodec.EncodeMonsterDeath(
+            new MonsterDeathNotification(
+                32543,
+                [
+                    new MonsterDrop(7, new RolledDrop(114000088, 1, DropRarity.Epic, DropItemKind.Equipment, Durability: 35)),
+                ],
+                Owner: 3,
+                Instance: 0));
+
+        var record = body.AsSpan(3, MonsterDeathPayloadCodec.DropRecordLength);
+        Assert.Equal(1u, BinaryPrimitives.ReadUInt32LittleEndian(record[7..]));
+        Assert.Equal((ushort)35, BinaryPrimitives.ReadUInt16LittleEndian(record[11..]));
+        Assert.Equal(0u, BinaryPrimitives.ReadUInt32LittleEndian(record[16..]));
+    }
+
     private static byte[] Bytes(string hex) =>
         [.. hex.Split(' ', StringSplitOptions.RemoveEmptyEntries)
             .Select(pair => Convert.ToByte(pair, 16))];

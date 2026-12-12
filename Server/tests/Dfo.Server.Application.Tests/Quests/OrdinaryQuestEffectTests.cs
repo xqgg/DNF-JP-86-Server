@@ -759,6 +759,9 @@ public sealed class OrdinaryQuestEffectTests
         var result=await new QuestTestCommands(shop).SendAsync(new QuestFinishTestInput(new(1),new(1),1776,ushort.MaxValue,1,0));
         Assert.True(result.Finished); Assert.Equal(1,shop.Count(101010437)); Assert.Equal(1,shop.Scalar("SELECT COUNT(*) FROM item_slots WHERE owner_scope='character' AND owner_id=1"));
         Assert.Equal(101,shop.Gold); Assert.Contains(new FinishedQuestItem(0,0,101),result.Items);
+        var equipment = Assert.Single(result.Items, item => item.ItemId == 101010437);
+        Assert.True(equipment.Durability > 0);
+        Assert.True(equipment.Count > 0);
     }
     [SkippableFact]
     public async Task Basic_avatar_and_creature_rewards_keep_permanent_default_creation_facts()

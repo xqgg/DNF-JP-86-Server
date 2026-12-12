@@ -36,7 +36,7 @@ public sealed record FinishQuestRequest(
 }
 
 /// <summary>One reward the completion handed over, and the slot it landed in.</summary>
-public sealed record FinishedQuestItem(ushort SlotIndex, uint ItemId, uint Count);
+public sealed record FinishedQuestItem(ushort SlotIndex, uint ItemId, uint Count, ushort Durability = 0);
 public sealed record FinishedQuestConsumption(ushort SlotIndex, uint Count);
 
 /// <summary>The answer to 0x0022: what the quest paid.</summary>

@@ -171,7 +171,7 @@ internal static class FinishQuestPayloadCodec
             BinaryPrimitives.WriteUInt32LittleEndian(entry[2..], item.ItemId);
             BinaryPrimitives.WriteUInt32LittleEndian(entry[6..], item.Count);
             entry[10] = 0;                                        // upgrade level
-            BinaryPrimitives.WriteUInt16LittleEndian(entry[11..], 0);  // durability
+            BinaryPrimitives.WriteUInt16LittleEndian(entry[11..], item.Durability);
             BinaryPrimitives.WriteUInt32LittleEndian(entry[13..], message.AcquiredAtUnixTime);
             BinaryPrimitives.WriteUInt16LittleEndian(entry[17..], 0);  // A21 entry tail
             at += ItemEntryLength;
