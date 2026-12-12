@@ -77,7 +77,7 @@ internal sealed class LetheContractDomainService(
                 var announcedPage = captured.Contains(activePage) ? activePage : captured[0];
                 await snapshots.SavePendingNoticeAsync(
                     characterId,
-                    new LetheContractNotice(OneDayLetheInitKind.SnapshotSaved, checked((byte)(announcedPage + 1))),
+                    new LetheContractNotice(LetheContractNoticeKind.SnapshotCaptured, announcedPage),
                     cancellationToken).ConfigureAwait(false);
             }
             return;
@@ -87,7 +87,7 @@ internal sealed class LetheContractDomainService(
         {
             await snapshots.SavePendingNoticeAsync(
                 characterId,
-                new LetheContractNotice(OneDayLetheInitKind.Expired, 0),
+                new LetheContractNotice(LetheContractNoticeKind.Expired),
                 cancellationToken).ConfigureAwait(false);
         }
     }

@@ -50,6 +50,10 @@ public sealed class LetheContractTests
         AssertFrame(noticeEncoder.Encode(new OneDayLetheInitNotification(OneDayLetheInitKind.Expired, 0)).Single(), 0x00, 0x00B4, [0x01, 0x00]);
         AssertFrame(noticeEncoder.Encode(new OneDayLetheInitNotification(OneDayLetheInitKind.SnapshotSaved, 1)).Single(), 0x00, 0x00B4, [0x02, 0x01]);
         AssertFrame(noticeEncoder.Encode(new OneDayLetheInitNotification(OneDayLetheInitKind.SnapshotSaved, 2)).Single(), 0x00, 0x00B4, [0x02, 0x02]);
+        Assert.Equal(new OneDayLetheInitNotification(OneDayLetheInitKind.Expired, 0),
+            OneDayLetheInitNotification.FromDomain(new LetheContractNotice(LetheContractNoticeKind.Expired)));
+        Assert.Equal(new OneDayLetheInitNotification(OneDayLetheInitKind.SnapshotSaved, 2),
+            OneDayLetheInitNotification.FromDomain(new LetheContractNotice(LetheContractNoticeKind.SnapshotCaptured, 1)));
     }
 
     [Fact]
@@ -223,7 +227,7 @@ public sealed class LetheContractTests
             consumed = await lethe.ConsumePendingNoticeAsync(new(71), default);
             await tx.CommitAsync(default);
         });
-        Assert.Equal(new LetheContractNotice(OneDayLetheInitKind.Expired, 0), consumed);
+        Assert.Equal(new LetheContractNotice(LetheContractNoticeKind.Expired), consumed);
         Assert.False(await lethe.HasPendingNoticeAsync(new(71), default));
     }
 

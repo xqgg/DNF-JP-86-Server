@@ -111,7 +111,7 @@ internal sealed class SelectedSessionRefreshCommandHandler(ISelectedSessionRefre
         if (letheExpiry.PveSkills is { } restoredSkills)
             accepted &= await outbox.RegisterSessionNotiWithOutcomeAsync(session, new SkillStateMessage(restoredSkills), token).ConfigureAwait(false);
         if (letheExpiry.Restored)
-            accepted &= await outbox.RegisterSessionNotiWithOutcomeAsync(session, new OneDayLetheInitNotification(Dfo.Server.Data.Characters.OneDayLetheInitKind.Expired, 0), token).ConfigureAwait(false);
+            accepted &= await outbox.RegisterSessionNotiWithOutcomeAsync(session, new OneDayLetheInitNotification(OneDayLetheInitKind.Expired, 0), token).ConfigureAwait(false);
         accepted &= await outbox.RegisterSessionCmdWithOutcomeAsync(session, new PremiumServiceStateMessage(snapshot.Entitlements, snapshot.Usage, snapshot.PreparedAt), token).ConfigureAwait(false);
         return accepted && refresh.MarkRegistered(topic, command.Period, session, state);
     }

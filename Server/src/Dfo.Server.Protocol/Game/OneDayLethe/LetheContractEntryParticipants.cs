@@ -42,7 +42,7 @@ internal sealed class LetheContractNoticeEntryParticipant(ILetheContractDomainSe
                 return;
 
             await context.Frames.RegisterExplicitAsync(
-                new GameExplicitMessageDelivery([new OneDayLetheInitNotification(notice.Kind, notice.Param)], []),
+                new GameExplicitMessageDelivery([OneDayLetheInitNotification.FromDomain(notice)], []),
                 cancellationToken).ConfigureAwait(false);
         }
     }

@@ -2,17 +2,18 @@ using System.Collections.Immutable;
 
 namespace Dfo.Server.Data.Characters;
 
-/// <summary>S2C NOTI 0x00B4 (ONE_DAY_LETHE_INIT) popup selector confirmed from A21 RVA 0x00D67A10.</summary>
-public enum OneDayLetheInitKind : byte
+/// <summary>Domain outcome queued for post-entry delivery after Lethe contract reconciliation.</summary>
+public enum LetheContractNoticeKind : byte
 {
-    /// <summary>Displays DSTR 0x11606: contract expired and skill tree restored/finalized.</summary>
+    /// <summary>The contract expired while offline and the pre-contract PvE builds were restored.</summary>
     Expired = 1,
 
-    /// <summary>Displays DSTR 0x0B41B formatted with the 1-based skill page number.</summary>
-    SnapshotSaved = 2,
+    /// <summary>Initial pre-contract PvE skill snapshots were captured for the character.</summary>
+    SnapshotCaptured = 2,
 }
 
-public sealed record LetheContractNotice(OneDayLetheInitKind Kind, byte Param);
+/// <summary>Persisted domain notice; <see cref="PageIndex"/> is zero-based when <see cref="Kind"/> is <see cref="LetheContractNoticeKind.SnapshotCaptured"/>.</summary>
+public sealed record LetheContractNotice(LetheContractNoticeKind Kind, byte? PageIndex = null);
 
 public enum LetheContractResetRejection
 {

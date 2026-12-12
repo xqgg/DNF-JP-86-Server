@@ -107,9 +107,12 @@ internal sealed class SqliteCharacterLetheSnapshotTable(SqliteDatabase database)
         var rows = await database.ReadAllAsync(
             "SELECT notice_kind, notice_param FROM character_lethe_notices WHERE character_id=@cid",
             p => p.AddWithValue("@cid", characterId.Value),
-            reader => new LetheContractNotice(
-                (OneDayLetheInitKind)checked((byte)reader.GetInt32(0)),
-                checked((byte)reader.GetInt32(1))),
+            reader =>
+            {
+                var kind = (LetheContractNoticeKind)checked((byte)reader.GetInt32(0));
+                var param = checked((byte)reader.GetInt32(1));
+                return new LetheContractNotice(kind, kind == LetheContractNoticeKind.SnapshotCaptured ? param : null);
+            },
             cancellationToken).ConfigureAwait(false);
         return rows.Count > 0 ? rows[0] : null;
     }
@@ -126,7 +129,7 @@ internal sealed class SqliteCharacterLetheSnapshotTable(SqliteDatabase database)
             {
                 p.AddWithValue("@cid", characterId.Value);
                 p.AddWithValue("@kind", (int)notice.Kind);
-                p.AddWithValue("@param", (int)notice.Param);
+                p.AddWithValue("@param", (int)(notice.PageIndex ?? 0));
             },
             cancellationToken).ConfigureAwait(false);
 
