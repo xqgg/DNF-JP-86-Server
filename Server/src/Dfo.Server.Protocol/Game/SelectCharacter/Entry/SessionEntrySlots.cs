@@ -153,6 +153,7 @@ internal static class SessionEntrySlots
     /// <summary>Expired item cleanup; refuses the selection when the account no longer owns the character.</summary>
     public static SessionEntrySlot ExpiredItems { get; } = new(nameof(ExpiredItems), SessionEntryStage.BeforeSnapshot);
     public static SessionEntrySlot ContractPuppets { get; } = new(nameof(ContractPuppets), SessionEntryStage.BeforeSnapshot);
+    public static SessionEntrySlot LetheContractReconciliation { get; } = new(nameof(LetheContractReconciliation), SessionEntryStage.BeforeSnapshot);
     public static SessionEntrySlot Housing { get; } = new(nameof(Housing), SessionEntryStage.BeforeSnapshot);
 
     /// <summary>Restores persistent dungeon effects; it re-reads the character the snapshot is read from.</summary>
@@ -253,6 +254,7 @@ internal static class SessionEntrySlots
 
         ExpiredItems,
         ContractPuppets,
+        LetheContractReconciliation,
         Housing,
         DungeonEffectRecovery,
         EquipmentLockCompletion,

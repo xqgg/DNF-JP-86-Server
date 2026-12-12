@@ -56,4 +56,11 @@ BodyLength = 未知（字段集合已知不完整）
 
 **ContentStatic**。日文 DSTR `0x94F4/0x94F5` 提示技能初始化成为基本系统后停售遗忘之契约及技能确定券，在 RVA `0x01F8AF05/0x01F8AD8B/0x01F8AFCB` 仍有界面引用。type `0x21` 资格另经选角权益、[`NOTI 0x0042`](NOTI-0x0042.md) 增量及剩余期限处理。
 
-**CurrentImplementation（`86259f8a9`）**。本服有通用权益投影和普通洗点，未见 `0x00B4` 发送或专用技能快照及到期处理。待确认目标内容有无可获得或存量有效的契约，再以自然触发记录关联此通知与技能页变化。
+**ClientStatic / Confirmed（补充正文与本地化，2026-12-12）**。A21 处理器 RVA `0x00D67A10` 固定读取 2 字节 `[u8 kind, u8 param]`：
+- `[01, 00]` 显示 `dstr.dat` `0x11606`（`[遗忘之契约已到期]\n您的技能栏会保留最后一次确定的技能状态`）；
+- `[02, pageNumber]` 以 1 基技能页编号（1 或 2）格式化 `dstr.dat` `0x0B41B`（`系统已储存技能类型%d栏位中的技能信息， 在[遗忘之契约]期间您可以随意使用技能初始化功能`）。
+两者均以消息框 `0x209` 呈现，不直接修改本地技能数据。
+
+**70Reference**。`df_game_r` 的 `Inter_UpdateOneDayLethe::dispatch_sig` 在首次备份技能页后向客户端发送 `NOTI 0x00B4 [02, 1|2]`；到期恢复走 `CPremiumLetheManager::BackToPre` 并配合技能同步。
+
+**CurrentImplementation（Issue #656，待 A21 实机验收）**。本服已实现 `OneDayLetheInitNotification`（`ServerMessageType.GameOneDayLetheInit`）：在首次保存角色 PvE 技能快照（开礼盒生效、首次登录生效或首次 `0x00D2` 补录）时发送 `[02, pageIndex+1]`；在在线到期恢复（1 分钟统一刷新或过期待恢复的 `0x00D2` 请求）及离线到期首次登录恢复后发送 `[01, 00]`。实机弹窗显示与时序待 A21 验证。

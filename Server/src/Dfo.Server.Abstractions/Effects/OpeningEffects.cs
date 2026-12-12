@@ -14,6 +14,6 @@ public sealed record SetSeriaLuckEffect(int Expected, int Next) : InventoryEffec
 public sealed record SetDoublePotUsageEffect(DoublePotUsageDecision Decision) : InventoryEffect;
 public sealed record PreparedItemGrantChange(ImmutableArray<OpeningRewardDisplay> Rewards, ImmutableArray<BusinessSlot> Slots) : EffectChange;
 public sealed record OpeningVirtualChange(BusinessSlot Slot, ItemSnapshot Core, OpeningRewardDisplay Reward) : EffectChange;
-public sealed record OpeningPremiumChange(AccountPremiumEntryState Premium, OpeningRewardDisplay Reward) : EffectChange;
+public sealed record OpeningPremiumChange(AccountPremiumEntryState Premium, OpeningRewardDisplay Reward, ImmutableArray<byte> CapturedLethePages = default) : EffectChange;
 public sealed record SeriaLuckChange(int Before, int After) : EffectChange;
 public sealed record DoublePotUsageChange(DoublePotUsageDecision Decision) : EffectChange;

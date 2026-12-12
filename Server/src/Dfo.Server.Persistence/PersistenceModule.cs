@@ -267,6 +267,8 @@ public sealed class PersistenceModule : IServerModule
             provider => new SqliteCharacterExpertRecipeTable(provider.GetRequiredService<SqliteDatabase>()));
         services.TryAddSingleton<ICharacterPvpMissionTable>(
             provider => new SqliteCharacterPvpMissionTable(provider.GetRequiredService<SqliteDatabase>()));
+        services.TryAddSingleton<ICharacterLetheSnapshotTable>(
+            provider => new SqliteCharacterLetheSnapshotTable(provider.GetRequiredService<SqliteDatabase>()));
         services.TryAddSingleton<IMailboxRepository, SqliteMailboxRepository>();
         services.TryAddSingleton<IMailboxMessageTable>(
             provider => new SqliteMailboxMessageTable(provider.GetRequiredService<SqliteDatabase>()));

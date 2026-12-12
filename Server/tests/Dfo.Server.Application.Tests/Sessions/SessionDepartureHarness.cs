@@ -379,6 +379,13 @@ internal sealed partial class SessionDepartureHarness : IAsyncDisposable
             new NoExpiredItems(EntryLedger),
             Recording<IQuestHelperPuppetDomainService>(nameof(IQuestHelperPuppetDomainService.EnsureDailyAsync), "puppets",
                 ValueTask.FromResult(false)),
+            ProtocolAlgorithmFixture.Decorate(ProtocolAlgorithmFixture.Default<ILetheContractDomainService>(),
+                (method, _) => method.Name switch
+                {
+                    nameof(ILetheContractDomainService.ReconcileOnEntryAsync) => (true, (object)ValueTask.CompletedTask),
+                    nameof(ILetheContractDomainService.HasPendingNoticeAsync) => (true, (object)ValueTask.FromResult(false)),
+                    _ => (false, null),
+                }),
             Recording<IMarriageHousingDomainService>(nameof(IMarriageHousingDomainService.InitializeAsync), "housing",
                 ValueTask.CompletedTask),
             Answering<IItemUsageDomainService>(nameof(IItemUsageDomainService.GetSnapshotAtAsync),

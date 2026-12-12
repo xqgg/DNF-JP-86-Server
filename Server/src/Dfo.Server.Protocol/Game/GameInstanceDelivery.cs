@@ -36,6 +36,7 @@ public static class GameInstanceDelivery
         services.AddGameNotiMessageEncoder<CeraBalanceUpdateMessage, CeraBalanceUpdateEncoder>();
         services.AddGameNotiMessageEncoder<CreatureListUpdateMessage, CreatureListUpdateEncoder>();
         services.AddGameNotiMessageEncoder<PremiumGrantedMessage, PremiumGrantedEncoder>();
+        services.AddGameNotiMessageEncoder<OneDayLetheInitNotification, OneDayLetheInitEncoder>();
     }
 }
 

@@ -9,7 +9,7 @@ public sealed record SelectedSessionRefreshScan(DateTimeOffset Period, Immutable
 public abstract record SelectedSessionRefreshState;
 public sealed record PeriodRefreshState(DateTimeOffset Period) : SelectedSessionRefreshState;
 public sealed record QuotaCountRefreshState(DateTimeOffset Period, int Remaining) : SelectedSessionRefreshState;
-public sealed record PremiumRefreshState(DateTimeOffset Period, string Active, bool CrystalActive, bool GrowthActive) : SelectedSessionRefreshState;
+public sealed record PremiumRefreshState(DateTimeOffset Period, string Active, bool CrystalActive, bool GrowthActive, bool LetheActive = false) : SelectedSessionRefreshState;
 public sealed record FatigueRefreshState(CharacterFatigueBalance Balance) : SelectedSessionRefreshState;
 public interface ISelectedSessionRefreshDomainService
 {

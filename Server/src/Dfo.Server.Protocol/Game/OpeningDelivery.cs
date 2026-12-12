@@ -27,6 +27,9 @@ public sealed class OpeningCompletedHandler(ISelectedSessionDomainService sessio
         if (!receipt.ChangedPremiums.IsDefaultOrEmpty)
             foreach (var premium in receipt.ChangedPremiums)
                 messages.Add(GameInstanceDelivery.Premium(premium, receipt.PreparedAt));
+        if (!receipt.CapturedLethePages.IsDefaultOrEmpty)
+            foreach (var page in receipt.CapturedLethePages)
+                messages.Add(new OneDayLetheInitNotification(OneDayLetheInitKind.SnapshotSaved, checked((byte)(page + 1))));
         if (receipt.CreaturesChanged) messages.Add(GameInstanceDelivery.Creatures(receipt.Pets));
         if (notification.GoldAfter is { } gold) messages.Add(GameInventoryDelivery.CarriedGoldNotification(gold, receipt.PreparedAt));
         if (notification.FollowingMessages is { } following) messages.AddRange(following);

@@ -156,6 +156,7 @@ using Dfo.Server.Protocol.Game.AvatarDisjoint;
 using Dfo.Server.Protocol.Game.Forging;
 using Dfo.Server.Protocol.Game.EquipmentDurability;
 using Dfo.Server.Protocol.Game.LearnSkill;
+using Dfo.Server.Protocol.Game.OneDayLethe;
 using Dfo.Server.Protocol.Game.CustomizeSkillCommands;
 using Dfo.Server.Protocol.Game.ResetSkillCommands;
 using Dfo.Server.Protocol.Game.DarkKnightCombo;
@@ -452,6 +453,7 @@ public sealed class ProtocolModule : IServerModule
         services.AddMoveItemSpaceSlice();
         services.AddChangeKnightShieldDeckSlice();
         services.AddLearnSkillSlice();
+        services.AddOneDayLetheSlice();
         services.AddCustomizeSkillCommandsSlice();
         services.AddResetSkillCommandsSlice();
         services.AddDarkKnightComboSlice();

@@ -51,7 +51,7 @@ public sealed class SchemaOwnershipTests
 
         // Counted rather than sampled: naming a handful of tables would stay green while forty of
         // the declarations went missing.
-        Assert.Equal(216, shape.Split('\n', StringSplitOptions.RemoveEmptyEntries).Length);
+        Assert.Equal(219, shape.Split('\n', StringSplitOptions.RemoveEmptyEntries).Length);
         Assert.Contains("event_dice_board(account_id:INTEGER,bonus_session:TEXT,game_day:INTEGER,laps:INTEGER,position:INTEGER,season_id:TEXT,turn:INTEGER,used_rolls:INTEGER)", shape, StringComparison.Ordinal);
         Assert.Contains("event_fatigue_reward(account_id:INTEGER,day:INTEGER,points:INTEGER,recipient_id:INTEGER,season_id:TEXT)", shape, StringComparison.Ordinal);
         Assert.Contains("event_lucky_pick_draws(", shape, StringComparison.Ordinal);
@@ -141,6 +141,9 @@ public sealed class SchemaOwnershipTests
         Assert.Contains("character_quest_acceptance_times(accepted_at_ticks:INTEGER,character_id:INTEGER,slot:INTEGER)", shape, StringComparison.Ordinal);
         Assert.Contains("npc_shop_purchase_counts(count:INTEGER,item_id:INTEGER,npc_id:INTEGER,owner_id:INTEGER,owner_scope:TEXT,period:TEXT)",
             shape, StringComparison.Ordinal);
+        Assert.Contains("character_lethe_snapshot_pages(captured_at_utc_ticks:INTEGER,character_id:INTEGER,page_index:INTEGER)", shape, StringComparison.Ordinal);
+        Assert.Contains("character_lethe_snapshot_skills(character_id:INTEGER,extra_values:BLOB,level:INTEGER,page_index:INTEGER,skill_id:INTEGER,slot:INTEGER)", shape, StringComparison.Ordinal);
+        Assert.Contains("character_lethe_notices(character_id:INTEGER,notice_kind:INTEGER,notice_param:INTEGER)", shape, StringComparison.Ordinal);
 
         // The creatures table is named here as one that is gone. Its eight facts are columns of
         // the world row the creature is, so a database still declaring it would be one where a

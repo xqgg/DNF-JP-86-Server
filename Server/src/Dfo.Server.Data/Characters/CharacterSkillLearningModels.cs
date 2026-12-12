@@ -1,3 +1,4 @@
+using System.Collections.Immutable;
 using Dfo.Server.Data.World;
 
 namespace Dfo.Server.Data.Characters;
@@ -14,7 +15,11 @@ public enum CharacterSkillLearningRejection
 
 public sealed record CharacterSkillLearningReceipt(
     SelectedSessionIdentity Session, int PageIndex,
-    IReadOnlyList<CharacterSkillState> Skills, CharacterSkillPointLedger Ledger, Dfo.Server.Data.Inventory.OpeningInventoryReceipt? Inventory = null);
+    IReadOnlyList<CharacterSkillState> Skills, CharacterSkillPointLedger Ledger, Dfo.Server.Data.Inventory.OpeningInventoryReceipt? Inventory = null)
+{
+    /// <summary>Zero-based PvE skill pages newly captured for Lethe contract rollback during this refund.</summary>
+    public ImmutableArray<byte> CapturedLethePages { get; init; } = [];
+}
 
 public sealed record CharacterSkillLearningResult(
     CharacterSkillLearningRejection Rejection, CharacterSkillLearningReceipt? Receipt = null);

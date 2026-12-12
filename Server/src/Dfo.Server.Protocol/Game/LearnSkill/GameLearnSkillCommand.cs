@@ -65,6 +65,11 @@ public sealed class GameLearnSkillCommandHandler(IOnlineUserQueryDomainService o
                 new OpeningCompleted(inventory, [new LearnSkillResponse(result.Receipt)]), cancellationToken);
             return result;
         }
+        if (result.Receipt is { CapturedLethePages.IsDefaultOrEmpty: false } capturedReceipt)
+            foreach (var page in capturedReceipt.CapturedLethePages)
+                await outbox.RegisterNotiAsync(command.Dispatch.Connection.ConnectionId,
+                    new OneDayLetheInitNotification(OneDayLetheInitKind.SnapshotSaved, checked((byte)(page + 1))),
+                    cancellationToken).ConfigureAwait(false);
         await outbox.RegisterCmdAsync(command.Dispatch.Connection.ConnectionId, new LearnSkillResponse(result.Receipt),
             cancellationToken).ConfigureAwait(false);
         return result;

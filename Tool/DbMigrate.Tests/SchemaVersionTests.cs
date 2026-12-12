@@ -1696,6 +1696,39 @@ public sealed class SchemaVersionTests
         }
     }
 
+    [Fact]
+    public void Version_one_hundred_five_adds_lethe_skill_snapshot_tables_and_keeps_skills_and_premiums()
+    {
+        var path = Unversioned.NewPath("lethe-snapshots-v105");
+        try
+        {
+            _ = Unversioned.Open(path);
+            var freshShape = ShapeOf(path);
+            Execute(path, """
+                DROP TABLE character_lethe_notices;
+                DROP TABLE character_lethe_snapshot_skills;
+                DROP TABLE character_lethe_snapshot_pages;
+                PRAGMA user_version=105;
+                INSERT INTO accounts(account_id,m_id) VALUES(7,'kept');
+                INSERT INTO account_premiums(account_id,premium_type,end_time) VALUES(7,33,4000000000);
+                INSERT INTO characters(character_id,account_id,name,level) VALUES(71,7,'member',85);
+                INSERT INTO character_skills(character_id,mode,page_index,slot,skill_id,level,extra_values)
+                    VALUES(71,'pve',0,7,1,5,X'0908');
+                """);
+
+            var migrated = Migrator.Migrate(path, backup: false);
+            Assert.Equal((105L, (long)CharacterDatabaseSchema.Version), (migrated.From, migrated.To));
+            Assert.Equal(freshShape, ShapeOf(path));
+            Assert.Equal(4000000000L, Scalar(path, "SELECT end_time FROM account_premiums WHERE account_id=7 AND premium_type=33"));
+            Assert.Equal(5L, Scalar(path, "SELECT level FROM character_skills WHERE character_id=71 AND mode='pve' AND page_index=0 AND skill_id=1"));
+            Assert.Equal(0L, Scalar(path, "SELECT COUNT(*) FROM character_lethe_snapshot_pages"));
+            Assert.Equal(0L, Scalar(path, "SELECT COUNT(*) FROM character_lethe_snapshot_skills"));
+            Assert.Equal(0L, Scalar(path, "SELECT COUNT(*) FROM character_lethe_notices"));
+            Assert.Null(Migrator.Migrate(path).Backup);
+        }
+        finally { SqliteConnection.ClearAllPools(); File.Delete(path); }
+    }
+
     /// <summary>Every table's columns, every index and every trigger, in a fixed order.</summary>
     private static string[] ShapeOf(string path)
     {

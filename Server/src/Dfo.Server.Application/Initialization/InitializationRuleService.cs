@@ -22,7 +22,7 @@ internal sealed class InitializationRuleService(IInventoryExpansionRuleService e
         if (!Allows(definition)) throw new ArgumentException("此物品不是可初始化的永久普通背包物品。");
         return await itemRules.DetailsAsync(definition, ct);
     }
-    private static readonly InitializationChoice[] Contracts = [new(22, "霸王之契约"), new(27, "达人之契约"), new(84, "成长之契约"), new(97, "晶之契约")];
+    private static readonly InitializationChoice[] Contracts = [new(22, "霸王之契约"), new(27, "达人之契约"), new(33, "遗忘之契约"), new(84, "成长之契约"), new(97, "晶之契约")];
     // A21 client dstr names: 1160/1161/6625/1162/6626/1163/6627/5570/22056/22057/44495..44497.
     // These capacities are total open slots, not an upgrade's added slots.
     private static readonly string[] PersonalCargoNames = ["破烂的铁质金库", "生锈的铜质金库", "银质金库", "精炼的银质金库",

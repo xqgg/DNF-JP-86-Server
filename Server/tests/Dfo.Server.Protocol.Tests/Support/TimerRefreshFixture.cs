@@ -33,6 +33,7 @@ internal sealed class TimerRefreshFixture : IDisposable
         services.AddSingleton<ISelectedSessionRefreshDomainService>(new SelectedSessionRefreshDomainService(directory, sessions, daily, usage, clock));
         services.AddSingleton(usage);
         services.AddSingleton(DispatchProxy.Create<IPremiumServiceDomainService, Empty>());
+        services.AddSingleton(DispatchProxy.Create<ILetheContractDomainService, Empty>());
         services.AddSingleton(items ?? DispatchProxy.Create<IItemUsageDomainService, Empty>());
         services.AddSingleton(DispatchProxy.Create<ICharacterFatigueDomainService, Empty>());
         services.AddSingleton(ProtocolAlgorithmFixture.Default<Dfo.Server.Protocol.Game.ManagedEvents.ManagedEventClientProjection>());

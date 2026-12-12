@@ -65,6 +65,8 @@ public sealed record OpeningInventoryReceipt(SelectedSessionIdentity Session,
 {
     /// <summary>Exhausted slots occupied again during settlement; clear their old client objects before updates.</summary>
     public ImmutableArray<BusinessSlot> Replaced { get; init; } = [];
+    /// <summary>Zero-based PvE skill pages newly captured for Lethe contract rollback during this opening.</summary>
+    public ImmutableArray<byte> CapturedLethePages { get; init; } = [];
 }
 public sealed record PackageOpeningResult(OpeningRejection Rejection, OpeningInventoryReceipt? Receipt = null, string? Detail = null);
 public sealed record MagicBoxOpeningResult(OpeningRejection Rejection, OpeningInventoryReceipt? Receipt = null,
