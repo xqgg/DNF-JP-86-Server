@@ -26,10 +26,13 @@ public sealed class EquipmentQualityTests
         public int Rarity { get; set; } = 4;
         public string AttachType { get; set; } = "sealing";
         public IReadOnlySet<string>? Allowed { get; set; }
+        public IReadOnlySet<string> ImpossibleContents { get; set; } = new HashSet<string>(StringComparer.Ordinal);
         public int Next() => 456789;
         public ValueTask<int> InitializeAsync(CancellationToken ct) => ValueTask.FromResult(1);
         public ValueTask<EquipmentDefinition?> GetEquipmentAsync(int id, CancellationToken ct) =>
-            ValueTask.FromResult<EquipmentDefinition?>(id == 3000 ? new(80, 80, Rarity, EquipmentType, 100) { AttachType = AttachType } : null);
+            ValueTask.FromResult<EquipmentDefinition?>(id == 3000
+                ? new(80, 80, Rarity, EquipmentType, 100) { AttachType = AttachType, ImpossibleContents = ImpossibleContents }
+                : null);
         public ValueTask<EquipmentQualityMaterialDefinition?> FindAsync(int id, CancellationToken ct) =>
             ValueTask.FromResult<EquipmentQualityMaterialDefinition?>(id == 4000 ? new(Highest, Allowed) : null);
     }
@@ -46,8 +49,8 @@ public sealed class EquipmentQualityTests
     { await f.SeedCore(9, Equipment); await f.Seed(65, 4000, boxes); }
     private static Task<EquipmentQualityResult> Roll(ShopFixture f, int id = 3000, Dfo.Server.Data.World.SelectedSessionIdentity? owner = null) =>
         EquipmentQualityDomainTestDriver.Reset(f, owner ?? f.Session, new(BusinessInventorySpace.CarriedEquipment, 0), id, new(BusinessInventorySpace.Consumable, 0));
-    private static ValueTask Send(ShopFixture f, ushort seq = 7, ushort target = 9, int itemId = 3000) =>
-        EffectRequestTransport.Send(f, new ResetItemQualityRequest(new(1, 0x0051, 0, seq), target, itemId, 65));
+    private static ValueTask Send(ShopFixture f, ushort seq = 7, ushort target = 9, int itemId = 3000, ushort material = 65) =>
+        EffectRequestTransport.Send(f, new ResetItemQualityRequest(new(1, 0x0051, 0, seq), target, itemId, material));
 
     [PvfTheory]
     [InlineData(0, 16)]
@@ -169,6 +172,19 @@ public sealed class EquipmentQualityTests
         });
     }
 
+    [PvfFact]
+    public async Task Wax_refuses_quick_slot_weapon_without_spending_or_rerolling()
+    {
+        using var f = Fixture(new Content { Rarity = 3 });
+        await f.SeedCore(3, Equipment with { SealFlag = 0, TradeRestriction = 0 });
+        await f.Seed(65, 14, 30);
+        var before = f.StoredCore(3);
+        await Send(f, target: 3);
+        Assert.Equal(new byte[] { 0, 0x13 }, Assert.Single(Frames(f))[15..]);
+        Assert.Equal(before, f.StoredCore(3));
+        Assert.Equal(30, f.Count(14));
+    }
+
     [Fact]
     public async Task Reroll_only_changes_seed_preserves_identity_and_all_other_equipment_fields()
     {
@@ -265,16 +281,112 @@ public sealed class EquipmentQualityTests
         Assert.Equal(456789, BitConverter.ToInt32(f.StoredCore(target), 5));
     }
     [Fact]
-    public async Task Wire_non_weapon_in_quick_slot_is_refused_without_spending()
+    public async Task Wire_quick_slot_timed_weapon_with_quick_slot_box_succeeds_and_preserves_deadline_and_uid()
     {
-        using var f = Fixture(new Content { EquipmentType = "coat" });
-        await f.SeedCore(3, Equipment);
-        await f.Seed(65, 4000, 2);
+        using var f = Fixture();
+        var deadline = checked((int)f.Clock.GetUtcNow().AddDays(7).ToUnixTimeSeconds());
+        await f.SeedCore(3, Equipment with { ExpireTime = deadline });
+        await f.Seed(4, 4000, 2);
         var before = f.StoredCore(3);
-        await Send(f, target: 3);
-        Assert.Equal(new byte[] { 0, 0x13 }, Assert.Single(Frames(f))[15..]);
+        var uid = f.Scalar("SELECT core_uid FROM item_slots WHERE list_type=0 AND slot_index=3");
+        await Send(f, target: 3, material: 4);
+        var frames = Frames(f).ToArray();
+        Assert.Equal(2, frames.Length);
+        Assert.Equal(new byte[] { 1, 4, 0, 1, 0, 0, 0, 2, 0 }, frames[0][15..]);
+        Assert.Equal((ushort)0xE, BitConverter.ToUInt16(frames[1], 1));
+        Assert.Equal((ushort)3, BitConverter.ToUInt16(frames[1], 18));
+        Assert.Equal(456789, BitConverter.ToInt32(frames[1], 24));
+        Assert.Equal(1, f.Count(4000));
+        var after = f.StoredCore(3);
+        Assert.Equal(456789, BitConverter.ToInt32(after, 5));
+        after.AsSpan(5, 4).Clear();
+        before.AsSpan(5, 4).Clear();
+        Assert.Equal(before, after);
+        Assert.Equal(uid, f.Scalar("SELECT core_uid FROM item_slots WHERE list_type=0 AND slot_index=3"));
+    }
+
+    [Theory]
+    [InlineData("coat", 0x13)]
+    [InlineData("ring", 0x13)]
+    [InlineData("title", 0x13)]
+    [InlineData("kaleido", 0x13)]
+    [InlineData("resetAttr", 0x13)]
+    [InlineData("part", 0x13)]
+    [InlineData("wrongid", 0x13)]
+    [InlineData("locked", 0x13)]
+    [InlineData("sortLocked", 0x13)]
+    [InlineData("expired", 0x13)]
+    [InlineData("stackable", 0x13)]
+    [InlineData("empty", 0x13)]
+    [InlineData("sameSlot", 0x13)]
+    [InlineData("missingBox", 0x11)]
+    [InlineData("expiredBox", 0x11)]
+    [InlineData("wrongBox", 0x13)]
+    public async Task Wire_quick_slot_refusal_preserves_weapon_and_box(string reason, byte error)
+    {
+        var content = new Content
+        {
+            EquipmentType = reason switch { "coat" => "coat", "ring" => "ring", "title" => "title name", _ => "weapon" },
+            Allowed = reason == "part" ? new HashSet<string>(StringComparer.Ordinal) { "ring" } : null,
+            ImpossibleContents = reason switch
+            {
+                "kaleido" => new HashSet<string>(StringComparer.Ordinal) { "kaleido" },
+                "resetAttr" => new HashSet<string>(StringComparer.Ordinal) { "reset item attr" },
+                _ => new HashSet<string>(StringComparer.Ordinal),
+            },
+        };
+        using var f = Fixture(content);
+        var targetCore = Equipment with
+        {
+            EquipmentLockId = reason == "locked" ? (byte)1 : (byte)0,
+            SortLockFlag = reason == "sortLocked" ? (byte)1 : (byte)0,
+            ExpireTime = reason == "expired" ? checked((int)f.Clock.GetUtcNow().AddSeconds(-1).ToUnixTimeSeconds()) : 0,
+        };
+        if (reason == "stackable") await f.Seed(3, 1001, 5);
+        else if (reason != "empty") await f.SeedCore(3, targetCore);
+        if (reason == "missingBox") await f.Seed(65, 4000, 0);
+        else if (reason == "expiredBox") await f.SeedCore(65, StackableItemCore.Create(2, 4000, 2) with
+            { ExpireTime = checked((int)f.Clock.GetUtcNow().AddSeconds(-1).ToUnixTimeSeconds()) });
+        else if (reason == "wrongBox") await f.Seed(65, 1001, 2);
+        else await f.Seed(65, 4000, 2);
+        var before = reason == "empty" ? null : f.StoredCore(3);
+        var boxCount = f.Count(4000);
+        var wrongBoxCount = f.Count(1001);
+        var targetItemId = reason switch { "wrongid" => 3001, "stackable" => 1001, _ => 3000 };
+        await Send(f, target: 3, itemId: targetItemId, material: reason == "sameSlot" ? (ushort)3 : (ushort)65);
+        Assert.Equal(new byte[] { 0, error }, Assert.Single(Frames(f))[15..]);
+        if (before is not null) Assert.Equal(before, f.StoredCore(3));
+        else Assert.Equal(0, f.Scalar("SELECT COUNT(*) FROM item_slots WHERE list_type=0 AND slot_index=3"));
+        Assert.Equal(boxCount, f.Count(4000));
+        Assert.Equal(wrongBoxCount, f.Count(1001));
+    }
+
+    [Fact]
+    public async Task Refuses_target_outside_carried_equipment_and_quick_slot()
+    {
+        using var f = Fixture();
+        await f.SeedCore(12, Equipment, InventoryContainerType.Equipment);
+        await f.SeedCore(66, Equipment, InventoryContainerType.Main);
+        await f.Seed(65, 4000, 2);
+        var beforeWorn = f.StoredCore(12, InventoryContainerType.Equipment);
+        var beforeConsumable = f.StoredCore(66, InventoryContainerType.Main);
+
+        var wornResult = await EquipmentQualityDomainTestDriver.Reset(f, f.Session,
+            new(BusinessInventorySpace.WornEquipment, 0), 3000, new(BusinessInventorySpace.Consumable, 0));
+        Assert.Equal(EquipmentQualityRejection.InvalidRequest, wornResult.Rejection);
+        Assert.Equal(beforeWorn, f.StoredCore(12, InventoryContainerType.Equipment));
         Assert.Equal(2, f.Count(4000));
-        Assert.Equal(before, f.StoredCore(3));
+
+        var consumableResult = await EquipmentQualityDomainTestDriver.Reset(f, f.Session,
+            new(BusinessInventorySpace.Consumable, 1), 3000, new(BusinessInventorySpace.Consumable, 0));
+        Assert.Equal(EquipmentQualityRejection.InvalidRequest, consumableResult.Rejection);
+        Assert.Equal(beforeConsumable, f.StoredCore(66, InventoryContainerType.Main));
+        Assert.Equal(2, f.Count(4000));
+
+        await Send(f, seq: 8, target: 66);
+        Assert.Equal(new byte[] { 0, 0x13 }, Assert.Single(Frames(f))[15..]);
+        Assert.Equal(beforeConsumable, f.StoredCore(66, InventoryContainerType.Main));
+        Assert.Equal(2, f.Count(4000));
     }
     [Fact]
     public async Task Wire_replay_refreshes_inventory_without_spending_or_acknowledging_twice()
@@ -296,14 +408,18 @@ public sealed class EquipmentQualityTests
         Assert.Equal(999999998, (await Roll(f)).Receipt!.Equipment.InstanceValue);
     }
     [PvfTheory]
-    [InlineData(9, 450004)]
-    [InlineData(3, 100330502)]
-    public async Task Real_pvf_box_consumption_and_equipment_seed_are_persisted_together(ushort target, int itemId)
+    [InlineData(9, 450004, 0)]
+    [InlineData(3, 100330502, 0)]
+    [InlineData(3, 100330502, 86400)]
+    public async Task Real_pvf_box_consumption_and_equipment_seed_are_persisted_together(ushort target, int itemId, int expireOffsetSeconds)
     {
         Skip.If(new PvfContentOptions().ResolveArchivePath() is null, "PVF_ARCHIVE_PATH unavailable.");
         using var f = new ShopFixture(s => s.AddSingleton<IItemPlacementDefinitionSource>(sp =>
             new PvfItemPlacementDefinitionSource(sp.GetRequiredService<PvfArchiveProvider>())), useArchive: true);
-        await f.SeedCore(target, Equipment with { ItemId = itemId }); await f.Seed(65, 15, 1);
+        var deadline = expireOffsetSeconds > 0 ? checked((int)f.Clock.GetUtcNow().AddSeconds(expireOffsetSeconds).ToUnixTimeSeconds()) : 0;
+        await f.SeedCore(target, Equipment with { ItemId = itemId, ExpireTime = deadline }); await f.Seed(65, 15, 1);
+        var before = f.StoredCore(target);
+        var uid = f.Scalar($"SELECT core_uid FROM item_slots WHERE list_type=0 AND slot_index={target}");
         await Send(f, target: target, itemId: itemId);
         var frames = Frames(f).ToArray();
         Assert.Equal(2, frames.Length);
@@ -314,6 +430,26 @@ public sealed class EquipmentQualityTests
         Assert.NotEqual(12345, BitConverter.ToInt32(stored, 5));
         Assert.Equal(BitConverter.ToInt32(frames[1], 24), BitConverter.ToInt32(stored, 5));
         Assert.Equal(11, stored[9]);
+        stored.AsSpan(5, 4).Clear();
+        before.AsSpan(5, 4).Clear();
+        Assert.Equal(before, stored);
+        Assert.Equal(uid, f.Scalar($"SELECT core_uid FROM item_slots WHERE list_type=0 AND slot_index={target}"));
+    }
+
+    [PvfFact]
+    public async Task Real_pvf_expired_growth_weapon_in_quick_slot_is_refused_without_spending()
+    {
+        Skip.If(new PvfContentOptions().ResolveArchivePath() is null, "PVF_ARCHIVE_PATH unavailable.");
+        using var f = new ShopFixture(s => s.AddSingleton<IItemPlacementDefinitionSource>(sp =>
+            new PvfItemPlacementDefinitionSource(sp.GetRequiredService<PvfArchiveProvider>())), useArchive: true);
+        var expired = checked((int)f.Clock.GetUtcNow().AddSeconds(-1).ToUnixTimeSeconds());
+        await f.SeedCore(3, Equipment with { ItemId = 100330502, ExpireTime = expired });
+        await f.Seed(65, 15, 1);
+        var before = f.StoredCore(3);
+        await Send(f, target: 3, itemId: 100330502);
+        Assert.Equal(new byte[] { 0, 0x13 }, Assert.Single(Frames(f))[15..]);
+        Assert.Equal(1, f.Count(15));
+        Assert.Equal(before, f.StoredCore(3));
     }
     [SkippableFact]
     public async Task Real_pvf_standard_and_liberated_boxes_are_resolved_and_random_seeds_are_not_fixed()

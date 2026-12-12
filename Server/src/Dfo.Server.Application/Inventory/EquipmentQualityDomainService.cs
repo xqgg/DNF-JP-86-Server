@@ -30,7 +30,10 @@ internal sealed class EquipmentQualityDomainService(ISelectedSessionDomainServic
         _ = transactions.Current ?? throw new InvalidOperationException("Quality reroll requires a transaction.");
         if (!sessions.IsInWorld(session))
             return new(EquipmentQualityRejection.NoSession);
-        if ((optionIndex is not null && targetSlot.Space != BusinessInventorySpace.CarriedEquipment)
+        var targetSpaceAllowed = optionIndex is null
+            ? targetSlot.Space is BusinessInventorySpace.CarriedEquipment or BusinessInventorySpace.QuickSlot
+            : targetSlot.Space == BusinessInventorySpace.CarriedEquipment;
+        if (!targetSpaceAllowed
             || materialSlot.Space is not (BusinessInventorySpace.QuickSlot or BusinessInventorySpace.Consumable)
             || targetSlot == materialSlot)
             return new(EquipmentQualityRejection.InvalidRequest);
@@ -66,7 +69,7 @@ internal sealed class EquipmentQualityDomainService(ISelectedSessionDomainServic
         else
         {
             var seed = await rules.RollAsync(item.ItemId, box.ItemId, seeds.Next(), ct,
-                weaponOnly: targetSlot.Space != BusinessInventorySpace.CarriedEquipment).ConfigureAwait(false);
+                weaponOnly: targetSlot.Space == BusinessInventorySpace.QuickSlot).ConfigureAwait(false);
             if (seed is null) return new(EquipmentQualityRejection.UnsupportedContent);
             next = item.Snapshot with { InstanceValue = seed.Value };
         }

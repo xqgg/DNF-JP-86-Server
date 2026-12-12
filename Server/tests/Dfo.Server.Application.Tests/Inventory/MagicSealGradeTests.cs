@@ -105,6 +105,19 @@ public sealed class MagicSealGradeTests
     }
 
     [Fact]
+    public async Task Refuses_quick_slot_weapon_without_spending_or_modifying()
+    {
+        using var f = Fixture();
+        await f.SeedCore(3, Original);
+        await f.Seed(65, 4000, 2);
+        var before = f.StoredCore(3);
+        await EffectRequestTransport.Send(f, new ResetRandomOptionRequest(new(1, 0x01C8, 0, 7), 3, 65, 1));
+        Assert.Equal(new byte[] { 0, 0x13 }, Assert.Single(Frames(f))[15..]);
+        Assert.Equal(before, f.StoredCore(3));
+        Assert.Equal(2, f.Count(4000));
+    }
+
+    [Fact]
     public async Task Write_failure_rolls_back_consumed_material_and_target()
     {
         using var f = Fixture(); await Seed(f); var before = f.StoredCore(9);
