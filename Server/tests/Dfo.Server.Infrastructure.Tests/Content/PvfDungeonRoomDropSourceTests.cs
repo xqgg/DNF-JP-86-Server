@@ -187,6 +187,89 @@ public sealed class PvfDungeonRoomDropSourceTests
         finally { File.Delete(path); }
     }
 
+    [Theory]
+    [InlineData(1500, true)]
+    [InlineData(2000, false)]
+    public async Task Repeated_tables_reject_expansion_when_an_intermediate_declaration_conflicts(
+        int intermediateGroupZeroWeight, bool expanded)
+    {
+        var builder = new PvfArchiveBuilder();
+        builder.AddScript("dungeon", "dungeon.lst").Int(502).Quoted("five.dgn").End();
+        builder.AddScript("dungeon", "five.dgn")
+            .Tag("[special passive object item]").Int(0).Int(-1).Int(1).Int(3341).Int(1500)
+            .Tag("[/special passive object item]")
+            .Tag("[special passive object item]").Int(0).Int(-1).Int(1).Int(3341).Int(1500)
+            .Tag("[/special passive object item]")
+            .Tag("[special passive object item]").Int(0).Int(-1).Int(1).Int(3341).Int(intermediateGroupZeroWeight)
+            .Tag("[/special passive object item]")
+            .Tag("[special passive object item]").Int(0).Int(-1).Int(1).Int(3341).Int(1500)
+            .Tag("[/special passive object item]")
+            .Tag("[special passive object item]").Int(0).Int(-1).Int(1).Int(3341).Int(1500)
+            .Int(1).Int(-1).Int(1).Int(3339).Int(3000)
+            .Tag("[/special passive object item]").End();
+        builder.AddScript("map", "map.lst").Int(6).Quoted("five.map").End();
+        builder.AddScript("map", "five.map").Tag("[special passive object]")
+            .Int(11230).Int(10).Int(10).Int(0).Int(1).Quoted("[item]").Int(0).Int(1).Int(-1).Int(-1).Int(-1)
+            .Int(49012).Int(20).Int(20).Int(0).Int(1).Quoted("[item]").Int(1).Int(3).Int(-1).Int(-1).Int(-1).End();
+        builder.AddScript("equipment", "equipment.lst").Int(9000).Quoted("unused.equ").End();
+        var path = Path.Combine(Path.GetTempPath(), $"dungeon-drop-groups-5-{Guid.NewGuid():N}.pvf");
+        File.WriteAllBytes(path, builder.Build());
+        try
+        {
+            using var provider = new PvfArchiveProvider(new() { ArchivePath = path });
+            var source = new PvfDungeonRoomDropSource(provider);
+
+            Assert.Equal(1500, Assert.Single(await source.GetItemPoolAsync(502, 0, default)).Weight);
+            if (expanded)
+            {
+                var drops = await source.GetAsync(502, 6, default);
+                Assert.Equal(2, drops.Count);
+                Assert.Equal(3341, Assert.Single(drops[0].Entries).ItemId);
+                Assert.Equal(3339, Assert.Single(drops[1].Entries).ItemId);
+            }
+            else
+            {
+                var failure = await Assert.ThrowsAsync<InvalidDataException>(() =>
+                    source.GetAsync(502, 6, default).AsTask());
+                Assert.Contains("Dungeon 502, map 6, object 1: missing group 1", failure.Message);
+            }
+        }
+        finally { File.Delete(path); }
+    }
+
+    [SkippableFact]
+    public async Task Repeated_dgn_drop_tables_resolve_every_reachable_room_and_preserve_conflict_boundaries()
+    {
+        Skip.IfNot(ContentArchive.Available, ContentArchive.SkipReason);
+        using var provider = ContentArchive.CreateProvider();
+        var drops = new PvfDungeonRoomDropSource(provider);
+        var definitions = new PvfDungeonDefinitionSource(provider);
+
+        foreach (var dungeonId in new[] { 80, 101, 102, 103, 164 })
+        {
+            var definition = await definitions.GetAsync(dungeonId, default);
+            Assert.NotNull(definition);
+            var maps = definition.Mazes
+                .SelectMany(maze => maze.Cells.Values)
+                .SelectMany(cell => cell.MapCandidates.Concat(cell.BossMapCandidates))
+                .Distinct()
+                .ToArray();
+            Assert.NotEmpty(maps);
+            foreach (var mapId in maps)
+                _ = await drops.GetAsync(dungeonId, mapId, default);
+        }
+
+        // DGN 80 keeps its explicit empty first table; DGN 164 and 3080 have conflicting
+        // later tables and therefore preserve their first declaration.
+        Assert.Empty(await drops.GetItemPoolAsync(80, 0, default));
+        foreach (var conflictingDungeon in new[] { 164, 3080 })
+        {
+            var groupZero = await drops.GetItemPoolAsync(conflictingDungeon, 0, default);
+            Assert.Equal([1068, 1069, 1070, 1071, 1072], groupZero.Select(entry => entry.ItemId));
+            Assert.Empty(await drops.GetItemPoolAsync(conflictingDungeon, 1, default));
+        }
+    }
+
     [SkippableFact]
     public async Task Three_in_map_means_three_attempts_and_the_full_pool_is_retained()
     {
