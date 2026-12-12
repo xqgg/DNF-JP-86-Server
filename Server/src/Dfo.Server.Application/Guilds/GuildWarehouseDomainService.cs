@@ -47,9 +47,10 @@ internal sealed class GuildWarehouseDomainService(
         if (count == 0 && !snapshot.IsPile) count = 1;
         if (count <= 0 || count > snapshot.Count)
             return new(GuildWarehouseFailure.InvalidCount);
+        var transferDecision = await tradeRules.CanSendAsync(snapshot, sameAccount: false, ct).ConfigureAwait(false);
         if (snapshot.IsMirror || snapshot.AvatarDetail is not null || snapshot.CreatureDetail is not null
             || !snapshot.Lifetime.IsPermanent || snapshot.EquipmentLockId != 0 || snapshot.SortLockFlag != 0
-            || !(await tradeRules.CanSendAsync(snapshot, sameAccount: false, ct).ConfigureAwait(false)).Allowed)
+            || !transferDecision.Allowed || transferDecision.TransferredAttribute is not null)
             return new(GuildWarehouseFailure.Untransferable);
 
         var sourcePlacement = await placements.PlacementForAsync(itemId, source.Space, ct).ConfigureAwait(false);

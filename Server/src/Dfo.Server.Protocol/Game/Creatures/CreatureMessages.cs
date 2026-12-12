@@ -67,6 +67,29 @@ internal sealed record RenameCreatureResponse(short? Slot = null, byte List = 7,
     public ServerMessageType MessageType => ServerMessageType.GameRenameCreature;
 }
 
+internal sealed record SealCreatureRequest(
+    byte[] RawBody,
+    bool IsValid,
+    short PetWireSlot,
+    int ExpectedCreatureItemId,
+    short ToolWireSlot) : IClientNetworkMessage
+{
+    public ClientMessageType MessageType => ClientMessageType.GameSealCreature;
+    public GameMessageMetadata Metadata { get; init; } = GameMessageMetadata.Empty;
+}
+
+internal sealed record SealCreatureResponse(
+    bool Accepted,
+    int Result = 0,
+    short CapsuleWireSlot = 0,
+    short PetWireSlot = 0,
+    short ToolWireSlot = 0,
+    int RemainingTools = 0,
+    byte ErrorCode = 0) : IGameCmdMessage
+{
+    public ServerMessageType MessageType => ServerMessageType.GameSealCreature;
+}
+
 /// <summary>
 /// A21 creature command and notification bodies. Notification type IDs are deliberately
 /// kept at the integration boundary until their message registrations are added.
@@ -92,6 +115,32 @@ internal static class CreaturePayloadCodec
 
     public static byte[] EncodeHatchResult(HatchCreatureResponse response) =>
         response.Success ? [1] : [0, response.ErrorCode];
+
+    public static SealCreatureRequest DecodeSealRequest(ReadOnlySpan<byte> body)
+    {
+        var raw = body.ToArray();
+        if (body.Length != 22)
+            return new(raw, false, 0, 0, 0);
+        var petSlot = BinaryPrimitives.ReadInt16LittleEndian(body[14..]);
+        var expectedCreatureItemId = BinaryPrimitives.ReadInt32LittleEndian(body[16..]);
+        var toolSlot = BinaryPrimitives.ReadInt16LittleEndian(body[20..]);
+        return new(raw, true, petSlot, expectedCreatureItemId, toolSlot);
+    }
+
+    public static byte[] EncodeSealResult(SealCreatureResponse response)
+    {
+        ArgumentNullException.ThrowIfNull(response);
+        if (!response.Accepted)
+            return [0, response.ErrorCode];
+        var body = new byte[15];
+        body[0] = 1;
+        BinaryPrimitives.WriteInt32LittleEndian(body.AsSpan(1), response.Result);
+        BinaryPrimitives.WriteInt16LittleEndian(body.AsSpan(5), response.CapsuleWireSlot);
+        BinaryPrimitives.WriteInt16LittleEndian(body.AsSpan(7), response.PetWireSlot);
+        BinaryPrimitives.WriteInt16LittleEndian(body.AsSpan(9), response.ToolWireSlot);
+        BinaryPrimitives.WriteInt32LittleEndian(body.AsSpan(11), response.RemainingTools);
+        return body;
+    }
 
     public static byte[] EncodeExperience(CreatureExperienceNotification notice)
     {
@@ -247,4 +296,16 @@ internal sealed class HatchCreatureResponseEncoder : GameCmdMessageEncoder<Hatch
 {
     protected override IReadOnlyList<GameMessagePayload> EncodePayloads(HatchCreatureResponse message) =>
         OnePayload(CreaturePayloadCodec.HatchCommandType, CreaturePayloadCodec.EncodeHatchResult(message));
+}
+
+internal sealed class SealCreatureMessageDecoder : IGameMessageDecoder
+{
+    public IClientNetworkMessage Decode(GameMessageMetadata metadata, ReadOnlySpan<byte> body) =>
+        CreaturePayloadCodec.DecodeSealRequest(body) with { Metadata = metadata };
+}
+
+internal sealed class SealCreatureResponseEncoder : GameCmdMessageEncoder<SealCreatureResponse>
+{
+    protected override IReadOnlyList<GameMessagePayload> EncodePayloads(SealCreatureResponse message) =>
+        OnePayload(message, CreaturePayloadCodec.EncodeSealResult(message));
 }

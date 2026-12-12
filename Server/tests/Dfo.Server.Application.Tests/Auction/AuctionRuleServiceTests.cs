@@ -132,6 +132,9 @@ public sealed class AuctionRuleServiceTests
     {
         public ValueTask<MailItemSendDecision> CanSendAsync(ItemSnapshot core, bool sameAccount, CancellationToken cancellationToken) =>
             ValueTask.FromResult(new MailItemSendDecision(sendable ? MailItemSendRefusal.None : MailItemSendRefusal.TemplateTradeRestricted));
+
+        public ValueTask<byte> InitialTradeLimitAttributeAsync(int itemId, CancellationToken cancellationToken) =>
+            ValueTask.FromResult<byte>(0);
     }
 }
 
@@ -184,5 +187,8 @@ public sealed class GoldConsignmentRuleTests
     {
         public ValueTask<MailItemSendDecision> CanSendAsync(ItemSnapshot core, bool sameAccount, CancellationToken cancellationToken) =>
             ValueTask.FromResult(new MailItemSendDecision(MailItemSendRefusal.None));
+
+        public ValueTask<byte> InitialTradeLimitAttributeAsync(int itemId, CancellationToken cancellationToken) =>
+            ValueTask.FromResult<byte>(0);
     }
 }

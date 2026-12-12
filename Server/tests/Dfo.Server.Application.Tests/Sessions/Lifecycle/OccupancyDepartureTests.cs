@@ -374,7 +374,7 @@ public sealed partial class OccupancyDepartureTests
             method.Name == nameof(IAccountPremiumServices.ReadAsync) ? ValueTask.FromResult(licence) : null);
         var premiums = TestRequired.Absent<IPremiumServiceDomainService>((method, _) =>
             method.Name == nameof(IPremiumServiceDomainService.For) ? premium : null);
-        return new PrivateStoreDomainService(new PrivateStoreRuleService(), null!, premiums, world.Sessions, world.Locations,
+        return new PrivateStoreDomainService(new PrivateStoreRuleService(), null!, null!, premiums, world.Sessions, world.Locations,
             null!, null!, null!, TestRequired.Absent<IItemDomainStore>(), null!, null!, null!, world.Scope, TimeProvider.System,
             new CharacterActivityAdmission(new CharacterActivityReading(world.Sessions, world.Activities)), world.Activities);
     }

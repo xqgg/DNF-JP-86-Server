@@ -8,6 +8,7 @@ using Dfo.Server.Data.Inventory;
 using Dfo.Server.Data.Networking;
 using Dfo.Server.Protocol.Game;
 using Dfo.Server.Protocol.Game.CeraShopPurchase;
+using Dfo.Server.Protocol.Game.SelectCharacter.Entry;
 using Microsoft.Extensions.DependencyInjection;
 
 namespace Dfo.Server.Protocol.Game.CeraShopPurchase;
@@ -19,6 +20,7 @@ internal static class CeraShopPurchaseRegistration
     {
         services.AddDomainSubscriber<Dfo.Server.Abstractions.Characters.CharacterNameTagExpired, NameTagExpiredSubscriber>(
             "character.name-tag.expiration.notifications", DomainEventDeliveryPolicy.LiveOnly);
+        services.AddSessionEntryParticipant<CeraPurchaseGroupEntryParticipant>();
         services.AddNotificationHandler<CeraShopPurchaseCompleted, CeraShopPurchaseCompletedHandler>();
         services.AddGameCmdMessageDecoder<CeraShopPurchaseMessageDecoder>(ClientMessageType.GameCeraShopPurchase);
         services.AddGameCmdMessageEncoder<CeraShopPurchaseResponse, CeraShopPurchaseResponseEncoder>();

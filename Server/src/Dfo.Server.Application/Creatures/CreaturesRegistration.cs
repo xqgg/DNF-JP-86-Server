@@ -17,8 +17,10 @@ internal static class CreaturesRegistration
     internal static IServiceCollection AddCreatures(this IServiceCollection services)
     {
         services.TryAddSingleton<ICreatureRuleService, CreatureRuleService>();
+        services.TryAddSingleton<ICreatureSealRuleService, CreatureSealRuleService>();
         services.TryAddSingleton<ICreatureDomainService, CreatureDomainService>();
         services.TryAddSingleton<ICreatureNamingDomainService, CreatureNamingDomainService>();
+        services.TryAddSingleton<ICreatureSealDomainService, CreatureSealDomainService>();
         services.TryAddSingleton<CreatureRuntimeDomainService>();
         services.TryAddSingleton<ICreatureRuntimeDomainService>(provider => provider.GetRequiredService<CreatureRuntimeDomainService>());
         services.TryAddSingleton<ICreatureInstanceDomainService>(provider => provider.GetRequiredService<CreatureRuntimeDomainService>());

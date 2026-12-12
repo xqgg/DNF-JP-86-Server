@@ -18,9 +18,23 @@ internal sealed class MailItemRuleService(IMailItemDefinitionSource definitions)
         if (refusal != MailItemSendRefusal.None) return new(refusal);
 
         var definition = await definitions.GetAsync(core.ItemId, cancellationToken).ConfigureAwait(false);
-        return new(definition is null
-            ? MailItemSendRefusal.UnknownTemplate
-            : AttachmentRefusal(core, definition.AttachType, sameAccount, preservesTransferCount: false));
+        if (definition is null) return new(MailItemSendRefusal.UnknownTemplate);
+
+        refusal = AttachmentRefusal(core, definition.AttachType, sameAccount, preservesTransferCount: true);
+        if (refusal != MailItemSendRefusal.None) return new(refusal);
+
+        return definition.AttachType == MailItemAttachType.TradeLimit
+            ? new(MailItemSendRefusal.None, (byte)(core.Attribute - OneTransfer))
+            : new(MailItemSendRefusal.None);
+    }
+
+    public async ValueTask<byte> InitialTradeLimitAttributeAsync(int itemId, CancellationToken cancellationToken)
+    {
+        if (itemId <= 0) return 0;
+        var definition = await definitions.GetAsync(itemId, cancellationToken).ConfigureAwait(false);
+        if (definition is not { AttachType: MailItemAttachType.TradeLimit, TradeLimitMax: > 0 })
+            return 0;
+        return (byte)(Math.Min(7, definition.TradeLimitMax.Value) << 5);
     }
 
     public async ValueTask<PlayerTradeItemDecision> CanTradeAsync(ItemSnapshot item, BusinessInventorySpace space,
@@ -67,7 +81,8 @@ internal sealed class MailItemRuleService(IMailItemDefinitionSource definitions)
         MailItemAttachType.Account => MailItemSendRefusal.AccountBound,
         MailItemAttachType.TradeLimit when preservesTransferCount && item.IsPile && item.Attribute >= OneTransfer
             => MailItemSendRefusal.None,
-        // Mail stores only template and quantity, so accepting a limited stack would reset its count.
+        MailItemAttachType.TradeLimit when preservesTransferCount && item.IsPile
+            => MailItemSendRefusal.InstanceTradeRestricted,
         MailItemAttachType.TradeLimit => MailItemSendRefusal.UnsupportedTradeLimit,
         _ => MailItemSendRefusal.TemplateTradeRestricted,
     };

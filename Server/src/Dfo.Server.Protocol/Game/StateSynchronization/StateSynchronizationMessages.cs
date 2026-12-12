@@ -274,6 +274,30 @@ internal sealed record PurchaseRestrictionCompatibilityMessage(
     internal override byte[] EncodeBody() => StateSynchronizationPayloadCodec.EncodeCompatibilityEntries(Entries);
 }
 
+/// <summary>NOTI 0x0044: account-once CERA shop purchase group history (e.g. group 70052 for product 102237).</summary>
+/// <remarks>
+/// A21 ClientStatic (VA <c>0x00B2C2A4</c>, <c>0x029C2639</c>; <c>protocol/game/server-to-client/NOTI-0x0044.md</c>):
+/// <c>u8 clearFlag</c>, <c>u16 count</c>, <c>u32[count] groupIds</c>.
+/// </remarks>
+internal sealed record CeraPurchaseGroupHistoryMessage(
+    bool Clear,
+    IReadOnlyList<int> GroupIds) : GameStateSynchronizationMessage, IGameNotiMessage
+{
+    internal override ushort Type => 0x0044;
+
+    internal override byte[] EncodeBody()
+    {
+        if (GroupIds.Count > ushort.MaxValue || GroupIds.Any(id => id <= 0))
+            throw new InvalidDataException("Invalid CERA purchase group history.");
+        var body = new byte[checked(3 + GroupIds.Count * sizeof(uint))];
+        body[0] = Clear ? (byte)1 : (byte)0;
+        System.Buffers.Binary.BinaryPrimitives.WriteUInt16LittleEndian(body.AsSpan(1), checked((ushort)GroupIds.Count));
+        for (var i = 0; i < GroupIds.Count; i++)
+            System.Buffers.Binary.BinaryPrimitives.WriteUInt32LittleEndian(body.AsSpan(3 + i * sizeof(uint)), checked((uint)GroupIds[i]));
+        return body;
+    }
+}
+
 internal sealed record ClientEffectBaselineMessage : GameStateSynchronizationMessage, IGameNotiMessage
 {
     internal override ushort Type => 0x017B;
@@ -594,6 +618,7 @@ internal static class StateSynchronizationEncoderRegistration
         AddNoti<ItemCooldownStateMessage>(services);
         AddNoti<ItemEffectStateMessage>(services);
         AddNoti<PurchaseRestrictionCompatibilityMessage>(services);
+        AddNoti<CeraPurchaseGroupHistoryMessage>(services);
         AddNoti<ClientEffectBaselineMessage>(services);
         AddNoti<CollectionBoxCompatibilityMessage>(services);
         AddNoti<BossTowerBaselineMessage>(services);

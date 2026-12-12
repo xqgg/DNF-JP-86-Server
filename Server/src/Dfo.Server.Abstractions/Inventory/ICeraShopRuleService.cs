@@ -23,6 +23,7 @@ public sealed record CeraShopQuote(ImmutableArray<int> ProductIds, ImmutableArra
     public ImmutableArray<CeraShopPurchaseRestrictionDeclaration> Restrictions { get; init; } = [];
     /// <summary>Skill builds the purchase unlocks for the buying character.</summary>
     public ImmutableArray<Dfo.Server.Data.Characters.SkillBuildId> SkillBuilds { get; init; } = [];
+    public ImmutableArray<int> PurchaseGroupIds { get; init; } = [];
 }
 public sealed record CeraShopRestrictionPlanningResult(CeraShopRejection Rejection, IReadOnlyList<DomainEffect>? Effects, string? Detail);
 public sealed record CeraShopSubscriptionGrant(PremiumServiceType Service, TimeSpan Duration);
@@ -37,6 +38,7 @@ public interface ICeraShopRuleService
 {
     CeraShopGiftMailPolicy GiftMailPolicy(ReadOnlySpan<byte> senderName);
     CeraShopRestrictionPlanningResult PlanRestrictions(CeraShopQuote quote, CeraShopRestrictionSnapshot state, DateTimeOffset now);
+    CeraShopRestrictionPlanningResult PlanPurchaseGroups(CeraShopQuote quote, IReadOnlyCollection<int> purchasedGroupIds);
     ValueTask<CeraShopQuoteResult> QuoteAsync(CeraShopPurchaseInput input, int characterLevel,
         DateTimeOffset now, CancellationToken cancellationToken);
     CeraShopPlanningResult Plan(CeraShopQuote quote,

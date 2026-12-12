@@ -1,4 +1,5 @@
 using Dfo.Server.Application.Execution;
+using Dfo.Server.Abstractions.Creatures;
 using Dfo.Server.Protocol.Game.Creatures;
 using Dfo.Server.Abstractions.World;
 using Dfo.Server.Application.Commands;
@@ -27,17 +28,22 @@ internal static class CreaturesRegistration
         services.AddGameNotiMessageEncoder<CreatureResponseNotification, CreatureResponseEncoder>();
         services.AddGameCmdMessageDecoder<HatchCreatureMessageDecoder>(ClientMessageType.GameHatchCreature);
         services.AddGameCmdMessageDecoder<RenameCreatureMessageDecoder>(ClientMessageType.GameRenameCreature);
+        services.AddGameCmdMessageDecoder<SealCreatureMessageDecoder>(ClientMessageType.GameSealCreature);
         services.AddGameCmdMessageDecoder<CreatureResponseReportDecoder>(ClientMessageType.GameCreatureResponseReport);
         services.AddGameCmdMessageDecoder<CreatureScriptMessageReportDecoder>(ClientMessageType.GameCreatureScriptMessage);
         services.AddGameCmdMessageEncoder<RenameCreatureResponse, RenameCreatureResponseEncoder>();
         services.AddGameCmdMessageEncoder<HatchCreatureResponse, HatchCreatureResponseEncoder>();
+        services.AddGameCmdMessageEncoder<SealCreatureResponse, SealCreatureResponseEncoder>();
         services.AddProtocolCommandHandler<GameHatchCreatureCommand, bool, GameHatchCreatureCommandHandler>(
             new ProtocolCommandMessageBinding(ClientMessageType.GameHatchCreature, typeof(HatchCreatureRequest)));
+        services.AddProtocolCommandHandler<GameSealCreatureCommand, CreatureSealOutcome, GameSealCreatureCommandHandler>(
+            new ProtocolCommandMessageBinding(ClientMessageType.GameSealCreature, typeof(SealCreatureRequest)));
         services.AddProtocolCommandHandler<GameRenameCreatureCommand, bool, GameRenameCreatureCommandHandler>(
             new[] { CommandRegistrationExit.CommittedReplayCurrentStateBatch },
             new ProtocolCommandMessageBinding(ClientMessageType.GameRenameCreature, typeof(RenameCreatureRequest)));
         services.RegisterProtocolMessageHandler<RenameCreatureHandler, RenameCreatureRequest, GameRenameCreatureCommand>(ClientMessageType.GameRenameCreature);
         services.RegisterProtocolMessageHandler<HatchCreatureHandler, HatchCreatureRequest, GameHatchCreatureCommand>(ClientMessageType.GameHatchCreature);
+        services.RegisterProtocolMessageHandler<SealCreatureHandler, SealCreatureRequest, GameSealCreatureCommand>(ClientMessageType.GameSealCreature);
         services.AddProtocolCommandHandler<GameCreatureResponseReportCommand, bool, GameCreatureResponseReportCommandHandler>(
             new ProtocolCommandMessageBinding(ClientMessageType.GameCreatureResponseReport, typeof(CreatureResponseReport)));
         services.RegisterProtocolMessageHandler<CreatureResponseReportHandler, CreatureResponseReport, GameCreatureResponseReportCommand>(ClientMessageType.GameCreatureResponseReport);

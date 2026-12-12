@@ -73,6 +73,7 @@ public sealed class SessionEntryStructureTests
             ["Dfo.Server.Protocol.Game.NpcFavor.NpcFavorEntryParticipant"] = SessionEntrySlots.BatchAfterTownReady,
             ["Dfo.Server.Protocol.Game.UnitedFriend.FriendListEntryParticipant"] = SessionEntrySlots.BatchRelations,
             ["Dfo.Server.Protocol.Game.CharacterBuffs.GuildAttributeBuffEntryParticipant"] = SessionEntrySlots.BatchTail,
+            ["Dfo.Server.Protocol.Game.CeraShopPurchase.CeraPurchaseGroupEntryParticipant"] = SessionEntrySlots.BatchTail,
             ["Dfo.Server.Protocol.Game.EntryInventory.DailyRefillEntryParticipant"] = SessionEntrySlots.DailyRefill,
             ["Dfo.Server.Protocol.Game.DarkElfRuins.DarkElfRuinsEntryParticipant"] = SessionEntrySlots.Ruins,
             ["Dfo.Server.Protocol.Game.OnlineTicketRefill.OnlineTicketRefillEntryParticipant"] = SessionEntrySlots.TicketRefill,

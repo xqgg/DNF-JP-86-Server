@@ -34,6 +34,7 @@ public sealed record CeraShopPurchaseReceipt(SelectedSessionIdentity Session, Im
     public AccountEntitlementEntryState? PremiumEntitlements { get; init; }
     public IReadOnlyList<CharacterPremiumUsageSlotState> PremiumUsageSlots { get; init; } = [];
     public IReadOnlyList<AccountCompatibilityEntryState>? PurchaseRestrictions { get; init; }
+    public IReadOnlyList<int>? PurchaseGroupIds { get; init; }
     public bool NameTagChanged { get; init; }
     public bool SkillBuildChanged { get; init; }
 }

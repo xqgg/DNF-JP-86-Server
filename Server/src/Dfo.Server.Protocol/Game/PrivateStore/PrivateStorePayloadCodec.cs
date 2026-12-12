@@ -137,12 +137,12 @@ internal static class PrivateStorePayloadCodec
     /// <summary>NOTI 0x4F: <c>u16 owner</c>.</summary>
     public static byte[] Closed(ushort owner) => BitConverter.GetBytes(owner);
 
-    /// <summary>NOTI 0x53: <c>u16 display slot, i32 left</c>.</summary>
-    public static byte[] LineLeft(byte slot, int left)
+    /// <summary>NOTI 0x53: <c>u16 display slot, i32 removed count</c> (subtracted by A21 VA 0x0236DA40).</summary>
+    public static byte[] LineLeft(byte slot, int removedCount)
     {
         var body = new byte[6];
         BinaryPrimitives.WriteUInt16LittleEndian(body, slot);
-        BinaryPrimitives.WriteInt32LittleEndian(body.AsSpan(2), left);
+        BinaryPrimitives.WriteInt32LittleEndian(body.AsSpan(2), removedCount);
         return body;
     }
 

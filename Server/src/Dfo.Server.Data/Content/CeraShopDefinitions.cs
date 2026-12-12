@@ -17,6 +17,7 @@ public sealed record CeraShopProductDefinition(int ProductId, int ItemId, int Co
     public CeraShopPremiumDeclaration? Premium { get; init; }
     public ImmutableArray<int> ServiceSlots { get; init; } = [];
     public CeraShopPurchaseRestrictionDeclaration? PurchaseRestriction { get; init; }
+    public int PurchaseGroupId { get; init; }
     public bool GiftDisallowed { get; init; }
     /// <summary>The catalog's <c>[not stackable buy]</c> list: at most one per purchase.</summary>
     public bool NotStackableBuy { get; init; }
@@ -45,4 +46,5 @@ public sealed record CeraShopItemDefinition(int ItemId, string Source, CeraShopI
     public bool IsNameTag { get; init; }
     /// <summary>The account contract <c>etc/premiumlist_new.etc</c> declares for this item, if any.</summary>
     public CeraShopPremiumDeclaration? Premium { get; init; }
+    public bool GiftDisallowed { get; init; }
 }

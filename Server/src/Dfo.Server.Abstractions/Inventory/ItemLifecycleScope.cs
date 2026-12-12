@@ -7,13 +7,15 @@ namespace Dfo.Server.Abstractions.Inventory;
 public sealed class ItemLifecycleScope : ITransactionParticipant, ITransactionFailureSource
 {
     private static readonly object Key = new();
+    private readonly bool readOnly;
     private readonly Dictionary<ItemRecord, Custody> pending = new(ReferenceEqualityComparer.Instance);
     private bool closed;
     private sealed record Custody(object Issuer, Func<CancellationToken, ValueTask> Delete,
         Func<int, CancellationToken, ValueTask<(ItemRecord Taken, ItemRecord Remainder)>> Split);
-    private ItemLifecycleScope() { }
+    private ItemLifecycleScope(bool readOnly = false) => this.readOnly = readOnly;
     public static ItemLifecycleScope In(IDomainTransaction transaction) =>
-        transaction.Enlist(Key, static () => new ItemLifecycleScope());
+        transaction.Enlist(Key, () => new ItemLifecycleScope(transaction.IsReadOnly));
+    public bool SupportsReadOnly => readOnly;
     public TransactionFailureFact? LastFailure { get; private set; }
     private InvalidOperationException Guard(string message, TransactionFailurePhase phase = TransactionFailurePhase.Action)
     {
@@ -31,6 +33,7 @@ public sealed class ItemLifecycleScope : ITransactionParticipant, ITransactionFa
         Func<int, CancellationToken, ValueTask<(ItemRecord Taken, ItemRecord Remainder)>> split)
     {
         EnsureActive();
+        if (readOnly) throw Guard("A read-only query cannot issue detached items.");
         var record = new ItemRecord(snapshot);
         pending.Add(record,new(issuer,delete,split));
         return record;

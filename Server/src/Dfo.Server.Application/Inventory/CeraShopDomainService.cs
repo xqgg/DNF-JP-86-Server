@@ -27,7 +27,8 @@ internal sealed class CeraShopDomainService(ISelectedSessionDomainService sessio
     IAccountWalletDomainService wallets, ICharacterBusinessInventoryDomainService stores,
     ICeraShopRuleService rules, IItemGrantDomainService grants, IItemDomainStore itemStore, IDomainTransactionAccessor transactions,
     ICharacterInventoryEntryDomainService inventory, IPremiumServiceDomainService premiums, IPremiumServiceUsageDomainService premiumUsage,
-    ICeraShopPurchaseRestrictionDomainService restrictions, IApplyEffectsDomainService effects,
+    ICeraShopPurchaseRestrictionDomainService restrictions, ICeraShopPurchaseGroupDomainService purchaseGroups,
+    IApplyEffectsDomainService effects,
     ICreatureDomainService creatureDomains, IInventoryExpansionDomainService expansion,
     IInventoryCapacityRuleService capacityRules, ICharacterNameTagDomainService nameTags,
     IGuildRedPacketPurchasePolicy redPackets, ICharacterRenameDomainService renames,
@@ -81,14 +82,22 @@ internal sealed class CeraShopDomainService(ISelectedSessionDomainService sessio
                 return CeraShopPurchaseResult.Refused(CeraShopRejection.PurchaseRestricted, "Skill build is already unlocked.");
         }
         quote = redPackets.Prepare(quote, now);
-        IReadOnlyList<DomainEffect> restrictionEffects = [];
+        var restrictionEffects = new List<DomainEffect>();
         if (!quote.Restrictions.IsEmpty)
         {
             var restrictionPlan = rules.PlanRestrictions(quote,
                 await restrictions.ReadAsync(session.CharacterId, now, cancellationToken).ConfigureAwait(false), now);
             if (restrictionPlan.Effects is null)
                 return CeraShopPurchaseResult.Refused(restrictionPlan.Rejection, restrictionPlan.Detail);
-            restrictionEffects = restrictionPlan.Effects;
+            restrictionEffects.AddRange(restrictionPlan.Effects);
+        }
+        if (!quote.PurchaseGroupIds.IsEmpty)
+        {
+            var purchasedGroups = await purchaseGroups.ReadAsync(session.AccountId, cancellationToken).ConfigureAwait(false);
+            var groupPlan = rules.PlanPurchaseGroups(quote, purchasedGroups);
+            if (groupPlan.Effects is null)
+                return CeraShopPurchaseResult.Refused(groupPlan.Rejection, groupPlan.Detail);
+            restrictionEffects.AddRange(groupPlan.Effects);
         }
         if (recipient is { } targetCharacter)
             return await PurchaseGiftAsync(session, targetCharacter, quote, wallet, restrictionEffects, now, footprint, cancellationToken)
@@ -222,6 +231,8 @@ internal sealed class CeraShopDomainService(ISelectedSessionDomainService sessio
                 SkillBuildChanged = !quote.SkillBuilds.IsEmpty,
                 PurchaseRestrictions = quote.Restrictions.IsEmpty ? null
                     : (await restrictions.ReadAsync(session.CharacterId, now, cancellationToken).ConfigureAwait(false)).Entries,
+                PurchaseGroupIds = quote.PurchaseGroupIds.IsEmpty ? null
+                    : await purchaseGroups.ReadAsync(session.AccountId, cancellationToken).ConfigureAwait(false),
                 GrantedPremiums = entitlements?.Premiums.Where(p => rules.SellsPremium(p.PremiumType)
                     && quote.Subscriptions.Any(s => (int)s.Service == p.PremiumType)).ToArray() ?? [] }, null);
     }

@@ -1,5 +1,14 @@
 # 协议清单
 
+## 宠物封印胶囊与商城 102237（#657，A21 实机通过）
+
+**ClientStatic / ContentStatic / WireCaptured / ClientVerified（2026-12-13）**。A21 道具窗模式 4 确认后经混淆构包区 `0x0525692B` 发 22 字节 [CMD `0x03DC`](game/client-to-server/0x03DC.md#a21-静态复核s2c-cmd-0x03dc)（实机采集确认 `bytes[0..13]` 前缀 `CF5B6D8546272005060220000000` + `i16 petSlot @ 14` + `i32 creatureId @ 16` + `i16 toolSlot @ 20`），S2C 成功信封回 14 字节业务体并附主背包/宠物栏 `NOTI 0x000E` 与 `NOTI 0x0069`（与同号爱情树 [NOTI `0x03DC`](game/server-to-client/NOTI-0x03DC.md) 属于不同命令族）。客户端 VA `0x0290FE60` 区分 `2683804`（`etc/chn_creaturecapsuleforpackage.etc`，124 对）与普通工具 `2683241`/`2683240`（`etc/chn_creaturecapsule.etc`，64 对）；产物胶囊遵循 `[trade limit max] 1` 并经通用开箱还原宠物蛋。商城 `102237`（`2683241`，9,800 点券，禁止赠送，限购组 `70052`）已开放账号限购一次并通过 [NOTI `0x0044`](game/server-to-client/NOTI-0x0044.md#a21-静态复核s2c-noti-0x0044) 同步；`103944–103946`（#658）与 `117465`（#656）继续拒绝。2026-12-13 A21 双开隔离服已实机验证：商城购买 `102237`、普通与神圣封印（含已装备拦截、锁定 `1001` 拒封、工具归零）、1:1 交易、邮寄、拍卖行 1 件 `0x014E` 一口价与取消、个人商店购买与 [NOTI `0x0053`](game/server-to-client/NOTI-0x0053.md) 摊位刷新、账号仓库与公会仓库拒存、开胶囊还原宠物蛋与持久化。
+
+| 族 | Type | 服务端注册 | 协议页 |
+| --- | --- | --- | --- |
+| `0x01` CMD | `0x03DC` | `SealCreatureMessageDecoder` / `SealCreatureResponseEncoder` | [宠物封印请求与应答](game/client-to-server/0x03DC.md) |
+| `0x00` NOTI | `0x0044` | `CeraPurchaseGroupHistoryMessage` | [商城限购组历史](game/server-to-client/NOTI-0x0044.md) |
+
 ## 2017 新年礼盒商城显隐（2026-12-12）
 
 **ClientStatic**。商品尾字段 100 要求 [NOTI 0x006C](game/server-to-client/NOTI-0x006C.md) 活动表含 132。独立的 [NOTI 0x0044](game/server-to-client/NOTI-0x0044.md) 购买组历史检查 70151–70153。**ClientVerified（显隐）**。选角下发无详情 132 后三款均显示，移除并回选后同页均消失。保持 132，选角模拟历史 70153 时仅感恩礼盒隐藏，回选发送空历史后三款恢复。未验在线刷新与实购，仍拒购。[商城列复核](patterns/data/probes/a21-cerashop-columns-20261113.md)

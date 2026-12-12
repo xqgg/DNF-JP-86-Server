@@ -26,7 +26,7 @@ internal sealed class SqliteItemDomainStore : IItemDomainStore, IGuildWarehouseC
     {
         var scope = ItemLifecycleScope.In(transaction);
         return SqliteItemDomainStoreSession.In(transaction.Enlist(StoreIdentity,
-            () => new SqliteDatabaseParticipant(connectionString)), scope, contentsEvents);
+            () => new SqliteDatabaseParticipant(connectionString, transaction.IsReadOnly)), scope, contentsEvents);
     }
 }
 
@@ -245,6 +245,7 @@ internal sealed partial class SqliteItemDomainStoreSession(SqliteDatabasePartici
         : throw new InvalidOperationException("This record was not issued here or was already received or deleted.");
     private async ValueTask<T> Mutate<T>(Func<ValueTask<T>> operation)
     {
+        if (owner.SupportsReadOnly) throw new InvalidOperationException("A read-only query cannot mutate item storage.");
         try { changed = true; return await operation().ConfigureAwait(false); }
         catch { faulted = true; throw; }
     }

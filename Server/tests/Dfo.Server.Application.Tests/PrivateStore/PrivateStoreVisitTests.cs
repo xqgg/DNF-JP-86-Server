@@ -79,7 +79,7 @@ public sealed partial class PrivateStoreVisitTests
             });
             var transactions = new Accessor(this);
             var activities = Activities = new CharacterActivityStore(transactions, sessions);
-            Stores = new PrivateStoreDomainService(new PrivateStoreRuleService(), null!, premiums, sessions, towns,
+            Stores = new PrivateStoreDomainService(new PrivateStoreRuleService(), null!, null!, premiums, sessions, towns,
                 null!, null!, null!, items, owners, mailbox, null!, transactions, TimeProvider.System,
                 new CharacterActivityAdmission(new CharacterActivityReading(sessions, activities)),
                 activities);

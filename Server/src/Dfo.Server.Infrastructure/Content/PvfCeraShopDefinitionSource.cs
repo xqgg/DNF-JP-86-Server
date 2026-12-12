@@ -67,6 +67,7 @@ internal sealed class PvfCeraShopDefinitionSource(PvfArchiveProvider provider) :
         internal static readonly PvfField<int> TradeLimitField = PvfField.Int32("[trade limit]", optional: true);
         // An NPC-shop counter (PvfNpcShopDefinitionSource); the A21 shop sells such items without it.
         internal static readonly PvfField<IReadOnlyList<PvfToken>> DailyPurchaseLimitField = PvfField.Tokens("[daily purchase limit]", optional: true);
+        internal static readonly PvfField<IReadOnlyList<string>> ImpossibleContentsField = PvfField.Strings("[impossible contents]", optional: true);
     }
 
     private const string CatalogPath = "etc/cerashop.etc";
@@ -218,7 +219,7 @@ internal sealed class PvfCeraShopDefinitionSource(PvfArchiveProvider provider) :
         return result with
         {
             PurchaseRestriction = restriction,
-            GiftDisallowed = giftDisallowed.Contains(id),
+            GiftDisallowed = giftDisallowed.Contains(id) || item?.GiftDisallowed == true,
             NotStackableBuy = notStackableBuy.Contains(id),
             ServiceSlots = slots.ToImmutable(),
             // The declaration as the content states it; which premiums are on sale is the shop rule's to decide.
@@ -287,7 +288,8 @@ internal sealed class PvfCeraShopDefinitionSource(PvfArchiveProvider provider) :
             Error("UnsupportedAvatarTier", "Unimplemented tier flags or sockets.");
         if (package && (N(2) != 0 || N(3) != 0 || !IsEventTag(N(6)) || N(7) != 0 || N(8) != -1 || N(9) != -1))
             Error("UnknownPackageConditions", "Nondefault package fields need interpretation.");
-        if (!package && !isAvatar && !service && (!IsEventTag(N(7)) || N(8) != 0))
+        var purchaseGroupId = !package && !isAvatar && !service ? N(8) : 0;
+        if (!package && !isAvatar && !service && (!IsEventTag(N(7)) || purchaseGroupId < 0))
             Error("UnknownCatalogConditions", "Nonzero catalog tail fields need interpretation.");
         if (category == Fields.SelectableCharacterPremiumField.Name &&
             (N(2) is < 0 or > 7 || N(3) is not (7 or 30) || N(4) != 0 || N(7) != 0 || N(8) != -1))
@@ -300,7 +302,10 @@ internal sealed class PvfCeraShopDefinitionSource(PvfArchiveProvider provider) :
         return new(N(0), N(1), count, category, price, service, false, false, errors.ToImmutable(), CatalogPath + category,
             category == Fields.SelectableCharacterPremiumField.Name ? N(2) : null,
             category == Fields.SelectableCharacterPremiumField.Name || category == Fields.VisualField.Name ? N(3)
-                : category == Fields.CharacPremiumPackageField.Name ? N(7) : 0);
+                : category == Fields.CharacPremiumPackageField.Name ? N(7) : 0)
+        {
+            PurchaseGroupId = purchaseGroupId,
+        };
     }
 
     private CeraShopItemDefinition? ReadItem(int id)
@@ -468,12 +473,24 @@ internal sealed class PvfCeraShopDefinitionSource(PvfArchiveProvider provider) :
                 else creature = new(species.Value, start[0].Values[0].Value);
             }
         }
+        var itemGiftDisallowed = false;
+        foreach (var section in top.Where(s => Fields.ImpossibleContentsField.Matches(s.Name)))
+        {
+            try
+            {
+                if (Fields.ImpossibleContentsField.Decode(provider.Archive, section.Values, path)
+                    .Any(value => value.Trim().Trim('[', ']').Trim().Equals("gift", StringComparison.OrdinalIgnoreCase)))
+                    itemGiftDisallowed = true;
+            }
+            catch (InvalidDataException) { Error("MalformedItem", Fields.ImpossibleContentsField.Name); }
+        }
         return new(id, path, kind, (ushort)Math.Clamp(durability, 0, ushort.MaxValue), Text(Fields.AttachTypeField) == "[sealing]",
             minimum, components.ToImmutable(), selections.ToImmutable(), avatar, creature, errors.ToImmutable())
             {
                 IsNameTag = isEquipment && type == "[name tag]",
                 // As the content states it; whether a package may deliver it as a contract is the shop rule's call.
                 Premium = premiumTerms.TryGetValue(id, out var premium) ? new(premium.Type, premium.Duration) : null,
+                GiftDisallowed = itemGiftDisallowed,
             };
     }
 

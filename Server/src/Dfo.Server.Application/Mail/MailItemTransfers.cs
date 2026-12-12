@@ -67,20 +67,31 @@ internal sealed class MailItemTransfers(IItemPlacementRuleService placements,
         if (sourceSlot is { } selected && (!CarriedSpaces.Contains(selected.Space) || selected.Index < 0)
             || sourceSlot is not null && placement.Destination.Space == BusinessInventorySpace.SharedMaterial)
             throw Error(MailFailure.InvalidItem, "Invalid source slot.");
-        var held = new List<(IBusinessItemContainer Container, ItemReference Item)>();
+        var held = new List<(IBusinessItemContainer Container, ItemReference Item, byte? TransferredAttribute)>();
         foreach (var container in await ContainersAsync(character, placement, ct).ConfigureAwait(false))
             foreach (var item in await container.GetAllAsync(ct).ConfigureAwait(false))
-                if ((sourceSlot is null || sourceSlot == new BusinessSlot(container.Space, item.SlotIndex))
-                    && item.IsPile && item.ItemId == itemId
-                    && (await sendRules.CanSendAsync(item.Snapshot, sameAccount, ct).ConfigureAwait(false)).Allowed)
-                    held.Add((container, item));
+            {
+                if ((sourceSlot is not null && sourceSlot != new BusinessSlot(container.Space, item.SlotIndex))
+                    || !item.IsPile || item.ItemId != itemId)
+                    continue;
+                var decision = await sendRules.CanSendAsync(item.Snapshot, sameAccount, ct).ConfigureAwait(false);
+                if (decision.Allowed)
+                    held.Add((container, item, decision.TransferredAttribute));
+            }
         if (held.Sum(pair => (long)pair.Item.Count) < count)
             throw Error(MailFailure.InsufficientAssets, "Not enough sendable items.");
         var records = new List<ItemRecord>(); var changes = new List<MailAssetChange>();
-        foreach (var (container, item) in held)
+        foreach (var (container, item, transferredAttribute) in held)
         {
             var amount = Math.Min(count, item.Count);
-            records.Add(await container.TakeAsync(item, amount, ct).ConfigureAwait(false));
+            var record = await container.TakeAsync(item, amount, ct).ConfigureAwait(false);
+            if (transferredAttribute is { } attribute)
+            {
+                var snapshot = record.Snapshot;
+                await lifecycle.DeleteItemAsync(record, ct).ConfigureAwait(false);
+                record = await lifecycle.CreateAsync(snapshot with { Attribute = attribute }, ct).ConfigureAwait(false);
+            }
+            records.Add(record);
             changes.Add(new(character, new(container.Space, item.SlotIndex), itemId, -amount, null));
             count -= amount;
             if (count == 0) break;

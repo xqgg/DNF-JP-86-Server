@@ -85,7 +85,7 @@ internal sealed class AuctionHouseDomainService(
         if (listing.TopBidder is { } bidder)
             await purse.RefundAsync(listing.Market, bidder, listing.TopBidderAccount!.Value, listing.CurrentBid!.Value,
                 AuctionLetters.CancelledToBidder, ct).ConfigureAwait(false);
-        await lots.DeliverAsync(listing, listing.Seller, null, 0, AuctionLetters.CancelledToSeller, ct).ConfigureAwait(false);
+        await lots.DeliverAsync(listing, listing.Seller, null, 0, AuctionLetters.CancelledToSeller, consumeTransfer: false, ct).ConfigureAwait(false);
         return AuctionOutcome.Done(AuctionReceipt.Empty(id));
     }
 
@@ -120,17 +120,23 @@ internal sealed class AuctionHouseDomainService(
         var listing = await ActiveAsync(id, AuctionMarket.Items, ct).ConfigureAwait(false);
         var account = await AccountOf(buyer, ct).ConfigureAwait(false);
         if (account == listing.SellerAccount) throw Refuse(AuctionRefusal.OwnListing);
-        if (listing.Pricing is not { StartPrice: null, UnitPrice: { } unit, BuyoutPrice: { } buyout } || listing.HasBid)
+        if (listing.Pricing is not { StartPrice: null, BuyoutPrice: { } buyout } || listing.HasBid)
+            throw Refuse(AuctionRefusal.NotDivisible);
+        // A21 sends 0x014E (BuyPieces) even for 1-count buyout-only stackables (e.g. [stack limit] 1
+        // creature capsules), where DecodeRegister leaves UnitPrice null because count == 1.
+        var unit = listing.Pricing.UnitPrice
+            ?? (listing.Item?.IsPile == true && listing.QuantityRemaining == 1 ? buyout : (long?)null);
+        if (unit is not { } unitPrice)
             throw Refuse(AuctionRefusal.NotDivisible);
         if (quantity <= 0 || quantity > listing.QuantityRemaining) throw Refuse(AuctionRefusal.ExceedsHolding);
-        if (unit * quantity != amount) throw Refuse(AuctionRefusal.InvalidPrice);
+        if (unitPrice * quantity != amount) throw Refuse(AuctionRefusal.InvalidPrice);
         if (quantity == listing.QuantityRemaining)
             return await BuyOutAsync(listing, buyer, account, buyout, ct).ConfigureAwait(false);
 
         var change = await purse.CollectAsync(AuctionMarket.Items, buyer, account, amount, ct).ConfigureAwait(false);
         var now = clock.GetUtcNow();
         var fee = rules.Fee(amount, listing.FeeRateBasisPoints);
-        await lots.DeliverAsync(listing, buyer, quantity, 0, AuctionLetters.Bought, ct).ConfigureAwait(false);
+        await lots.DeliverAsync(listing, buyer, quantity, 0, AuctionLetters.Bought, consumeTransfer: true, ct).ConfigureAwait(false);
         await purse.PaySellerAsync(listing, amount, fee, 0, quantity, ct).ConfigureAwait(false);
         await store.RecordTradeAsync(listing, quantity, amount, fee, buyer, now, ct).ConfigureAwait(false);
         return AuctionOutcome.Done(new(id, change is null ? [] : [change]));
@@ -152,7 +158,7 @@ internal sealed class AuctionHouseDomainService(
             return true;
         }
         await CloseAsync(listing, AuctionListingState.Expired, ct).ConfigureAwait(false);
-        await lots.DeliverAsync(listing, listing.Seller, null, listing.Deposit, AuctionLetters.ExpiredToSeller, ct).ConfigureAwait(false);
+        await lots.DeliverAsync(listing, listing.Seller, null, listing.Deposit, AuctionLetters.ExpiredToSeller, consumeTransfer: false, ct).ConfigureAwait(false);
         return true;
     }
 
@@ -172,7 +178,7 @@ internal sealed class AuctionHouseDomainService(
     {
         await CloseAsync(listing, AuctionListingState.Sold, ct).ConfigureAwait(false);
         var fee = rules.Fee(price, listing.FeeRateBasisPoints);
-        await lots.DeliverAsync(listing, buyer, null, 0, AuctionLetters.Bought, ct).ConfigureAwait(false);
+        await lots.DeliverAsync(listing, buyer, null, 0, AuctionLetters.Bought, consumeTransfer: true, ct).ConfigureAwait(false);
         await purse.PaySellerAsync(listing, price, fee, listing.Deposit, listing.QuantityRemaining, ct).ConfigureAwait(false);
         await store.RecordTradeAsync(listing, listing.QuantityRemaining, price, fee, buyer, clock.GetUtcNow(), ct).ConfigureAwait(false);
     }
