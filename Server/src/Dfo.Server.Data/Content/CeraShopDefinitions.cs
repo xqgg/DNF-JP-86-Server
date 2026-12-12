@@ -47,5 +47,7 @@ public sealed record CeraShopItemDefinition(int ItemId, string Source, CeraShopI
     public bool IsNameTag { get; init; }
     /// <summary>The account contract <c>etc/premiumlist_new.etc</c> declares for this item, if any.</summary>
     public CeraShopPremiumDeclaration? Premium { get; init; }
+    /// <summary>A non-service <c>[cera booster]</c> item unpacked by rolling its <c>[booster info]</c> at purchase.</summary>
+    public bool ExpandsAsBooster { get; init; }
     public bool GiftDisallowed { get; init; }
 }

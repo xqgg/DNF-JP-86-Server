@@ -368,7 +368,8 @@ public sealed class CeraShopRejectedCategoryTests
             TestRequired.Absent<IInventoryExpansionDefinitionSource>(), TestRequired.NoExpiration,
             TestRequired.Absent<IServiceItemRewardRuleService>((_, _) => ValueTask.FromResult(false)),
             Dfo.Server.Application.Inventory.CeraShopParticipants.Empty,
-            PremiumContractsRegistration.BuiltIn);
+            PremiumContractsRegistration.BuiltIn,
+            TestRequired.Absent<IPackageOpeningRuleService>());
         var input = new CeraShopPurchaseInput(0, gift ? (byte)1 : (byte)0, 0, [CeraShopTestContent.Entry(product)])
             { GiftRecipientName = gift ? "gift3"u8.ToArray() : null };
         return rules.QuoteAsync(input, 85, CeraShopTestContent.Now, default);
@@ -438,6 +439,63 @@ public sealed class CeraShopRejectedCategoryTests
         return new(0, 0, 0, productId,
             anyAbility ? avatars.Select(pair => new CeraShopAvatarChoice(pair.Key, pair.Value)).ToImmutableArray() : [],
             selections.ToImmutableArray());
+    }
+
+    [SkippableTheory]
+    [InlineData(5308, 52)]
+    [InlineData(5309, 55)]
+    [InlineData(5310, 53)]
+    [InlineData(5311, 54)]
+    [InlineData(5312, 56)]
+    public async Task Wild_avatar_cera_booster_expands_into_eight_avatars_and_one_equipment_on_purchase(int product, int wrapperItem)
+    {
+        SkipWithoutArchive();
+        using var shop = Rich();
+        var catalog = shop.Host.Services.GetRequiredService<ICeraShopDefinitionSource>();
+        var productDef = await catalog.GetProductAsync(product, default);
+        Skip.If(productDef is null, $"Archive does not contain renumbered wild avatar product {product}.");
+        Assert.Equal(wrapperItem, productDef.ItemId);
+
+        var result = await shop.Buy(await CartEntryAsync(shop, product));
+        Assert.True(result.Receipt is not null, $"{product}: {result.Rejection}: {result.Detail}");
+        Assert.Equal(Funds - 18800, shop.Cera);
+        Assert.Equal(0, shop.Host.Count(wrapperItem));
+
+        var delivered = result.Receipt.Updates.SelectMany(u => u.Items).ToArray();
+        var avatars = delivered.Where(i => i.AvatarDetail is not null).ToArray();
+        var nonAvatars = delivered.Where(i => i.AvatarDetail is null).ToArray();
+        Assert.Equal(8, avatars.Length);
+        Assert.Single(nonAvatars);
+    }
+
+    [SkippableFact]
+    public async Task Wild_avatar_cera_booster_refuses_gift_and_short_avatar_room_without_charging()
+    {
+        SkipWithoutArchive();
+        using var shop = Rich();
+        var catalog = shop.Host.Services.GetRequiredService<ICeraShopDefinitionSource>();
+        Skip.If(await catalog.GetProductAsync(5308, default) is null, "Archive does not contain renumbered wild avatar product 5308.");
+        SeedGiftRecipient(shop);
+
+        var entry = await CartEntryAsync(shop, 5308);
+        await CeraPurchaseWire.SendAsync(shop.Host, GiftCart("gift3", entry));
+        Assert.Null(Assert.Single(shop.Host.Sender.Messages.OfType<CeraShopPurchaseResponse>()).ProductId);
+        Assert.Equal(Funds, shop.Cera);
+
+        // With only 3 free slots in the avatar tab (out of 210), planning must fail with NoRoom.
+        var rules = shop.Host.Services.GetRequiredService<ICeraShopRuleService>();
+        var quote = await rules.QuoteAsync(CeraShopTestContent.Input(entry), 85, shop.Host.Clock.GetUtcNow(), default, 0);
+        Assert.True(quote.Quote is not null, $"{quote.Rejection}: {quote.Detail}");
+        var held = CeraShopTestContent.EmptyStock();
+        var avatarContainer = ContainerId.ForCharacter(shop.Host.Session.CharacterId, InventoryContainerType.Avatar);
+        held[BusinessInventorySpace.Avatar] = Enumerable.Range(0, 207)
+            .Select(slot => new ItemReference(new object(), avatarContainer, slot, 1, new ItemSnapshot
+            {
+                ItemId = 39032, Count = 1, LegacyKind = 8, IsPile = false, InstanceValue = 1000 + slot,
+                AvatarDetail = new(0, 0, new byte[30], 0, 0, 0),
+            }, new BusinessSlot(BusinessInventorySpace.Avatar, slot))).ToArray();
+        var planned = rules.Plan(quote.Quote, held, 0, new(Funds, 0, 0), 1);
+        Assert.Equal(CeraShopRejection.NoRoom, planned.Rejection);
     }
 
     private static byte[] GiftCart(string recipient, params CeraShopPurchaseEntry[] products)

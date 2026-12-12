@@ -47,11 +47,12 @@ internal sealed class CeraShopDomainService(ISelectedSessionDomainService sessio
             return CeraShopPurchaseResult.Refused(CeraShopRejection.NoSession);
 
         var character = characters.Get(session.CharacterId);
+        var identity = await character.IdentityAsync(cancellationToken).ConfigureAwait(false);
         var progress = await character.ProgressAsync(cancellationToken).ConfigureAwait(false);
         var wallet = await wallets.ReadAsync(session.AccountId, cancellationToken).ConfigureAwait(false);
-        if (progress is null || wallet is null)
+        if (identity is null || progress is null || wallet is null)
             return CeraShopPurchaseResult.Refused(CeraShopRejection.NoSession);
-        var quoted = await rules.QuoteAsync(input, progress.Level, now, cancellationToken).ConfigureAwait(false);
+        var quoted = await rules.QuoteAsync(input, progress.Level, now, cancellationToken, identity.Job).ConfigureAwait(false);
         if (quoted.Quote is not { } quote)
             return CeraShopPurchaseResult.Refused(quoted.Rejection, quoted.Detail);
         foreach (var requiredEventId in quote.RequiredClientEvents)
