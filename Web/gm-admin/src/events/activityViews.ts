@@ -124,6 +124,14 @@ export const activityViews: Readonly<Record<string, ActivityView>> = {
     parameters: { Editor: HotTimeParameters, initialValue: value => value, prepare: hotTimeParameters },
     configureNotice: '本期首次启用后锁定参数及有效期。需要调整时，请新建期次。',
   },
+  'new-year-gift-box': {
+    label: '2017新年礼盒',
+    toggleNotice: {
+      enable: '有效期内在商城开放2017新年感恩、庆贺、吉运礼盒（每账号各限购一次，仅限点券且不可赠送）。重开活动不会重置已购历史。',
+      disable: '停用后隐藏并禁止购买三款新年礼盒；已购买记录和已发放物品、契约保持不变。',
+    },
+    configureNotice: '账号购买组历史永久保存；调整有效期或停用后重新启用不会重置已购账号的限购次数。',
+  },
 };
 
 export function activityView(type: string): ActivityView | undefined {

@@ -108,22 +108,24 @@ public sealed class CeraShopCreatureSealProductTests
     }
 
     [SkippableFact]
-    public async Task CeraShop_issue_658_and_656_products_stay_refused_with_zero_charge()
+    public async Task CeraShop_issue_658_when_closed_and_656_products_stay_refused_with_zero_charge()
     {
         Skip.If(new PvfContentOptions().ResolveArchivePath() is null, "PVF_ARCHIVE_PATH is not available.");
         using var shop = new CeraShopFixture(useArchive: true);
 
-        foreach (var refusedId in new[] { 103944, 103945, 103946, 117465 })
+        foreach (var newYearId in new[] { 103944, 103945, 103946 })
         {
-            var result = await shop.Buy(CeraShopTestContent.Entry(refusedId));
-            Assert.Equal(CeraShopRejection.UnsupportedProduct, result.Rejection);
+            var result = await shop.Buy(CeraShopTestContent.Entry(newYearId));
+            Assert.Equal(CeraShopRejection.PurchaseRestricted, result.Rejection);
         }
+        var lethe = await shop.Buy(CeraShopTestContent.Entry(117465));
+        Assert.Equal(CeraShopRejection.UnsupportedProduct, lethe.Rejection);
         Assert.Equal(100000, shop.Cera);
         Assert.Equal(0, shop.Host.Scalar("SELECT COUNT(*) FROM account_cera_purchase_groups"));
     }
 
     [Fact]
-    public async Task Entry_participant_emits_noti_0044_only_when_account_has_recorded_purchase_groups()
+    public async Task Entry_participant_emits_noti_0044_with_empty_clear_frame_and_recorded_purchase_groups()
     {
         using var shop = new CeraShopFixture();
         var participant = shop.Host.Services.GetServices<ISessionEntryParticipant>()
@@ -133,7 +135,9 @@ public sealed class CeraShopCreatureSealProductTests
 
         var emptyMessages = new List<IGameServerMessage>();
         await participant.EnterAsync(EntryContext(shop.Host.Session, emptyMessages), default);
-        Assert.Empty(emptyMessages);
+        var emptyMessage = Assert.IsType<CeraPurchaseGroupHistoryMessage>(Assert.Single(emptyMessages));
+        Assert.True(emptyMessage.Clear);
+        Assert.Empty(emptyMessage.GroupIds);
 
         shop.Host.Sql("INSERT INTO account_cera_purchase_groups(account_id, group_id, purchased_at) VALUES(1, 70052, 1734000000)");
         var populatedMessages = new List<IGameServerMessage>();

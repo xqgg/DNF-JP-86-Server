@@ -245,7 +245,8 @@ public sealed class PvfCeraShopDefinitionSourceTests
     [InlineData("[premium]", 4, 0, true)]
     [InlineData("[item]", 3, 0, false)]
     [InlineData("[premium]", 99, 50009, false)]
-    [InlineData("[item]", 100, 70151, false)]
+    [InlineData("[item]", 100, 70151, true)]
+    [InlineData("[item]", 100, 0, false)]
     [InlineData("[item]", 0, -1, false)]
     [InlineData("[item]", 0, 70052, true)]
     public void Event_tag_column_is_display_only_but_other_tail_values_stay_refused(string category, int tag, int next, bool accepted)
@@ -256,7 +257,10 @@ public sealed class PvfCeraShopDefinitionSourceTests
         var refused = parsed.Diagnostics.Any(x => x.Code == "UnknownCatalogConditions");
         Assert.Equal(!accepted, refused);
         if (accepted)
+        {
+            Assert.Equal(tag, parsed.EventTag);
             Assert.Equal(next, parsed.PurchaseGroupId);
+        }
     }
 
     [Theory]
@@ -307,6 +311,35 @@ public sealed class PvfCeraShopDefinitionSourceTests
         Assert.Empty((await source.GetItemAsync(42, default))!.Diagnostics);
         Assert.Null(await source.GetProductAsync(int.MaxValue, default));
         Assert.Null(await source.GetItemAsync(int.MaxValue, default));
+    }
+
+    [SkippableFact]
+    public async Task New_year_gift_boxes_expose_event_tag_100_and_purchase_groups_while_117465_stays_refused()
+    {
+        Skip.IfNot(ContentArchive.Available, ContentArchive.SkipReason);
+        using var provider = ContentArchive.CreateProvider();
+        var source = new PvfCeraShopDefinitionSource(provider);
+        foreach (var (productId, itemId, cera, groupId) in new[]
+        {
+            (103944, 490700699, 888, 70153),
+            (103945, 490700700, 1888, 70152),
+            (103946, 490700701, 2888, 70151),
+        })
+        {
+            var product = await source.GetProductAsync(productId, default);
+            Assert.NotNull(product);
+            Assert.Empty(product.Diagnostics);
+            Assert.Equal(itemId, product.ItemId);
+            Assert.Equal(cera, product.Price?.Cera);
+            Assert.Equal(100, product.EventTag);
+            Assert.Equal(groupId, product.PurchaseGroupId);
+            Assert.True(product.BuyOnlyCera);
+            Assert.True(product.GiftDisallowed);
+        }
+
+        var lethe = await source.GetProductAsync(117465, default);
+        Assert.NotNull(lethe);
+        Assert.Contains(lethe.Diagnostics, d => d.Code == "UnknownCatalogConditions");
     }
 
     [Fact]

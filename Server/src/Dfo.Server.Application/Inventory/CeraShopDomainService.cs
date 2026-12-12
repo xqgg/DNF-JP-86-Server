@@ -3,6 +3,7 @@ using Dfo.Server.Abstractions.Accounts;
 using Dfo.Server.Abstractions.Characters;
 using Dfo.Server.Abstractions.Content;
 using Dfo.Server.Abstractions.Creatures;
+using Dfo.Server.Abstractions.Events;
 using Dfo.Server.Abstractions.Inventory;
 using Dfo.Server.Abstractions.OnlineUsers;
 using Dfo.Server.Abstractions.Persistence;
@@ -28,7 +29,7 @@ internal sealed class CeraShopDomainService(ISelectedSessionDomainService sessio
     ICeraShopRuleService rules, IItemGrantDomainService grants, IItemDomainStore itemStore, IDomainTransactionAccessor transactions,
     ICharacterInventoryEntryDomainService inventory, IPremiumServiceDomainService premiums, IPremiumServiceUsageDomainService premiumUsage,
     ICeraShopPurchaseRestrictionDomainService restrictions, ICeraShopPurchaseGroupDomainService purchaseGroups,
-    IApplyEffectsDomainService effects,
+    IEventPlayerProjectionDomainService eventProjection, IApplyEffectsDomainService effects,
     ICreatureDomainService creatureDomains, IInventoryExpansionDomainService expansion,
     IInventoryCapacityRuleService capacityRules, ICharacterNameTagDomainService nameTags,
     IGuildRedPacketPurchasePolicy redPackets, ICharacterRenameDomainService renames,
@@ -53,6 +54,11 @@ internal sealed class CeraShopDomainService(ISelectedSessionDomainService sessio
         var quoted = await rules.QuoteAsync(input, progress.Level, now, cancellationToken).ConfigureAwait(false);
         if (quoted.Quote is not { } quote)
             return CeraShopPurchaseResult.Refused(quoted.Rejection, quoted.Detail);
+        foreach (var requiredEventId in quote.RequiredClientEvents)
+        {
+            if (!await eventProjection.IsClientEventOpenAsync(session.AccountId, requiredEventId, now, cancellationToken).ConfigureAwait(false))
+                return CeraShopPurchaseResult.Refused(CeraShopRejection.PurchaseRestricted, $"Required event {requiredEventId} is not open.");
+        }
         CharacterId? recipient = null;
         if (input.Header1 == 1)
         {

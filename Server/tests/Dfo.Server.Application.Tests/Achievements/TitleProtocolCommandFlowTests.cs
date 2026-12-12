@@ -337,6 +337,9 @@ public sealed class TitleProtocolCommandFlowTests(ITestOutputHelper output)
 
         public ValueTask<(DateTimeOffset At, EventPlayerSnapshot Snapshot)> ReadNowAsync(AccountId account, CancellationToken ct) =>
             ValueTask.FromResult((clock.GetUtcNow(), EventPlayerSnapshot.Empty));
+
+        public ValueTask<bool> IsClientEventOpenAsync(AccountId account, int clientEventId, DateTimeOffset at, CancellationToken ct) =>
+            ValueTask.FromResult(false);
     }
     private sealed class Content : ITitleBookDefinitionSource, IAchievementDefinitionSource, IItemPlacementDefinitionSource, IEquipmentSlotDefinitionSource, IEquipmentRequirementDefinitionSource, IAchievementCharacterFactsDomainService, IWeeklyAttendanceRuleService {
         IReadOnlyList<TitleBookCategoryDefinition> ITitleBookDefinitionSource.Load() => Enumerable.Range(0, 5).Select(c => new TitleBookCategoryDefinition(c, 20, c == 4 ? [new(4, 10, 0, -1, [26596, 26628])] : [])).ToArray();

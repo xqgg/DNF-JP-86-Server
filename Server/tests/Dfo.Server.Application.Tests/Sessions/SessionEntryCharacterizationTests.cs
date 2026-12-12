@@ -67,7 +67,8 @@ public sealed class SessionEntryCharacterizationTests
         "PvpMissionStateMessage", "DailyScheduleStateMessage", "DailyScheduleStateMessage", "DailyScheduleStateMessage",
         "PcRoomPlayTimeStateMessage", "PartyBaselineMessage", "PurchaseRestrictionCompatibilityMessage", "EntryMarkerMessage",
         "TownReadyStateMessage", "NpcFavorPointInfo", "MercenarySupportStateMessage", "CeraBalanceStateMessage",
-        "FriendListStateMessage", "BlacklistListStateMessage", "CharacterPositionStateMessage", "CharacterBuffAdded",
+        "FriendListStateMessage", "BlacklistListStateMessage", "CharacterPositionStateMessage", "CeraPurchaseGroupHistoryMessage",
+        "CharacterBuffAdded",
     ];
 
     /// <summary>The same batch for a character with none of those: no team, career record, favor or buff.</summary>

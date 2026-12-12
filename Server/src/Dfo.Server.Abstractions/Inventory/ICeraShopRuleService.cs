@@ -23,6 +23,7 @@ public sealed record CeraShopQuote(ImmutableArray<int> ProductIds, ImmutableArra
     public ImmutableArray<CeraShopPurchaseRestrictionDeclaration> Restrictions { get; init; } = [];
     /// <summary>Skill builds the purchase unlocks for the buying character.</summary>
     public ImmutableArray<Dfo.Server.Data.Characters.SkillBuildId> SkillBuilds { get; init; } = [];
+    public ImmutableArray<int> RequiredClientEvents { get; init; } = [];
     public ImmutableArray<int> PurchaseGroupIds { get; init; } = [];
 }
 public sealed record CeraShopRestrictionPlanningResult(CeraShopRejection Rejection, IReadOnlyList<DomainEffect>? Effects, string? Detail);

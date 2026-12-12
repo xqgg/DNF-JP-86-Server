@@ -17,6 +17,7 @@ public sealed record CeraShopProductDefinition(int ProductId, int ItemId, int Co
     public CeraShopPremiumDeclaration? Premium { get; init; }
     public ImmutableArray<int> ServiceSlots { get; init; } = [];
     public CeraShopPurchaseRestrictionDeclaration? PurchaseRestriction { get; init; }
+    public int EventTag { get; init; }
     public int PurchaseGroupId { get; init; }
     public bool GiftDisallowed { get; init; }
     /// <summary>The catalog's <c>[not stackable buy]</c> list: at most one per purchase.</summary>

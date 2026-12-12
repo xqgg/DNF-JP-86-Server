@@ -135,6 +135,9 @@ public sealed class JoustQueryHandlerTests
 
         public async ValueTask<(DateTimeOffset At, EventPlayerSnapshot Snapshot)> ReadNowAsync(AccountId account, CancellationToken ct) =>
             (DateTimeOffset.UnixEpoch, await ReadAtAsync(account, DateTimeOffset.UnixEpoch, ct));
+
+        public ValueTask<bool> IsClientEventOpenAsync(AccountId account, int clientEventId, DateTimeOffset at, CancellationToken ct) =>
+            ValueTask.FromResult(false);
     }
 
     private static async Task<IReadOnlyList<IGameServerMessage>[]> QueryTwice(JoustState state,
