@@ -43,8 +43,8 @@ internal sealed class PremiumServiceDomainService(IAccountPremiumTable table,
         public async ValueTask SetExpiryAsync(PremiumServiceType type, long expectedExpiry, long nextExpiry,
             CancellationToken cancellationToken)
         {
-            if (transactions.Current is null || type == PremiumServiceType.BlackDiamond
-                || ((int)type is <= 0 or > 127) && !Enum.IsDefined(type) || expectedExpiry < 0 || nextExpiry < expectedExpiry)
+            if (transactions.Current is null || !ContractTermRuleService.CanExtend(type)
+                || expectedExpiry < 0 || nextExpiry < expectedExpiry)
                 throw new InvalidOperationException("Invalid decided premium change.");
             var current = (await table.ReadAsync(accountId, cancellationToken).ConfigureAwait(false))
                 .SingleOrDefault(row => row.PremiumType == (int)type)?.ExpiresAtUnixSeconds ?? 0;
@@ -80,8 +80,8 @@ internal sealed class PremiumServiceDomainService(IAccountPremiumTable table,
         {
             if (type == PremiumServiceType.BlackDiamond) return blackDiamondEnabled;
             var rows = await ReadAsync(cancellationToken).ConfigureAwait(false);
-            var now = clock.GetUtcNow().ToUnixTimeSeconds();
-            return rows.Any(row => row.PremiumType == (int)type && row.ExpiresAtUnixSeconds > now);
+            var at = clock.GetUtcNow();
+            return ContractTermRuleService.IsActive(rows, type, at);
         }
 
         public ValueTask<bool> HasBenefitAsync(PremiumBenefit benefit, CancellationToken cancellationToken) =>
@@ -94,15 +94,14 @@ internal sealed class PremiumServiceDomainService(IAccountPremiumTable table,
                 throw new InvalidOperationException("Black diamond is controlled by server configuration, not purchases.");
             if (transactions.Current is null) throw new InvalidOperationException("Premium extension requires a transaction.");
             // Unknown legacy types remain round-trippable while their effects are migrated separately.
-            if (((int)type is <= 0 or > 127) && !Enum.IsDefined(type)) throw new ArgumentOutOfRangeException(nameof(type));
-            if (duration.Ticks <= 0 || duration.Ticks % TimeSpan.TicksPerSecond != 0)
-                throw new ArgumentOutOfRangeException(nameof(duration));
+            if (!ContractTermRuleService.CanExtend(type)) throw new ArgumentOutOfRangeException(nameof(type));
             var rows = await ReadAsync(cancellationToken).ConfigureAwait(false);
+            var at = clock.GetUtcNow();
             var old = rows.SingleOrDefault(row => row.PremiumType == (int)type)?.ExpiresAtUnixSeconds ?? 0;
-            var expiry = checked(Math.Max(clock.GetUtcNow().ToUnixTimeSeconds(), old)
-                + duration.Ticks / TimeSpan.TicksPerSecond);
-            await SetExpiryAsync(type, old, expiry, cancellationToken).ConfigureAwait(false);
-            return new((int)type, expiry);
+            var change = ContractTermRuleService.Decide(old, duration, at)
+                ?? throw new ArgumentOutOfRangeException(nameof(duration));
+            await SetExpiryAsync(type, change.Expected, change.Next, cancellationToken).ConfigureAwait(false);
+            return new((int)type, change.Next);
         }
     }
 }

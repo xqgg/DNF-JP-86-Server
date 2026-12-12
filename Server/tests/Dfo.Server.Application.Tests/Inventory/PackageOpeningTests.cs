@@ -15,6 +15,7 @@ using Dfo.Server.Protocol.Game.MagicBoxBatchOpening;
 using Dfo.Server.Protocol.Game.MagicBoxSingleOpening;
 using Dfo.Server.Protocol.Game.PackageOpening;
 using Dfo.Server.Protocol.Game.AvatarPackageOpening;
+using Dfo.Server.Protocol.Game.StateSynchronization;
 using Microsoft.Data.Sqlite;
 using Microsoft.Extensions.DependencyInjection;
 using Dfo.Server.Testing;
@@ -159,20 +160,50 @@ public sealed class PackageOpeningTests
     }
 
     [Fact]
-    public async Task Premium_rewards_extend_the_existing_account_term_and_do_not_create_physical_items()
+    public async Task Same_type_package_rewards_accumulate_and_replay_only_projects_current_premium_state()
     {
         using var opening = new OpeningFixture();
-        opening.Content.Definitions[1001] = OpeningContent.Package(1001, [new(30, 2), new(3, 1)]);
+        var host = opening.Host;
+        opening.Content.Definitions[1001] = OpeningContent.Package(1001, [new(30, 2), new(31, 1), new(3, 1)]);
         opening.Content.Items[30] = new(30,
             new(0, 1, new(BusinessInventorySpace.VirtualResource, 31, 31)),
             0, false, [], null, true, PremiumType: 31, PremiumDuration: TimeSpan.FromDays(3));
-        var current = opening.Host.Clock.GetUtcNow().AddDays(1).ToUnixTimeSeconds();
-        opening.Host.Sql($"INSERT INTO account_premiums(account_id,premium_type,end_time) VALUES(1,31,{current})");
-        await opening.Host.Seed(80, 1001, 1);
-        var result = await opening.Package();
-        Assert.Equal(current + 6 * 86400, Assert.Single(result.Receipt!.ChangedPremiums).ExpiresAtUnixSeconds);
-        Assert.Equal(current + 6 * 86400, opening.Host.Scalar("SELECT end_time FROM account_premiums WHERE account_id=1 AND premium_type=31"));
-        Assert.Equal(0, opening.Host.Count(30)); Assert.Equal(1, opening.Host.Count(3)); Assert.Equal(0, opening.Host.Count(1001));
+        opening.Content.Items[31] = opening.Content.Items[30] with { ItemId = 31, PremiumDuration = TimeSpan.FromDays(2) };
+        var now = host.Clock.GetUtcNow();
+        var current = now.AddDays(1).ToUnixTimeSeconds();
+        var renewed = now.AddDays(9).ToUnixTimeSeconds();
+        const string readExpiry = "SELECT end_time FROM account_premiums WHERE account_id=1 AND premium_type=31";
+        host.Sql($"INSERT INTO account_premiums(account_id,premium_type,end_time) VALUES(1,31,{current})");
+        await host.Seed(80, 1001, 2);
+        var request = new PackageOpeningRequest(new(1, 0xA0, 0, 7), new(80, []));
+
+        await EffectRequestTransport.Send(host, request);
+
+        var ack = Assert.Single(host.Sender.Messages.OfType<PackageOpeningResponse>());
+        Assert.NotNull(ack.Result.Receipt);
+        var change = Assert.Single(ack.Result.Receipt.ChangedPremiums);
+        Assert.Equal(31, change.PremiumType);
+        Assert.Equal(renewed, change.ExpiresAtUnixSeconds);
+        Assert.Equal(change, Assert.Single(host.Sender.Messages.OfType<PremiumGrantedMessage>()).Premium);
+        Assert.Equal(renewed, host.Scalar(readExpiry));
+        Assert.Equal(0, host.Count(30));
+        Assert.Equal(0, host.Count(31));
+        Assert.Equal(1, host.Count(3));
+        Assert.Equal(1, host.Count(1001));
+
+        var laterExpiry = now.AddDays(10).ToUnixTimeSeconds();
+        host.Sql($"UPDATE account_premiums SET end_time={laterExpiry} WHERE account_id=1 AND premium_type=31");
+        await EffectRequestTransport.Send(host, request);
+
+        var replay = host.Sender.Batches.Last();
+        Assert.True(EffectRequestTransport.IsStateReplay(replay));
+        var snapshot = Assert.Single(replay.Messages.OfType<PremiumServiceStateMessage>());
+        Assert.Equal(laterExpiry, Assert.Single(snapshot.Entitlements.Premiums, p => p.PremiumType == 31).ExpiresAtUnixSeconds);
+        Assert.Single(host.Sender.Messages.OfType<PackageOpeningResponse>());
+        Assert.Single(host.Sender.Messages.OfType<PremiumGrantedMessage>());
+        Assert.Equal(laterExpiry, host.Scalar(readExpiry));
+        Assert.Equal(1, host.Count(3));
+        Assert.Equal(1, host.Count(1001));
     }
 
     [Fact]

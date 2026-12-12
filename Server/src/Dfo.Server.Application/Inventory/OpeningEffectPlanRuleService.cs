@@ -1,4 +1,5 @@
 using System.Collections.Immutable;
+using Dfo.Server.Application.PremiumContracts;
 using Dfo.Server.Abstractions.Accounts;
 using Dfo.Server.Abstractions.Characters;
 using Dfo.Server.Abstractions.Content;
@@ -90,12 +91,11 @@ internal sealed class OpeningEffectPlanRuleService(IItemUseRuleService useRules)
             {
                 var type = grant.Item.PremiumType;
                 var old = expiries.GetValueOrDefault(type);
-                var duration = checked(grant.Item.PremiumDuration.Ticks * grant.Reward.Count);
-                if (duration <= 0 || duration % TimeSpan.TicksPerSecond != 0)
-                    throw Reject(OpeningRejection.UnsupportedContent, "Invalid premium duration.");
-                var next = checked(Math.Max(at.ToUnixTimeSeconds(), old) + duration / TimeSpan.TicksPerSecond);
-                result.Add(new SetOpeningPremiumEffect((PremiumServiceType)type, old, next, grant.Reward));
-                expiries[type] = next;
+                var duration = TimeSpan.FromTicks(checked(grant.Item.PremiumDuration.Ticks * grant.Reward.Count));
+                var change = ContractTermRuleService.Decide(old, duration, at)
+                    ?? throw Reject(OpeningRejection.UnsupportedContent, "Invalid premium duration.");
+                result.Add(new SetOpeningPremiumEffect((PremiumServiceType)type, change.Expected, change.Next, grant.Reward));
+                expiries[type] = change.Next;
             }
             else if (grant.Item.Placement.Destination.Space == BusinessInventorySpace.VirtualResource)
             {

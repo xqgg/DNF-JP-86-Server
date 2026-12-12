@@ -1,5 +1,6 @@
 using System.Collections.Immutable;
 using Dfo.Server.Abstractions.Accounts;
+using Dfo.Server.Application.PremiumContracts;
 using Dfo.Server.Abstractions.Characters;
 using Dfo.Server.Abstractions.Content;
 using Dfo.Server.Abstractions.Effects;
@@ -165,7 +166,7 @@ internal sealed class SetOpeningPremiumEffectHandler(
 {
     public override ValueTask ValidateAsync(EffectExecutionContext context, SetOpeningPremiumEffect effect, CancellationToken ct)
     {
-        if (((int)effect.Type is < 1 or > 127) && !Enum.IsDefined(effect.Type) || effect.Type == PremiumServiceType.BlackDiamond || effect.ExpectedExpiry < 0
+        if (!ContractTermRuleService.CanExtend(effect.Type) || effect.ExpectedExpiry < 0
             || effect.NextExpiry <= effect.ExpectedExpiry || effect.NextExpiry > DateTimeOffset.MaxValue.ToUnixTimeSeconds())
             Refuse(InventoryEffectRejection.UnsupportedItem);
         return ValueTask.CompletedTask;
