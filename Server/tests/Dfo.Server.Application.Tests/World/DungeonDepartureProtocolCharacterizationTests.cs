@@ -191,6 +191,44 @@ public sealed class DungeonDepartureProtocolCharacterizationTests
         });
     }
 
+    [Theory]
+    [InlineData(true, false, false, false)]
+    [InlineData(true, false, true, false)]
+    [InlineData(false, true, false, false)]
+    [InlineData(false, true, true, false)]
+    [InlineData(false, false, false, true)]
+    [InlineData(false, false, true, true)]
+    public async Task Leaving_exempt_or_practice_run_applies_no_weakness_while_ordinary_uncleared_run_still_does(
+        bool noGiveupPenalty, bool isPractice, bool useEplp, bool expectedWeakness)
+    {
+        using var run = await TwoMemberRun.EnterAsync(party: true,
+            layout: (_, _, value) => value with { DungeonId = noGiveupPenalty ? 5000 : value.DungeonId, NoGiveupPenalty = noGiveupPenalty, IsPractice = isPractice });
+        byte before = 0;
+        byte? expectedPenalty = null;
+        TestGameplay.Run(run.F.Services, () =>
+        {
+            var weakness = run.F.Services.GetRequiredService<IWeaknessDomainService>();
+            var rules = run.F.Services.GetRequiredService<IWeaknessRuleService>();
+            before = weakness.For(run.Member.CharacterId).Value;
+            var level = (byte)run.F.Scalar($"SELECT level FROM characters WHERE character_id={run.Member.CharacterId.Value}");
+            expectedPenalty = rules.InitialValue(level);
+        });
+        Assert.NotNull(expectedPenalty);
+        Assert.NotEqual(before, expectedPenalty.Value);
+
+        if (useEplp)
+            await run.WireAsync(Side.Leader, Eplp, [1, 2]);
+        else
+            await run.WireAsync(Side.Member, GiveUp, []);
+
+        TestGameplay.Run(run.F.Services, () =>
+        {
+            Assert.Null(run.F.Services.DungeonRuns().Find(run.Member.CharacterId));
+            var after = run.F.Services.GetRequiredService<IWeaknessDomainService>().For(run.Member.CharacterId).Value;
+            Assert.Equal(expectedWeakness ? expectedPenalty.Value : before, after);
+        });
+    }
+
     /// <summary>
     /// What the remaining member is sent when the other leaves the party: realtime, endpoints and roster, preceded by
     /// a host-change roster when the leader was the one who left.

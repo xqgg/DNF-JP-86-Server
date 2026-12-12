@@ -171,9 +171,10 @@ public sealed record DungeonLayout(
     public int ContentDungeonId => Mode is DungeonRunMode.AncientGate gate
         ? gate.Plan.VariantDungeonId : DungeonId;
     public ushort? EntryOnlyFatigue { get; init; }
-    // 70 CParty::giveup_game exempts every nonzero blood-dungeon type from stamina penalties.
+    // 70 CParty::giveup_game exempts every nonzero blood-dungeon type from stamina penalties;
+    // DGN [no giveup panalty] and MAP [Use GiveUpPenalty] 1 both populate NoGiveupPenalty at layout preparation.
     public bool NoGiveupPenalty { get; init; }
-    public bool AppliesFailureWeakness => Mode.Capabilities.AppliesFailureWeakness && !NoGiveupPenalty;
+    public bool AppliesFailureWeakness => Mode.Capabilities.AppliesFailureWeakness && !NoGiveupPenalty && !IsPractice;
     /// <summary>
     /// Entry-frozen level for ordinary monsters. Null preserves MAP declarations;
     /// APCs, dummy actors and special summon templates keep their own level rules.

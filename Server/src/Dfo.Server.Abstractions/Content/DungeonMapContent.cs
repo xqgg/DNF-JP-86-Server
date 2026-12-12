@@ -18,6 +18,14 @@ public sealed record DungeonMapDefinition(
     /// <c>[boss room entrance condition]</c> may place in this room.
     /// </summary>
     public IReadOnlyList<int> ConditionalMonsterCodes { get; init; } = [];
+
+    /// <summary>
+    /// Whether this map exempts runs from give-up failure weakness, from <c>[Use GiveUpPenalty]</c>.
+    /// In the archive, 10,287 of 10,307 maps omit the tag and all 20 maps that declare it write
+    /// <c>1</c> (PoongjinTrainingRoom 5000, Grenselos 2000, Incubating 8013, chn_Destroy_Dungeon 3524,
+    /// ActionServer_Tutorial 7513/7514).
+    /// </summary>
+    public bool NoGiveupPenalty { get; init; }
 }
 
 public interface IDungeonMapDefinitionSource
