@@ -5,7 +5,7 @@ using Dfo.Server.Abstractions.Channel;
 using Dfo.Server.Abstractions.Content;
 using Dfo.Server.Abstractions.Quests;
 using Dfo.Server.Abstractions.World;
-using Dfo.Server.Application.PremiumContracts.Features;
+using Dfo.Server.Application.PremiumContracts;
 using Dfo.Server.Data.Accounts;
 
 namespace Dfo.Server.Application.World;
@@ -83,13 +83,12 @@ internal sealed class ExperienceRuleService(
     }
 
     internal ImmutableArray<GameplayBenefit> PremiumBenefits(IReadOnlyList<AccountPremiumEntryState> entries,
-        DateTimeOffset at, ExperienceEvent occasion, double blackDiamond)
+        DateTimeOffset at, ExperienceEvent occasion, double blackDiamond, ContractRegistry contracts)
     {
         var found = ImmutableArray.CreateBuilder<GameplayBenefit>();
         ExperienceBonusRules.FromAccountEntitlements(entries, at, occasion, entitlements, found);
-        if (GrowthContract.ExperienceExpiry(entries, at, occasion) is { } expiry
-            && GrowthContract.ExperienceContribution(occasion, expiry, premiumRules.GrowthExperienceBonusRate) is { } growth)
-            found.Add(growth);
+        foreach (var contribute in contracts.Experience)
+            if (contribute(entries, at, occasion, premiumRules) is { } benefit) found.Add(benefit);
         if (occasion == ExperienceEvent.DungeonClear && blackDiamond > 0)
             found.Add(DungeonExperienceBenefits.Entry("black-diamond", "black diamond", 400, occasion,
                 blackDiamond, ExperienceBonusKind.BlackDiamond, basis: ExperienceBonusBasis.BaseAndClearRank));

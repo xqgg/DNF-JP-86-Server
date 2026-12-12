@@ -1,5 +1,4 @@
 using System.Collections.Immutable;
-using Dfo.Server.Abstractions.Accounts;
 using Dfo.Server.Abstractions.PremiumContracts;
 
 namespace Dfo.Server.Application.PremiumContracts;
@@ -8,6 +7,5 @@ namespace Dfo.Server.Application.PremiumContracts;
 // The opening result carries zero-based indices until protocol projection.
 internal interface IContractActivationParticipant
 {
-    PremiumServiceType Service { get; }
     ValueTask<ImmutableArray<byte>> CapturePagesAsync(ContractSubject subject, CancellationToken ct);
 }

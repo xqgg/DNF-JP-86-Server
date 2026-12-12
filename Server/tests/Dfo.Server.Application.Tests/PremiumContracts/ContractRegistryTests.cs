@@ -36,6 +36,23 @@ public sealed class ContractRegistryTests
         Assert.Throws<InvalidOperationException>(() =>
             PremiumContractsRegistration.Validate(new ContractRegistry(contracts.Select(d => d.Id == AutoRepairContract.Id
                 ? d with { Actions = [] } : d))));
+        Assert.Throws<InvalidOperationException>(() =>
+            PremiumContractsRegistration.Validate(new ContractRegistry(contracts.Select(d => d.Id == DoublePotContract.Id
+                ? d with { Actions = [d.Actions.Single() with { DisplayCounter = DoublePotContract.TotalCounter }] } : d))));
+        Assert.Throws<InvalidOperationException>(() =>
+            PremiumContractsRegistration.Validate(new ContractRegistry(contracts.Select(d => d.Id == AutoHpMpRecoveryContract.Id
+                ? d with { Actions = [new(new("extra"), [new("slot4", _ => 1)], "slot4")] } : d))));
+    }
+
+    [Fact]
+    [Trait("Category", "Unit")]
+    public void Removing_growth_also_removes_its_experience_contribution()
+    {
+        var builtIn = PremiumContractsRegistration.BuiltIn;
+        Assert.Single(builtIn.Experience);
+        var registry = new ContractRegistry(builtIn.ById.Values.Where(x => x.Id != GrowthContract.Id));
+        Assert.Empty(registry.Experience);
+        Assert.DoesNotContain(registry.Contributions, x => x.ImplementationType == typeof(GrowthBossDropBenefits));
     }
 
     [Fact]

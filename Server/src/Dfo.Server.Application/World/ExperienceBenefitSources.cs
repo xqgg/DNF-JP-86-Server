@@ -20,7 +20,8 @@ internal static class DungeonExperienceBenefits
         new(key, name, order, new ExperienceBenefit(occasion, new(name, rate, kind, basis)), EndsAt: endsAt);
 }
 
-internal sealed class PremiumExperienceBenefits(IPremiumServiceDomainService premiums, ExperienceRuleService rules)
+internal sealed class PremiumExperienceBenefits(IPremiumServiceDomainService premiums, ExperienceRuleService rules,
+    PremiumContracts.ContractRegistry contracts)
     : IGameplayBenefitSource<DungeonExperienceBenefitContext>
 {
     public async ValueTask<GameplayBenefitBatch> DescribeAsync(
@@ -32,7 +33,7 @@ internal sealed class PremiumExperienceBenefits(IPremiumServiceDomainService pre
         var blackDiamond = occasion.Event == ExperienceEvent.DungeonClear
             ? await account.GetBlackDiamondExperienceBonusRateAsync(ct).ConfigureAwait(false) : 0;
         return new("premium-services", GameplayBenefitScope.For(occasion.Account),
-            rules.PremiumBenefits(entries, at, occasion.Event, blackDiamond));
+            rules.PremiumBenefits(entries, at, occasion.Event, blackDiamond, contracts));
     }
 }
 

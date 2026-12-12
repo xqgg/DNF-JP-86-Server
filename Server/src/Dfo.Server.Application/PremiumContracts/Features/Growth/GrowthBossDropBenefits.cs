@@ -8,6 +8,8 @@ namespace Dfo.Server.Application.PremiumContracts.Features;
 internal sealed class GrowthBossDropBenefits(IPremiumServiceDomainService premiums, IPremiumServiceRuleService rules)
     : IGameplayBenefitSource<MonsterDropContext>
 {
+    internal const string Source = "premium-services";
+
     public async ValueTask<GameplayBenefitBatch> DescribeAsync(
         MonsterDropContext context, DateTimeOffset at, CancellationToken ct)
     {
@@ -20,7 +22,7 @@ internal sealed class GrowthBossDropBenefits(IPremiumServiceDomainService premiu
                 holders++;
 
         var percent = rules.GrowthBossEquipmentBonusPercent(holders);
-        return new("premium-services", DropBenefitScopes.Run(context.RunId),
+        return new(Source, DropBenefitScopes.Run(context.RunId),
             percent > 0 ? [new("growth-boss-equipment", "growth contract", 0, new BossEquipmentDropBenefit(percent))] : []);
     }
 }

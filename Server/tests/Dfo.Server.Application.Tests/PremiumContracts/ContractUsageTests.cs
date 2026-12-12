@@ -183,7 +183,7 @@ public sealed class ContractUsageTests
     {
         const PremiumServiceType service = (PremiumServiceType)120;
         ContractAction Reset(string name) => new(new(name), [new(name, _ => 3)],
-            OnPurchase: (facts, _) => [new(foreign && name == "second" ? AutoRepairContract.Counter : name,
+            OnPurchase: facts => [new(foreign && name == "second" ? AutoRepairContract.Counter : name,
                 facts.Single().Row, 0)]);
         var registry = new ContractRegistry([.. PremiumContractsRegistration.BuiltIn.ById.Values,
             new(new("trial"), service, Actions: [Reset("first"), Reset("second")])]);

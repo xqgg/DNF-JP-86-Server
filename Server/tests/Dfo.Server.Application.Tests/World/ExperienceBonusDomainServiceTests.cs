@@ -155,8 +155,6 @@ public sealed class ExperienceBonusDomainServiceTests
         public IReadOnlyList<int> QuestHelperMinimumDropRates => throw new NotSupportedException();
         public int DrawQuestHelperBonusCount(ulong seed) => throw new NotSupportedException();
         public int DoublePotDailyLimit => throw new NotSupportedException();
-        public int DoublePotTotalDailyLimit => throw new NotSupportedException();
-        public int DoublePotRenewedUsage(int totalUsed) => throw new NotSupportedException();
         public bool SupportsDoublePot(int itemId) => throw new NotSupportedException();
         public int FreeWeaknessDailyLimit => throw new NotSupportedException();
         public int DungeonBuffDailyLimit => throw new NotSupportedException();
@@ -324,7 +322,7 @@ public sealed class ExperienceBonusDomainServiceTests
         var rules = new ExperienceRuleService(new UnpricedKills(), new UngradedRanks(), new NoProgression(), rates,
             ExperienceTuning.Default, policy ?? ExperienceEntitlementPolicy.None, new Rates());
         return new(sessions, TestGameplayBenefits.Query<DungeonExperienceBenefitContext>(
-            new PremiumExperienceBenefits(premiums, rules),
+            new PremiumExperienceBenefits(premiums, rules, Application.PremiumContracts.PremiumContractsRegistration.BuiltIn),
             new ChannelExperienceBenefits(channels, rules),
             new GuildExperienceBenefits(guilds),
             new SpiritPotionExperienceBenefits(potions), new AdventureGroupExperienceBenefits(adventureGroups),

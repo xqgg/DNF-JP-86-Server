@@ -4,7 +4,6 @@ using Dfo.Server.Abstractions.PremiumContracts;
 using Dfo.Server.Abstractions.World;
 using Dfo.Server.Application.World;
 using Dfo.Server.Data.Accounts;
-using Microsoft.Extensions.DependencyInjection;
 
 namespace Dfo.Server.Application.PremiumContracts.Features;
 
@@ -13,9 +12,10 @@ internal static class GrowthContract
     internal static readonly ContractId Id = new("growth");
     internal static readonly ContractDefinition Definition = new(Id, PremiumServiceType.GrowthContract,
         InitializationName: "成长之契约", SoldDirectly: true,
-        Contributions: [ServiceDescriptor.Singleton<IGameplayBenefitSource<MonsterDropContext>, GrowthBossDropBenefits>()]);
+        Contributions: [ContractContribution.Benefit<MonsterDropContext, GrowthBossDropBenefits>(GrowthBossDropBenefits.Source)],
+        Experience: ExperienceContribution);
 
-    internal static long? ExperienceExpiry(IReadOnlyList<AccountPremiumEntryState> entries,
+    private static long? ExperienceExpiry(IReadOnlyList<AccountPremiumEntryState> entries,
         DateTimeOffset at, ExperienceEvent occasion)
     {
         var term = entries.SingleOrDefault(item => item.PremiumType == Definition.ExpiryKey);
@@ -24,7 +24,12 @@ internal static class GrowthContract
                 ? growth.ExpiresAtUnixSeconds : null;
     }
 
-    internal static GameplayBenefit? ExperienceContribution(ExperienceEvent occasion, long expiry, double rate) =>
-        rate > 0 ? DungeonExperienceBenefits.Entry("growth-contract", "growth contract", 200, occasion,
+    private static GameplayBenefit? ExperienceContribution(IReadOnlyList<AccountPremiumEntryState> entries,
+        DateTimeOffset at, ExperienceEvent occasion, IPremiumServiceRuleService rules)
+    {
+        if (ExperienceExpiry(entries, at, occasion) is not { } expiry) return null;
+        var rate = rules.GrowthExperienceBonusRate;
+        return rate > 0 ? DungeonExperienceBenefits.Entry("growth-contract", "growth contract", 200, occasion,
             rate, ExperienceBonusKind.GrowthContract, DateTimeOffset.FromUnixTimeSeconds(expiry)) : null;
+    }
 }

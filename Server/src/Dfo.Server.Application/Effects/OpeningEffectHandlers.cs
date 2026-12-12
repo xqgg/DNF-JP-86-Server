@@ -164,10 +164,10 @@ internal sealed class GrantOpeningVirtualEffectHandler(ICharacterContainerDomain
 
 internal sealed class SetOpeningPremiumEffectHandler(
     IPremiumServiceDomainService premiums,
-    IEnumerable<IContractActivationParticipant> participants) : OpeningEffectHandler<SetOpeningPremiumEffect>
+    ContractRegistry contracts, IEnumerable<IContractActivationParticipant> participants) : OpeningEffectHandler<SetOpeningPremiumEffect>
 {
     private readonly IReadOnlyDictionary<PremiumServiceType, IContractActivationParticipant> activations =
-        participants.ToDictionary(x => x.Service);
+        participants.ToDictionary(x => contracts.Activations[x.GetType()]);
 
     public override ValueTask ValidateAsync(EffectExecutionContext context, SetOpeningPremiumEffect effect, CancellationToken ct)
     {

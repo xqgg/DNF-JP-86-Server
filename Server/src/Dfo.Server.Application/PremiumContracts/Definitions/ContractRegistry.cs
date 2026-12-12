@@ -1,5 +1,7 @@
 using System.Collections.Frozen;
 using Dfo.Server.Abstractions.Benefits;
+using Dfo.Server.Abstractions.World;
+using Dfo.Server.Data.Accounts;
 using Microsoft.Extensions.DependencyInjection;
 using System.Collections.Immutable;
 using Dfo.Server.Abstractions.Accounts;
@@ -13,12 +15,25 @@ internal sealed record CounterFact(PremiumServiceUsageRow? Row, CounterUsage Usa
 
 internal sealed record ContractAction(ContractActionId Id, ImmutableArray<ContractCounter> Counters,
     string? DisplayCounter = null,
-    Func<ImmutableArray<CounterFact>, IPremiumServiceRuleService, ImmutableArray<ContractDebit>>? OnPurchase = null);
+    Func<ImmutableArray<CounterFact>, ImmutableArray<ContractDebit>>? OnPurchase = null);
+
+internal sealed record ContractContribution(string? Source, ServiceDescriptor Descriptor)
+{
+    public static ContractContribution Benefit<TContext, TSource>(string source)
+        where TSource : class, IGameplayBenefitSource<TContext> =>
+        new(source, ServiceDescriptor.Singleton<IGameplayBenefitSource<TContext>, TSource>());
+
+    public static ContractContribution Activation<T>() where T : class, IContractActivationParticipant =>
+        new(null, ServiceDescriptor.Singleton<IContractActivationParticipant, T>());
+}
+
+internal delegate GameplayBenefit? ContractExperience(IReadOnlyList<AccountPremiumEntryState> entries,
+    DateTimeOffset at, ExperienceEvent occasion, IPremiumServiceRuleService rules);
 
 internal sealed record ContractDefinition(ContractId Id, PremiumServiceType Service,
     int? ServiceSlot = null, string? InitializationName = null, bool SoldDirectly = false,
     PremiumBenefit? Benefit = null, ImmutableArray<ContractAction> Actions = default,
-    ImmutableArray<ServiceDescriptor> Contributions = default)
+    ImmutableArray<ContractContribution> Contributions = default, ContractExperience? Experience = null)
 {
     public int ExpiryKey => (int)Service;
 }
@@ -32,6 +47,8 @@ internal sealed class ContractRegistry
     public FrozenDictionary<int, ContractDefinition> ByExpiry { get; }
     public FrozenDictionary<ContractId, ContractDefinition> ById { get; }
     public ImmutableArray<ServiceDescriptor> Contributions { get; }
+    public FrozenDictionary<Type, PremiumServiceType> Activations { get; }
+    public ImmutableArray<ContractExperience> Experience { get; }
     public ImmutableArray<(byte Slot, string Key)> DisplayCounters { get; }
 
     public ContractRegistry(IEnumerable<ContractDefinition> definitions)
@@ -44,6 +61,9 @@ internal sealed class ContractRegistry
         var counters = new HashSet<string>(StringComparer.Ordinal) { Features.QuestHelperContract.PuppetCheck };
         var display = new Dictionary<byte, string>();
         var contributions = new Dictionary<(Type, Type), ServiceDescriptor>();
+        var sources = new HashSet<(Type, string)>();
+        var activations = new Dictionary<Type, PremiumServiceType>();
+        var experience = ImmutableArray.CreateBuilder<ContractExperience>();
         foreach (var definition in definitions)
         {
             var id = definition.Id;
@@ -60,10 +80,11 @@ internal sealed class ContractRegistry
             else if (definition.ExpiryKey > 127) throw Invalid("ordinary premium type");
             if (definition.Benefit is { } benefit && !benefits.TryAdd(benefit, definition.Service))
                 throw Invalid("benefit");
+            if (definition.Experience is { } contribute) experience.Add(contribute);
             if (!definition.Contributions.IsDefaultOrEmpty)
             {
                 var activation = false;
-                foreach (var contribution in definition.Contributions)
+                foreach (var (source, contribution) in definition.Contributions)
                 {
                     var service = contribution.ServiceType;
                     var isActivation = service == typeof(IContractActivationParticipant);
@@ -75,7 +96,13 @@ internal sealed class ContractRegistry
                         || !service.IsAssignableFrom(implementation)
                         || !contributions.TryAdd((service, implementation), contribution))
                         throw Invalid($"contribution {service.Name}");
-                    activation |= isActivation;
+                    if (isActivation)
+                    {
+                        activations.Add(implementation, definition.Service);
+                        activation = true;
+                    }
+                    else if (string.IsNullOrWhiteSpace(source) || !sources.Add((service, source)))
+                        throw Invalid($"benefit source {source}");
                 }
             }
             if (definition.Actions.IsDefaultOrEmpty) continue;
@@ -83,7 +110,8 @@ internal sealed class ContractRegistry
             {
                 if (string.IsNullOrWhiteSpace(action.Id.Value) || !actions.TryAdd(new(id, action.Id), action))
                     throw Invalid("action");
-                if (action.Counters.IsDefault) throw Invalid("counter declarations");
+                if (action.Counters.IsDefault || action.Counters.IsEmpty && action.OnPurchase is not null)
+                    throw Invalid("counter declarations");
                 var preceding = new HashSet<string>(StringComparer.Ordinal);
                 foreach (var counter in action.Counters)
                 {
@@ -97,6 +125,8 @@ internal sealed class ContractRegistry
                      || !display.TryAdd(checked((byte)index), key))) throw Invalid("display counter");
             }
         }
+        Activations = activations.ToFrozenDictionary();
+        Experience = experience.ToImmutable();
         Contributions = [.. contributions.Values];
         ById = ids.ToFrozenDictionary();
         ByExpiry = expiries.ToFrozenDictionary();
@@ -116,9 +146,9 @@ internal sealed class ContractRegistry
         }
     }
 
-    internal void RequireDisplay(ContractActionKey key, int count)
+    internal void RequireDisplay(ContractActionKey key, string counter, int count)
     {
-        if (!byAction.TryGetValue(key, out var action) || action.DisplayCounter is null || action.Counters.Length != count)
+        if (!byAction.TryGetValue(key, out var action) || action.DisplayCounter != counter || action.Counters.Length != count)
             throw new InvalidOperationException($"Missing required A21 action or counters for {key}.");
     }
 
