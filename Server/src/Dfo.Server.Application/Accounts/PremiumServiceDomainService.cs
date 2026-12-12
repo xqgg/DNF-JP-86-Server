@@ -1,3 +1,4 @@
+using Dfo.Server.Application.PremiumContracts;
 using Dfo.Server.Abstractions.Accounts;
 using Dfo.Server.Abstractions.Configuration;
 using Dfo.Server.Abstractions.Persistence;
@@ -8,7 +9,7 @@ namespace Dfo.Server.Application.Accounts;
 
 internal sealed class PremiumServiceDomainService(IAccountPremiumTable table,
     IDomainTransactionAccessor transactions, TimeProvider clock, IPremiumServiceRuleService rules,
-    IServerConfigService settings) : IPremiumServiceDomainService
+    IServerConfigService settings, ContractRegistry contracts) : IPremiumServiceDomainService
 {
     private readonly bool blackDiamondEnabled = settings.GetConfig<bool>("Premium:BlackDiamondEnabled");
     private readonly ushort blackDiamondExtraFatigue = settings.GetConfig<ushort>("Premium:BlackDiamondExtraFatigue");
@@ -26,12 +27,12 @@ internal sealed class PremiumServiceDomainService(IAccountPremiumTable table,
     public IAccountPremiumServices For(AccountId accountId)
     {
         ArgumentOutOfRangeException.ThrowIfNegativeOrZero(accountId.Value);
-        return new AccountServices(accountId, table, transactions, clock, rules, blackDiamondEnabled, blackDiamondExtraFatigue);
+        return new AccountServices(accountId, table, transactions, clock, rules, blackDiamondEnabled, blackDiamondExtraFatigue, contracts);
     }
 
     private sealed class AccountServices(AccountId accountId, IAccountPremiumTable table,
         IDomainTransactionAccessor transactions, TimeProvider clock, IPremiumServiceRuleService rules,
-        bool blackDiamondEnabled, ushort blackDiamondExtraFatigue) : IAccountPremiumServices
+        bool blackDiamondEnabled, ushort blackDiamondExtraFatigue, ContractRegistry contracts) : IAccountPremiumServices
     {
         public ValueTask<AccountPremiumEntryState> AddDaysAsync(PremiumServiceType type, int days, CancellationToken cancellationToken)
         {
@@ -84,18 +85,7 @@ internal sealed class PremiumServiceDomainService(IAccountPremiumTable table,
         }
 
         public ValueTask<bool> HasBenefitAsync(PremiumBenefit benefit, CancellationToken cancellationToken) =>
-            IsActiveAsync(benefit switch
-            {
-                PremiumBenefit.LearnSkillsEarly => PremiumServiceType.ExpertSkillContract,
-                PremiumBenefit.EquipItemsEarly => PremiumServiceType.OverEquipmentContract,
-                PremiumBenefit.FreeWeaknessRecovery => PremiumServiceType.FreeWeaknessRecovery,
-                PremiumBenefit.DoublePot => PremiumServiceType.DoublePot,
-                PremiumBenefit.FreeGoldCard => PremiumServiceType.FreeGoldCard,
-                PremiumBenefit.DungeonBuff => PremiumServiceType.DungeonBuff,
-                PremiumBenefit.AutoRepair => PremiumServiceType.AutoRepair,
-                PremiumBenefit.QuestItemDropBonus => PremiumServiceType.QuestHelper,
-                _ => throw new ArgumentOutOfRangeException(nameof(benefit)),
-            }, cancellationToken);
+            IsActiveAsync(contracts.ForBenefit(benefit), cancellationToken);
 
         public async ValueTask<AccountPremiumEntryState> ExtendAsync(PremiumServiceType type, TimeSpan duration,
             CancellationToken cancellationToken)

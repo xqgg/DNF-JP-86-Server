@@ -127,7 +127,7 @@ internal sealed class CharacterSide
     public IExpertSkillContractReconciliationRepository ExpertContracts(
         IExpertSkillContractRuleService rules) =>
         new ExpertSkillContractReconciliationService(
-            new PremiumServiceDomainService(new SqliteAccountPremiumTable(this.database), this.Scope, TimeProvider.System, null!, new DisabledDefaultPremiumSettings()),
+            new PremiumServiceDomainService(new SqliteAccountPremiumTable(this.database), this.Scope, TimeProvider.System, null!, new DisabledDefaultPremiumSettings(), Dfo.Server.Application.PremiumContracts.PremiumContractsRegistration.BuiltIn),
             new SqliteCharacterTable(this.database),
             new SqliteCharacterSkillTable(this.database),
             rules);
@@ -226,7 +226,7 @@ internal sealed class CharacterSide
                 new SqliteMailboxMessageTable(this.database), new SqliteMailboxAttachmentTable(this.database),
                 new Dfo.Server.Application.Characters.CharacterIdentityQueryDomainService(new Dfo.Server.Persistence.Characters.SqliteCharacterIdentityRepository(this.database))),
             goldLimits, new PremiumServiceUsageDomainService(
-                new PremiumServiceDomainService(new SqliteAccountPremiumTable(this.database), this.Scope, TimeProvider.System, null!, new DisabledDefaultPremiumSettings()),
+                new PremiumServiceDomainService(new SqliteAccountPremiumTable(this.database), this.Scope, TimeProvider.System, null!, new DisabledDefaultPremiumSettings(), Dfo.Server.Application.PremiumContracts.PremiumContractsRegistration.BuiltIn),
                 new Dfo.Server.Application.UsageQuotas.UsageQuotaDomainService(
                     new LegacyUsageQuotaStore(new SqliteConsumableUsageTable(this.database),
                         new SqlitePremiumServiceUsageTable(this.database), new Dfo.Server.Persistence.Quests.SqliteMirrorAradQuestDomainStore(this.database), this.database),

@@ -23,7 +23,7 @@ internal sealed class QuestHelperPuppetDomainService(
     IDomainTransactionAccessor transactions, TimeProvider clock, IEventService events,
     IItemDomainStore itemStore) : IQuestHelperPuppetDomainService
 {
-    private const string CheckKey = "quest_helper_puppets_checked";
+    private const string CheckKey = PremiumContracts.Features.QuestHelperContract.PuppetCheck;
     private const string Source = "魔王之契约：任务助手";
     private const string BatchPrefix = "quest-helper:";
 

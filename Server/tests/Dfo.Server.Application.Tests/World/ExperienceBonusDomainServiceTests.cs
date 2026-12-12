@@ -292,7 +292,7 @@ public sealed class ExperienceBonusDomainServiceTests
         double adventureRate = 0,
         double guildRate = 0, IDungeonRunQueryDomainService? runs = null, ExperienceEntitlementPolicy? policy = null) =>
         BuildService(new OneSession(published),
-            new PremiumServiceDomainService(new NoPremium(premiums ?? []), TestRequired.TransactionScope(), TimeProvider.System, new Rates(), new Dfo.Server.Infrastructure.Configuration.ServerConfigService(new ConfigurationBuilder().AddInMemoryCollection(new Dictionary<string, string?> { ["Premium:BlackDiamondEnabled"] = blackDiamond.ToString() }).Build())),
+            new PremiumServiceDomainService(new NoPremium(premiums ?? []), TestRequired.TransactionScope(), TimeProvider.System, new Rates(), new Dfo.Server.Infrastructure.Configuration.ServerConfigService(new ConfigurationBuilder().AddInMemoryCollection(new Dictionary<string, string?> { ["Premium:BlackDiamondEnabled"] = blackDiamond.ToString() }).Build()), Dfo.Server.Application.PremiumContracts.PremiumContractsRegistration.BuiltIn),
             new OneChannel(channelId), new FixedChannelExperience(channels ?? TwoChannels),
             potions ?? new OnlineCharacterRuntimeDomainService(TimeProvider.System, new OnlineCharacterLocationDomainService()),
             TestRequired.Absent<IAdventureGroupDomainService>((method, _) =>
