@@ -414,7 +414,8 @@ public sealed class CeraShopPurchaseGroupTests
             new Dfo.Server.Application.Inventory.ItemArrivalRuleService(), new Dfo.Server.Application.Accounts.AccountWalletRuleService(),
             TestRequired.Absent<IInventoryExpansionDefinitionSource>(), TestRequired.NoExpiration,
             TestRequired.Absent<IServiceItemRewardRuleService>((_, _) => ValueTask.FromResult(false)),
-            Dfo.Server.Application.Inventory.CeraShopParticipants.Empty);
+            Dfo.Server.Application.Inventory.CeraShopParticipants.Empty,
+            Dfo.Server.Application.PremiumContracts.PremiumContractsRegistration.BuiltIn);
 
         var refused = await withoutFeature.QuoteAsync(
             CeraShopTestContent.Input(CeraShopTestContent.Entry(GratitudeProduct)), 85, CeraShopTestContent.Now, default);
