@@ -4,7 +4,9 @@ using Dfo.Server.Application.Commands;
 using Dfo.Server.Data.Networking;
 using Dfo.Server.Data.Inventory;
 using System.Buffers.Binary;
+using Dfo.Server.Protocol.Game.CeraShopPurchase;
 using Dfo.Server.Protocol.Game.LotteryOpening;
+using Dfo.Server.Protocol.Game.StateSynchronization;
 using Microsoft.Extensions.DependencyInjection;
 
 namespace Dfo.Server.Application.Tests.Inventory;
@@ -168,8 +170,8 @@ public sealed class LotteryOpeningTests
     }
     private static void Subscribe(CeraShopFixture shop) =>
         shop.Host.Sql("INSERT INTO account_premiums(account_id,premium_type,end_time) VALUES(1,581,4000000000)");
-    private static int Used(CeraShopFixture shop) => shop.Host.Scalar(
-        "SELECT COALESCE(MAX(value),0) FROM character_daily_counters WHERE counter_key='lottery_double_reward_used'");
+    private static int Used(CeraShopFixture shop, int character = 1) => shop.Host.Scalar(
+        $"SELECT COALESCE(MAX(value),0) FROM character_daily_counters WHERE character_id={character} AND counter_key='lottery_double_reward_used'");
 
     [Dfo.Server.Testing.PvfFact]
     public async Task Double_draws_once_grants_two_distinct_instances_and_commits_before_native_reply_and_snapshot()
@@ -196,6 +198,10 @@ public sealed class LotteryOpeningTests
         Assert.Single(shop.Host.Sender.Batches, EffectRequestTransport.IsStateReplay);
         Assert.Equal(4, Assert.Single(shop.Host.Sender.Batches, batch => batch.Messages.Any(message => message is LotteryOpeningResponse)).Messages.Length);
         Assert.Equal(1, Used(shop));
+        Assert.Equal(1, TotalUsed(shop));
+        Assert.Equal(2, shop.Host.Count(7110));
+        Assert.Equal(2, shop.Host.Count(20002));
+        Assert.Equal(1, selector.Calls);
     }
 
     [Dfo.Server.Testing.PvfFact]
@@ -248,10 +254,11 @@ public sealed class LotteryOpeningTests
     }
 
     [Dfo.Server.Testing.PvfFact]
-    public async Task Expired_subscription_and_ineligible_pot_do_not_consume()
+    public async Task Subscription_at_its_expiry_second_and_ineligible_pot_do_not_consume()
     {
         using var shop = Fixture(); Subscribe(shop); await shop.Host.Seed(65, 7110, 3);
-        shop.Host.Sql("UPDATE account_premiums SET end_time=1");
+        var now = shop.Host.Clock.GetUtcNow().ToUnixTimeSeconds();
+        shop.Host.Sql($"UPDATE account_premiums SET end_time={now}");
         var expired = await Assert.ThrowsAsync<OpeningRejectedException>(() => Command(shop, mode: 1));
         Assert.Equal(OpeningRejection.PremiumUnavailable, expired.Reason);
         shop.Host.Sql("UPDATE account_premiums SET end_time=4000000000");
@@ -262,16 +269,17 @@ public sealed class LotteryOpeningTests
         Assert.False(rules.SupportsDoublePot(other));
         await shop.Host.Seed(66, other, 1);
         await Assert.ThrowsAsync<OpeningRejectedException>(() => Command(shop, mode: 1, slot: 66));
-        Assert.Equal(0, Used(shop)); Assert.Equal(1, shop.Host.Count(other)); Assert.Equal(3, shop.Host.Count(7110));
+        Assert.Equal(0, Used(shop)); Assert.Equal(0, TotalUsed(shop));
+        Assert.Equal(1, shop.Host.Count(other)); Assert.Equal(3, shop.Host.Count(7110));
     }
 
-    private static int TotalUsed(CeraShopFixture shop) => shop.Host.Scalar(
-        "SELECT COALESCE(MAX(value),0) FROM character_daily_counters WHERE counter_key='lottery_double_reward_total_used'");
+    private static int TotalUsed(CeraShopFixture shop, int character = 1) => shop.Host.Scalar(
+        $"SELECT COALESCE(MAX(value),0) FROM character_daily_counters WHERE character_id={character} AND counter_key='lottery_double_reward_total_used'");
 
-    private static void SeedUsage(CeraShopFixture shop, int total, int round = 8)
+    private static void SeedUsage(CeraShopFixture shop, int total, int round = 8, int character = 1)
     {
         var timestamp = shop.Host.Clock.GetUtcNow().ToUnixTimeMilliseconds();
-        shop.Host.Sql($"INSERT INTO character_daily_counters(character_id,counter_key,value,last_consumed_at) VALUES(1,'lottery_double_reward_used',{round},{timestamp}),(1,'lottery_double_reward_total_used',{total},{timestamp})");
+        shop.Host.Sql($"INSERT INTO character_daily_counters(character_id,counter_key,value,last_consumed_at) VALUES({character},'lottery_double_reward_used',{round},{timestamp}),({character},'lottery_double_reward_total_used',{total},{timestamp})");
     }
 
     [Dfo.Server.Testing.PvfTheory]
@@ -291,6 +299,83 @@ public sealed class LotteryOpeningTests
         Assert.Equal(projected, result.Receipt!.PremiumUsageSlots.Single(x => x.SlotIndex == 1).UsedCount);
         await shop.Buy(CeraShopTestContent.Entry(100539));
         Assert.Equal(projected, Used(shop)); Assert.Equal(total, TotalUsed(shop));
+    }
+
+    [Dfo.Server.Testing.PvfFact]
+    public async Task Renewal_only_recalculates_the_buyers_round_on_a_shared_account()
+    {
+        using var shop = Fixture();
+        Subscribe(shop);
+        SeedUsage(shop, total: 24);
+        SeedUsage(shop, total: 8, character: 2);
+        await shop.Host.Seed(65, 7110, 1);
+
+        var renewed = await shop.Buy(CeraShopTestContent.Entry(100539));
+        Assert.NotNull(renewed.Receipt);
+        Assert.Equal(2, Assert.Single(renewed.Receipt.PremiumUsageSlots, slot => slot.SlotIndex == 1).UsedCount);
+        await Command(shop, mode: 1);
+        Assert.Equal(3, Used(shop));
+        Assert.Equal(25, TotalUsed(shop));
+
+        shop.Host.Select(2);
+        await shop.Host.Seed(65, 7110, 1);
+        var rejected = await Assert.ThrowsAsync<OpeningRejectedException>(() => Command(shop, mode: 1));
+        Assert.Equal(OpeningRejection.PremiumUnavailable, rejected.Reason);
+        Assert.Equal(1, shop.Host.Count(7110));
+        Assert.Equal(0, shop.Host.Count(20002));
+        Assert.Equal(8, Used(shop, character: 2));
+        Assert.Equal(8, TotalUsed(shop, character: 2));
+        Assert.Equal(3, Used(shop));
+        Assert.Equal(25, TotalUsed(shop));
+    }
+
+    [Fact]
+    public async Task Each_self_purchase_recalculates_both_counters_once_with_duplicate_entries_and_sequence()
+    {
+        const int product = 100539;
+        const int price = 1_000;
+        const int days = 7;
+        using var shop = new CeraShopFixture();
+        shop.Content.Products[product] = new(product, 2682006, 1, "[selectable character premium]",
+            new(0, 0, price, 0, []), true, false, false, [], "fixture", ServiceSlot: 1, ServiceDays: days);
+        var expiry = shop.Host.Clock.GetUtcNow().AddDays(1);
+        shop.Host.Sql($"INSERT INTO account_premiums(account_id,premium_type,end_time) VALUES(1,581,{expiry.ToUnixTimeSeconds()})");
+        SeedUsage(shop, total: 24);
+        shop.Host.Sql("""
+            CREATE TABLE renewal_writes(counter_key TEXT NOT NULL);
+            CREATE TRIGGER record_renewal_write AFTER UPDATE ON character_daily_counters
+            WHEN NEW.character_id=1 AND NEW.counter_key IN ('lottery_double_reward_used','lottery_double_reward_total_used')
+            BEGIN
+                INSERT INTO renewal_writes VALUES(NEW.counter_key);
+            END;
+            """);
+        var entry = CeraShopTestContent.Entry(product);
+        var order = CeraShopTestContent.Input(entry, entry);
+
+        var first = await CeraPurchaseWire.SendAsync(shop.Host, order, sequence: 7);
+        Assert.True(first.Metadata.SequenceIsFresh);
+        AssertOrderState(1);
+
+        shop.Host.Sender.Messages.Clear();
+        var duplicate = await CeraPurchaseWire.SendAsync(shop.Host, order, sequence: 7);
+        Assert.False(duplicate.Metadata.SequenceIsFresh);
+        AssertOrderState(2);
+
+        void AssertOrderState(int orderCount)
+        {
+            var responses = shop.Host.Sender.Messages.OfType<CeraShopPurchaseResponse>().ToArray();
+            Assert.Equal(2, responses.Length);
+            Assert.All(responses, response => Assert.Equal(product, response.ProductId));
+            var snapshot = Assert.Single(shop.Host.Sender.Messages.OfType<PremiumServiceStateMessage>());
+            Assert.Equal(2, Assert.Single(snapshot.UsageSlots, slot => slot.SlotIndex == 1).UsedCount);
+            Assert.Equal(100_000 - 2 * orderCount * price, shop.Cera);
+            Assert.Equal(expiry.AddDays(2 * orderCount * days).ToUnixTimeSeconds(), shop.Host.Scalar(
+                "SELECT end_time FROM account_premiums WHERE account_id=1 AND premium_type=581"));
+            Assert.Equal(2, Used(shop));
+            Assert.Equal(24, TotalUsed(shop));
+            Assert.Equal(orderCount, shop.Host.Scalar("SELECT COUNT(*) FROM renewal_writes WHERE counter_key='lottery_double_reward_used'"));
+            Assert.Equal(orderCount, shop.Host.Scalar("SELECT COUNT(*) FROM renewal_writes WHERE counter_key='lottery_double_reward_total_used'"));
+        }
     }
 
     [Dfo.Server.Testing.PvfFact]

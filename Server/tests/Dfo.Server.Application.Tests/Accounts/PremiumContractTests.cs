@@ -5,6 +5,7 @@ using Dfo.Server.Abstractions.Persistence;
 using Dfo.Server.Application.Accounts;
 using Dfo.Server.Application.Inventory;
 using Dfo.Server.Application.Tests.Characters;
+using Dfo.Server.Application.Tests.Inventory;
 using Dfo.Server.Data.Inventory;
 using Microsoft.Extensions.DependencyInjection;
 using Dfo.Server.Testing;
@@ -90,6 +91,36 @@ public sealed class PremiumContractTests
             Assert.True(await reload.Services.GetRequiredService<IPremiumServiceDomainService>().For(new(1))
                 .HasBenefitAsync(PremiumBenefit.LearnSkillsEarly, default));
         });
+    }
+
+    [Theory]
+    [InlineData(-1, true, 61)]
+    [InlineData(0, false, 60)]
+    [InlineData(1, false, 60)]
+    public async Task Expert_contract_stops_at_its_expiry_second_and_renews_from_the_later_time(
+        int secondsFromExpiry, bool active, int renewedSeconds)
+    {
+        var expiry = new DateTimeOffset(2026, 9, 9, 0, 0, 0, TimeSpan.Zero);
+        var now = expiry.AddSeconds(secondsFromExpiry);
+        await using var f = new LearningFixture(configure: services =>
+            services.AddSingleton<TimeProvider>(new AdvanceableTimeProvider(now)));
+        await f.SeedAsync();
+        f.Sql($"INSERT INTO account_premiums(account_id,premium_type,end_time) VALUES(1,27,{expiry.ToUnixTimeSeconds()})");
+        var account = f.Services.GetRequiredService<IPremiumServiceDomainService>().For(new(1));
+        var expectedExpiry = now.AddSeconds(renewedSeconds).ToUnixTimeSeconds();
+
+        Assert.Equal(active, await account.IsActiveAsync(PremiumServiceType.ExpertSkillContract, default));
+        Assert.Equal(active, await account.HasBenefitAsync(PremiumBenefit.LearnSkillsEarly, default));
+        await TestGameplay.RunAsync(f.Services, async () =>
+        {
+            await using var tx = f.Scope.Begin();
+            var renewal = await account.ExtendAsync(PremiumServiceType.ExpertSkillContract, TimeSpan.FromMinutes(1), default);
+            Assert.Equal(expectedExpiry, renewal.ExpiresAtUnixSeconds);
+            await tx.CommitAsync(default);
+        });
+
+        Assert.Equal(expectedExpiry, f.Scalar("SELECT end_time FROM account_premiums WHERE account_id=1 AND premium_type=27"));
+        Assert.True(await account.HasBenefitAsync(PremiumBenefit.LearnSkillsEarly, default));
     }
 
     [Theory]

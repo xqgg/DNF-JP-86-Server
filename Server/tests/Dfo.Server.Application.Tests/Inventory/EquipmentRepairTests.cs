@@ -6,6 +6,7 @@ using Dfo.Server.Data.Inventory;
 using Dfo.Server.Data.Networking;
 using Dfo.Server.Infrastructure.Content;
 using Dfo.Server.Protocol.Game.RepairItem;
+using Dfo.Server.Protocol.Game.StateSynchronization;
 using Microsoft.Data.Sqlite;
 using Microsoft.Extensions.DependencyInjection;
 using Dfo.Server.Testing;
@@ -442,14 +443,23 @@ public sealed class EquipmentRepairTests
     {
         using var shop = Fixture();
         shop.Sql("INSERT INTO account_premiums(account_id,premium_type,end_time) VALUES(1,586,4000000000)");
+        var timestamp = shop.Clock.GetUtcNow().ToUnixTimeMilliseconds();
+        shop.Sql($"INSERT INTO character_daily_counters(character_id,counter_key,value,last_consumed_at) VALUES(1,'premium_auto_repair_used',5,{timestamp})");
         await shop.SeedCore(12, Piece(0), InventoryContainerType.Equipment);
         await Task.WhenAll(AutoRepair(shop).AsTask(), AutoRepair(shop).AsTask());
-        Assert.Equal(1, shop.Scalar("SELECT value FROM character_daily_counters WHERE character_id=1 AND counter_key='premium_auto_repair_used'"));
+        Assert.Equal(6, shop.Scalar("SELECT value FROM character_daily_counters WHERE character_id=1 AND counter_key='premium_auto_repair_used'"));
         Assert.Equal((ushort)45, await shop.Durability(InventoryContainerType.Equipment, 12));
+
         shop.Select(2);
         await shop.SeedCore(12, Piece(0), InventoryContainerType.Equipment);
+        shop.Sender.Messages.Clear();
         await AutoRepair(shop);
+        Assert.Equal((byte)0, Assert.IsType<RepairItemResponse>(shop.Sender.Messages[0]).ErrorCode);
+        var snapshot = Assert.IsType<PremiumServiceStateMessage>(shop.Sender.Messages[1]);
+        Assert.Equal(1, Assert.Single(snapshot.UsageSlots, slot => slot.SlotIndex == 6).UsedCount);
+        Assert.Equal((ushort)45, await shop.Durability(InventoryContainerType.Equipment, 12));
         Assert.Equal(1, shop.Scalar("SELECT value FROM character_daily_counters WHERE character_id=2 AND counter_key='premium_auto_repair_used'"));
+        Assert.Equal(6, shop.Scalar("SELECT value FROM character_daily_counters WHERE character_id=1 AND counter_key='premium_auto_repair_used'"));
     }
 
     [Fact]
