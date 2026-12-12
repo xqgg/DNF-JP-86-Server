@@ -1,3 +1,4 @@
+using Dfo.Server.Application.PremiumContracts.Features;
 using Dfo.Server.Abstractions.DomainEvents;
 using System.Buffers.Binary;
 using Dfo.Server.Abstractions.Accounts;
@@ -156,7 +157,8 @@ public sealed class GameRecoverStaminaCommandHandler(
         if (state.Value == 100) return new(18);
         if (mode == 1)
         {
-            if (!await premiumUsage.TryUseFreeWeaknessRecoveryAsync(session.AccountId, session.CharacterId,
+            if (!await premiumUsage.TryUseAsync(new(session.AccountId, session.CharacterId),
+                FreeWeaknessRecoveryContract.Use,
                     cancellationToken).ConfigureAwait(false)) return new(4);
             var entitlements = new AccountEntitlementEntryState(await premiums.For(session.AccountId)
                 .ReadAsync(cancellationToken).ConfigureAwait(false));

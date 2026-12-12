@@ -1,97 +1,158 @@
-using Dfo.Server.Abstractions.DomainEvents;
-using Dfo.Server.Abstractions.UsageQuotas;
+using System.Collections.Immutable;
 using Dfo.Server.Abstractions.Accounts;
 using Dfo.Server.Abstractions.Configuration;
+using Dfo.Server.Abstractions.DomainEvents;
 using Dfo.Server.Abstractions.Persistence;
+using Dfo.Server.Abstractions.PremiumContracts;
 using Dfo.Server.Abstractions.Transactions;
-using Dfo.Server.Data.Accounts;
+using Dfo.Server.Abstractions.UsageQuotas;
+using Dfo.Server.Application.PremiumContracts;
 using Dfo.Server.Data.Characters;
+
 namespace Dfo.Server.Application.Accounts;
 
 internal sealed class PremiumServiceUsageDomainService(IPremiumServiceDomainService premiums,
-    IUsageQuotaDomainService counters,
-    IPremiumServiceRuleService rules, IDailyResetRuleService days,
-    IDomainTransactionAccessor transactions, TimeProvider clock, IEventService events) : IPremiumServiceUsageDomainService
+    IUsageQuotaDomainService counters, IPremiumServiceRuleService rules, IDailyResetRuleService days,
+    IDomainTransactionAccessor transactions, TimeProvider clock, IEventService events,
+    ContractRegistry contracts) : IPremiumServiceUsageDomainService
 {
     public DateTimeOffset CurrentPeriodStart => days.PeriodStart(clock.GetUtcNow());
-    private const string DoublePotTotal = "lottery_double_reward_total_used";
-    private const string DoublePot = "lottery_double_reward_used";
-    private const string FreeGoldCard = "premium_free_gold_card_used";
-    private const string DungeonBuff = "premium_dungeon_buff_used";
-    private const string AutoRepair = "premium_auto_repair_used";
-    private const string FreeWeakness = "premium_free_weakness_used";
+
     public ValueTask<IReadOnlyList<CharacterPremiumUsageSlotState>> ReadAsync(CharacterId id, CancellationToken token) =>
         ReadAtAsync(id, clock.GetUtcNow(), token);
-    public async ValueTask<IReadOnlyList<CharacterPremiumUsageSlotState>> ReadAtAsync(CharacterId id, DateTimeOffset now, CancellationToken token)
+
+    public async ValueTask<IReadOnlyList<CharacterPremiumUsageSlotState>> ReadAtAsync(CharacterId id, DateTimeOffset at,
+        CancellationToken token)
     {
-        var lottery = CurrentUsage((await counters.ReadAsync(id, UsageQuotaKey.Premium(DoublePot), token).ConfigureAwait(false)).Premium(), now);
-        var row = (await counters.ReadAsync(id, UsageQuotaKey.Premium(FreeWeakness), token).ConfigureAwait(false)).Premium();
-        var weakness = CurrentUsage(row, now);
-        if (lottery is < 0 or > 255 || weakness is < 0 or > 255)
-            throw new InvalidDataException("Premium usage is outside the one-byte projection range.");
-        var repair = CurrentUsage((await counters.ReadAsync(id, UsageQuotaKey.Premium(AutoRepair), token).ConfigureAwait(false)).Premium(), now);
-        var goldCard = CurrentUsage((await counters.ReadAsync(id, UsageQuotaKey.Premium(FreeGoldCard), token).ConfigureAwait(false)).Premium(), now);
-        var buff = CurrentUsage((await counters.ReadAsync(id, UsageQuotaKey.Premium(DungeonBuff), token).ConfigureAwait(false)).Premium(), now);
-        return [new(0, goldCard), new(1, lottery), new(3, buff), new(5, weakness), new(6, repair)];
-    }
-    public async ValueTask<DoublePotUsageFacts> DoublePotFactsAsync(AccountId accountId, CharacterId id,
-        DateTimeOffset at, CancellationToken token)
-    {
-        var eligible = (await premiums.For(accountId).ReadAsync(token).ConfigureAwait(false)).Any(x => x.PremiumType == (int)PremiumServiceType.DoublePot && x.ExpiresAtUnixSeconds > at.ToUnixTimeSeconds());
-        var round = (await counters.ReadAsync(id, UsageQuotaKey.Premium(DoublePot), token).ConfigureAwait(false)).Premium();
-        var total = (await counters.ReadAsync(id, UsageQuotaKey.Premium(DoublePotTotal), token).ConfigureAwait(false)).Premium();
-        return new(eligible, new(round, total), CurrentUsage(round, at), CurrentUsage(total ?? round, at),
-            rules.DoublePotDailyLimit, rules.DoublePotTotalDailyLimit, at);
+        var slots = new List<CharacterPremiumUsageSlotState>(contracts.DisplayCounters.Length);
+        foreach (var (slot, key) in contracts.DisplayCounters)
+            slots.Add(new(slot, CurrentUsage(await RowAsync(id, key, token).ConfigureAwait(false), at)));
+        return slots;
     }
 
-    public async ValueTask ApplyDoublePotAsync(CharacterId id,
-        DoublePotUsageDecision decision, CancellationToken token)
-    {
-        if (transactions.Current is null || decision.NextRound is < 0 or > 255 || decision.NextTotal is < 0 or > 255)
-            throw new InvalidOperationException("Invalid decided double-pot counter change.");
-        await events.DirectAsync(new PremiumUsageRecorded(id, [
-            new(DoublePot, decision.Expected.Round, decision.NextRound, decision.At),
-            new(DoublePotTotal, decision.Expected.Total, decision.NextTotal, decision.At)]), token).ConfigureAwait(false);
-    }
+    private async ValueTask<PremiumServiceUsageRow?> RowAsync(CharacterId id, string key, CancellationToken ct) =>
+        (await counters.ReadAsync(id, UsageQuotaKey.Premium(key), ct).ConfigureAwait(false)).Premium();
 
-    public async ValueTask RenewDoublePotAsync(CharacterId id, CancellationToken token)
+    private int CurrentUsage(PremiumServiceUsageRow? row, DateTimeOffset at)
     {
-        if (transactions.Current is null) throw new InvalidOperationException("Premium renewal requires a transaction.");
-        var now = clock.GetUtcNow();
-        var round = (await counters.ReadAsync(id, UsageQuotaKey.Premium(DoublePot), token).ConfigureAwait(false)).Premium();
-        var total = (await counters.ReadAsync(id, UsageQuotaKey.Premium(DoublePotTotal), token).ConfigureAwait(false)).Premium();
-        var totalUsed = CurrentUsage(total ?? round, now);
-        // Persist the legacy baseline before replacing the round with a quota projection.
-        await events.DirectAsync(new PremiumUsageRecorded(id, [
-            new(DoublePotTotal, total, totalUsed, now),
-            new(DoublePot, round, rules.DoublePotRenewedUsage(totalUsed), now)]), token).ConfigureAwait(false);
-    }
-
-    public ValueTask<bool> TryUseFreeWeaknessRecoveryAsync(AccountId accountId, CharacterId id, CancellationToken token) =>
-        TryUseAsync(accountId, id, FreeWeakness, PremiumBenefit.FreeWeaknessRecovery, rules.FreeWeaknessDailyLimit, token);
-    public ValueTask<bool> TryUseFreeGoldCardAsync(AccountId accountId, CharacterId id, CancellationToken token) =>
-        TryUseAsync(accountId, id, FreeGoldCard, PremiumBenefit.FreeGoldCard, rules.FreeGoldCardDailyLimit, token);
-    public ValueTask<bool> TryUseDungeonBuffAsync(AccountId accountId, CharacterId id, CancellationToken token) =>
-        TryUseAsync(accountId, id, DungeonBuff, PremiumBenefit.DungeonBuff, rules.DungeonBuffDailyLimit, token);
-    public ValueTask<bool> TryUseAutoRepairAsync(AccountId accountId, CharacterId id, CancellationToken token) =>
-        TryUseAsync(accountId, id, AutoRepair, PremiumBenefit.AutoRepair, rules.AutoRepairDailyLimit, token);
-    private async ValueTask<bool> TryUseAsync(AccountId accountId, CharacterId id, string key, PremiumBenefit benefit, int limit, CancellationToken token)
-    {
-        if (transactions.Current is null) throw new InvalidOperationException("Premium consumption requires a transaction.");
-        if (!await premiums.For(accountId).HasBenefitAsync(benefit, token).ConfigureAwait(false))
-            return false;
-        var now = clock.GetUtcNow();
-        var row = (await counters.ReadAsync(id, UsageQuotaKey.Premium(key), token).ConfigureAwait(false)).Premium();
-        var used = CurrentUsage(row, now);
-        if (used >= limit) return false;
-        await events.DirectAsync(new PremiumUsageRecorded(id, [new(key, row, checked(used + 1), now)]), token).ConfigureAwait(false);
-        return true;
-    }
-    private int CurrentUsage(PremiumServiceUsageRow? row, DateTimeOffset now)
-    {
-        if (row?.LastConsumedAt is not { } recorded || !days.IsCurrentPeriod(recorded, now)) return 0;
+        if (row?.LastConsumedAt is not { } recorded || !days.IsCurrentPeriod(recorded, at)) return 0;
         if (row.UsedCount is < 0 or > 255) throw new InvalidDataException("Invalid premium usage.");
         return row.UsedCount;
     }
 
+    private async ValueTask<ImmutableArray<CounterFact>> ReadCountersAsync(CharacterId id, ContractAction action,
+        DateTimeOffset at, CancellationToken ct)
+    {
+        var facts = ImmutableArray.CreateBuilder<CounterFact>(action.Counters.Length);
+        foreach (var counter in action.Counters)
+        {
+            var row = await RowAsync(id, counter.Key, ct).ConfigureAwait(false);
+            var used = row is null && counter.FallbackKey is { } fallback
+                ? facts.Single(x => x.Usage.Key == fallback).Usage.Used : CurrentUsage(row, at);
+            var limit = counter.Limit(rules);
+            if (limit is < 1 or > byte.MaxValue) throw new InvalidDataException($"Invalid limit for {counter.Key}.");
+            facts.Add(new(row, new(counter.Key, used, limit)));
+        }
+        return facts.MoveToImmutable();
+    }
+
+    private async ValueTask<bool> ActiveAsync(ContractSubject subject, ContractActionKey key, DateTimeOffset at, CancellationToken ct)
+    {
+        var entries = await premiums.For(subject.Account).ReadAtAsync(at, ct).ConfigureAwait(false);
+        return ContractTermRuleService.IsActive(entries, contracts.ById[key.Contract].Service, at);
+    }
+
+    public async ValueTask<ContractUsageView> ReadActionAsync(ContractSubject subject, ContractActionKey action,
+        DateTimeOffset at, CancellationToken ct)
+    {
+        var definition = contracts.Action(action);
+        var active = await ActiveAsync(subject, action, at, ct).ConfigureAwait(false);
+        var facts = await ReadCountersAsync(subject.Character, definition, at, ct).ConfigureAwait(false);
+        return new(active, [.. facts.Select(x => x.Usage)]);
+    }
+
+    public async ValueTask<ContractConsumption?> DecideAsync(ContractSubject subject, ContractActionKey action,
+        DateTimeOffset at, CancellationToken ct)
+    {
+        var definition = contracts.Action(action);
+        if (!await ActiveAsync(subject, action, at, ct).ConfigureAwait(false)) return null;
+        return await DecideActiveAsync(subject, action, definition, at, ct).ConfigureAwait(false);
+    }
+
+    private async ValueTask<ContractConsumption?> DecideActiveAsync(ContractSubject subject, ContractActionKey action,
+        ContractAction definition, DateTimeOffset at, CancellationToken ct)
+    {
+        var facts = await ReadCountersAsync(subject.Character, definition, at, ct).ConfigureAwait(false);
+        if (facts.Any(x => x.Usage.Remaining == 0 || x.Row?.LastConsumedAt > at)) return null;
+        return new(subject, action, at, [.. facts.Select(x => new ContractDebit(x.Usage.Key, x.Row, x.Usage.Used + 1))]);
+    }
+
+    public async ValueTask<bool> TryUseAsync(ContractSubject subject, ContractActionKey action, CancellationToken ct)
+    {
+        RequireWrite();
+        var definition = contracts.Action(action);
+        var contract = contracts.ById[action.Contract];
+        // Immediate uses check eligibility after the account read, then select the current quota period.
+        var account = premiums.For(subject.Account);
+        var active = contract.Benefit is { } benefit
+            ? await account.HasBenefitAsync(benefit, ct).ConfigureAwait(false)
+            : await account.IsActiveAsync(contract.Service, ct).ConfigureAwait(false);
+        if (!active) return false;
+        var decision = await DecideActiveAsync(subject, action, definition, clock.GetUtcNow(), ct).ConfigureAwait(false);
+        if (decision is null) return false;
+        await RecordAsync(subject.Character, decision.Debits, decision.At, ct).ConfigureAwait(false);
+        return true;
+    }
+
+    public async ValueTask ApplyAsync(ContractSubject subject, ContractActionKey action, ContractConsumption decision,
+        CancellationToken ct)
+    {
+        RequireWrite();
+        if (decision.Subject != subject || decision.Action != action)
+            throw new InvalidOperationException("Contract action or owner changed during settlement.");
+        var current = await DecideAsync(subject, action, decision.At, ct).ConfigureAwait(false);
+        if (current is null || !current.Debits.SequenceEqual(decision.Debits))
+            throw new InvalidOperationException("Contract quota changed during settlement.");
+        await RecordAsync(subject.Character, decision.Debits, decision.At, ct).ConfigureAwait(false);
+    }
+
+    public async ValueTask OnPurchasedAsync(ContractSubject subject, IEnumerable<PremiumServiceType> services,
+        CancellationToken ct)
+    {
+        RequireWrite();
+        var at = clock.GetUtcNow();
+        var changes = ImmutableArray.CreateBuilder<ContractDebit>();
+        foreach (var service in services.Distinct())
+        {
+            if (!contracts.ByExpiry.TryGetValue((int)service, out var definition) || definition.Actions.IsDefaultOrEmpty) continue;
+            foreach (var action in definition.Actions)
+            {
+                if (action.OnPurchase is not { } renew) continue;
+                var facts = await ReadCountersAsync(subject.Character, action, at, ct).ConfigureAwait(false);
+                foreach (var change in renew(facts, rules))
+                {
+                    var fact = facts.SingleOrDefault(x => x.Usage.Key == change.Key);
+                    if (fact is null || fact.Row != change.Expected || fact.Row?.LastConsumedAt > at
+                        || change.Next is < 0 or > byte.MaxValue || changes.Any(x => x.Key == change.Key))
+                        throw new InvalidOperationException($"Invalid renewal for {definition.Id.Value}/{action.Id.Value}.");
+                    changes.Add(change);
+                }
+            }
+        }
+        await RecordAsync(subject.Character, changes.ToImmutable(), at, ct).ConfigureAwait(false);
+    }
+
+    private void RequireWrite()
+    {
+        if (transactions.Current is not { IsReadOnly: false })
+            throw new InvalidOperationException("Contract usage requires a write transaction.");
+    }
+
+    private async ValueTask RecordAsync(CharacterId character, ImmutableArray<ContractDebit> changes,
+        DateTimeOffset at, CancellationToken ct)
+    {
+        if (changes.IsEmpty) return;
+        await events.DirectAsync(new PremiumUsageRecorded(character,
+            [.. changes.Select(x => new PremiumUsageUpdate(x.Key, x.Expected, x.Next, at))]), ct).ConfigureAwait(false);
+    }
 }

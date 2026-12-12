@@ -232,7 +232,8 @@ internal sealed class CharacterSide
                         new SqlitePremiumServiceUsageTable(this.database), new Dfo.Server.Persistence.Quests.SqliteMirrorAradQuestDomainStore(this.database), this.database),
                     this.Scope, null!),
                 new PremiumServiceRuleService(new UsageRules()),
-                new DailyResetRuleService(new ResetSettings()), this.Scope, TimeProvider.System, null!), new SqliteCharacterSkillBuildTable(this.database), marriageRelations: TestRequired.Absent<Dfo.Server.Application.Marriage.IMarriageRelations>(),
+                new DailyResetRuleService(new ResetSettings()), this.Scope, TimeProvider.System, null!,
+                Dfo.Server.Application.PremiumContracts.PremiumContractsRegistration.BuiltIn), new SqliteCharacterSkillBuildTable(this.database), marriageRelations: TestRequired.Absent<Dfo.Server.Application.Marriage.IMarriageRelations>(),
             expertJobs: new Dfo.Server.Application.ExpertJobs.ExpertJobQueryDomainService(
                 new SqliteExpertJobStateStore(this.database, new SqliteCharacterExpertJobTable(this.database),
                     new SqliteCharacterExpertRecipeTable(this.database)),

@@ -5,6 +5,7 @@ using Dfo.Server.Abstractions.Characters;
 using Dfo.Server.Abstractions.Content;
 using Dfo.Server.Abstractions.Effects;
 using Dfo.Server.Abstractions.Inventory;
+using Dfo.Server.Abstractions.PremiumContracts;
 using Dfo.Server.Data.Accounts;
 using Dfo.Server.Data.Inventory;
 
@@ -58,20 +59,13 @@ internal sealed class OpeningEffectPlanRuleService(IItemUseRuleService useRules)
         return new(consumed.ToImmutable());
     }
 
-    public DoublePotUsageDecision DoublePot(DoublePotUsageFacts facts)
-    {
-        if (!facts.Eligible || facts.RoundUsed >= facts.RoundLimit || facts.TotalUsed >= facts.TotalLimit)
-            throw Reject(OpeningRejection.PremiumUnavailable, "Double pot subscription or daily quota unavailable.");
-        return new(facts.Counters, checked(facts.RoundUsed + 1), checked(facts.TotalUsed + 1), facts.At);
-    }
-
     public ImmutableArray<DomainEffect> MaterialCraftEffects(RecipeEffectCosts costs, OpeningPreparedGrant grant) =>
         [.. costs.Items.Select(x => (DomainEffect)new ConsumeFromContainerEffect(x.Slot, x.ItemId, x.Count)), new GrantPreparedItemEffect(grant, DeliveryMode: ItemDeliveryMode.InventoryOnly)];
 
     public ImmutableArray<DomainEffect> Build(int sourceId, ItemUseRule rule, IReadOnlyList<OpeningSlotConsumption> consumed,
         ImmutableArray<OpeningPreparedGrant> grants, IReadOnlyList<AccountPremiumEntryState> premiums, DateTimeOffset at,
         int gold = 0, int? luckBefore = null,
-        int? luckAfter = null, DoublePotUsageDecision? quota = null, ItemDeliveryMode delivery = ItemDeliveryMode.InventoryOnly)
+        int? luckAfter = null, ContractConsumption? quota = null, ItemDeliveryMode delivery = ItemDeliveryMode.InventoryOnly)
     {
         var result = ImmutableArray.CreateBuilder<DomainEffect>();
         foreach (var cost in consumed) result.Add(new ConsumeFromContainerEffect(cost.Slot, cost.ItemId, cost.Count));

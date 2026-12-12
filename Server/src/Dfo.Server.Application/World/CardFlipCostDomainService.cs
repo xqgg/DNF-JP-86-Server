@@ -1,3 +1,4 @@
+using Dfo.Server.Application.PremiumContracts.Features;
 using Dfo.Server.Abstractions.Accounts;
 using Dfo.Server.Abstractions.Transactions;
 using Dfo.Server.Abstractions.World;
@@ -16,7 +17,8 @@ internal sealed class CardFlipCostDomainService(IPremiumServiceDomainService pre
         if (kind == ClearRewardCardKind.Paid && (basePrice is null || basePrice < 0)) return null;
         var price = kind == ClearRewardCardKind.Free ? 0 : basePrice!.Value;
         if (price > 0 && allowFreeGoldCard
-            && await usage.TryUseFreeGoldCardAsync(accountId, characterId, token).ConfigureAwait(false))
+            && await usage.TryUseAsync(new(accountId, characterId),
+                FreeGoldCardContract.Use, token).ConfigureAwait(false))
             price = 0;
         return new(price, new(await premiums.For(accountId).ReadAsync(token).ConfigureAwait(false)),
             await usage.ReadAsync(characterId, token).ConfigureAwait(false));

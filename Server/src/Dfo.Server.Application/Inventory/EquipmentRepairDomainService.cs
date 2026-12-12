@@ -1,3 +1,4 @@
+using Dfo.Server.Application.PremiumContracts.Features;
 using Dfo.Server.Abstractions.Characters;
 using Dfo.Server.Abstractions.Content;
 using Dfo.Server.Abstractions.Inventory;
@@ -123,7 +124,8 @@ internal sealed class EquipmentRepairDomainService(
         // Do not trust the client's in-flight flag: stale/duplicate or forged requests must
         // not consume another use, nor turn automatic repair into discounted manual repair.
         if (!broken) return new(EquipmentRepairRejection.NoBrokenEquipment);
-        if (!await usage.TryUseAutoRepairAsync(session.AccountId, session.CharacterId, cancellationToken).ConfigureAwait(false))
+        if (!await usage.TryUseAsync(new(session.AccountId, session.CharacterId),
+                AutoRepairContract.Use, cancellationToken).ConfigureAwait(false))
             return new(EquipmentRepairRejection.DailyLimitReached);
         foreach (var (equipment, durability) in candidates)
             await equipment.SetDurabilityAsync(durability, cancellationToken).ConfigureAwait(false);

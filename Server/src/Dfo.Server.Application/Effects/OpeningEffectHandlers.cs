@@ -6,7 +6,9 @@ using Dfo.Server.Abstractions.Content;
 using Dfo.Server.Abstractions.Effects;
 using Dfo.Server.Abstractions.Inventory;
 using Dfo.Server.Abstractions.Persistence;
+using Dfo.Server.Abstractions.PremiumContracts;
 using Dfo.Server.Application.Inventory;
+using Dfo.Server.Application.PremiumContracts.Features;
 using Dfo.Server.Data.Accounts;
 using Dfo.Server.Data.Inventory;
 
@@ -214,20 +216,21 @@ internal sealed class SetDoublePotUsageEffectHandler(IPremiumServiceUsageDomainS
 {
     public override ValueTask ValidateAsync(EffectExecutionContext context, SetDoublePotUsageEffect effect, CancellationToken ct)
     {
-        if (effect.Decision.At != context.At || effect.Decision.NextRound is < 0 or > 255 || effect.Decision.NextTotal is < 0 or > 255)
+        var decision = effect.Decision;
+        if (decision.Subject != new ContractSubject(context.AccountId, context.CharacterId)
+            || decision.Action != DoublePotContract.Use || decision.At != context.At || decision.Debits.IsDefaultOrEmpty)
             Refuse(InventoryEffectRejection.InvalidTarget);
         return ValueTask.CompletedTask;
     }
     public override async ValueTask PreviewAsync(EffectExecutionContext context, SetDoublePotUsageEffect effect, IInventoryEffectPreviewState state, CancellationToken ct)
     {
         await ValidateAsync(context, effect, ct).ConfigureAwait(false);
-        if (await state.DoublePotCountersAsync(ct).ConfigureAwait(false) != effect.Decision.Expected) Refuse(InventoryEffectRejection.InvalidTarget);
-        state.SetDoublePotCounters(new(new(effect.Decision.NextRound, context.At), new(effect.Decision.NextTotal, context.At)));
+        await state.PreviewContractConsumptionAsync(effect.Decision, ct).ConfigureAwait(false);
     }
     public override async ValueTask<EffectChange> ApplyAsync(EffectExecutionContext context, SetDoublePotUsageEffect effect, CancellationToken ct)
     {
         context.Footprint.DemandEffects(context.Owner);
-        await usage.ApplyDoublePotAsync(context.CharacterId, effect.Decision, ct).ConfigureAwait(false);
+        await usage.ApplyAsync(new(context.AccountId, context.CharacterId), DoublePotContract.Use, effect.Decision, ct).ConfigureAwait(false);
         return new DoublePotUsageChange(effect.Decision);
     }
 }

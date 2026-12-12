@@ -1,14 +1,17 @@
 using System.Collections.Frozen;
 using System.Collections.Immutable;
 using Dfo.Server.Abstractions.Accounts;
+using Dfo.Server.Abstractions.Persistence;
 using Dfo.Server.Abstractions.PremiumContracts;
 
 namespace Dfo.Server.Application.PremiumContracts;
 
-internal sealed record ContractCounter(string Key, Func<IPremiumServiceRuleService, int> Limit);
+internal sealed record ContractCounter(string Key, Func<IPremiumServiceRuleService, int> Limit, string? FallbackKey = null);
+internal sealed record CounterFact(PremiumServiceUsageRow? Row, CounterUsage Usage);
 
 internal sealed record ContractAction(ContractActionId Id, ImmutableArray<ContractCounter> Counters,
-    string? DisplayCounter = null);
+    string? DisplayCounter = null,
+    Func<ImmutableArray<CounterFact>, IPremiumServiceRuleService, ImmutableArray<ContractDebit>>? OnPurchase = null);
 
 internal sealed record ContractDefinition(ContractId Id, PremiumServiceType Service,
     int? ServiceSlot = null, string? InitializationName = null, bool SoldDirectly = false,
@@ -58,9 +61,14 @@ internal sealed class ContractRegistry
                 if (string.IsNullOrWhiteSpace(action.Id.Value) || !actions.TryAdd(new(id, action.Id), action))
                     throw Invalid("action");
                 if (action.Counters.IsDefault) throw Invalid("counter declarations");
+                var preceding = new HashSet<string>(StringComparer.Ordinal);
                 foreach (var counter in action.Counters)
-                    if (string.IsNullOrWhiteSpace(counter.Key) || counter.Limit is null || !counters.Add(counter.Key))
+                {
+                    if (string.IsNullOrWhiteSpace(counter.Key) || counter.Limit is null || !counters.Add(counter.Key)
+                        || counter.FallbackKey is { } fallback && !preceding.Contains(fallback))
                         throw Invalid($"counter {counter.Key}");
+                    preceding.Add(counter.Key);
+                }
                 if (action.DisplayCounter is { } key &&
                     (definition.ServiceSlot is not { } index || !action.Counters.Any(c => c.Key == key)
                      || !display.TryAdd(checked((byte)index), key))) throw Invalid("display counter");

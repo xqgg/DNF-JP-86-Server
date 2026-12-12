@@ -178,8 +178,9 @@ internal sealed class CeraShopDomainService(ISelectedSessionDomainService sessio
                 cancellationToken).ConfigureAwait(false);
         }
         footprint.DemandEffects(new(session.AccountId, session.CharacterId, session));
-        if (quote.Subscriptions.Any(subscription => subscription.Service == PremiumServiceType.DoublePot))
-            await premiumUsage.RenewDoublePotAsync(session.CharacterId, cancellationToken).ConfigureAwait(false);
+        if (!quote.Subscriptions.IsEmpty)
+            await premiumUsage.OnPurchasedAsync(new(session.AccountId, session.CharacterId),
+                quote.Subscriptions.Select(s => s.Service), cancellationToken).ConfigureAwait(false);
         foreach (var write in plan.Writes)
         {
             footprint.DemandEffects(new(session.AccountId, session.CharacterId, session));
