@@ -15,6 +15,7 @@ namespace Dfo.Server.Application.Tests.Inventory;
 public sealed class EquipmentRepairTests
 {
     private const int RepairPotion = 10015551;
+    private const int UnrepairableCharm = 400360005;
 
     [Theory]
     [InlineData(0xA0, 7, 113)]
@@ -175,6 +176,64 @@ public sealed class EquipmentRepairTests
     }
 
     [Fact]
+    public async Task All_repair_and_potion_skip_unrepairable_quick_slot_charms_while_single_repair_refuses_them()
+    {
+        using var shop = Fixture();
+        await shop.SeedCore(12, Piece(0), InventoryContainerType.Equipment);
+        await shop.SeedCore(8, StackableItemCore.Create(1, UnrepairableCharm, 4322) with { Durability = 80 });
+
+        await Repair(shop, InventoryContainerType.Main, -1);
+        Assert.Equal(99887, shop.Gold);
+        Assert.Equal((ushort)45, await shop.Durability(InventoryContainerType.Equipment, 12));
+        Assert.Equal((ushort)80, await shop.Durability(InventoryContainerType.Main, 8));
+        var allAck = Assert.IsType<RepairItemResponse>(Assert.Single(shop.Sender.Messages));
+        Assert.Equal((byte)0, allAck.ErrorCode);
+        Assert.Equal(99887, allAck.Gold);
+
+        shop.Sender.Messages.Clear();
+        await Repair(shop, InventoryContainerType.Main, 8);
+        Assert.Equal(99887, shop.Gold);
+        Assert.Equal((ushort)80, await shop.Durability(InventoryContainerType.Main, 8));
+        Assert.Equal((byte)10, Assert.IsType<RepairItemResponse>(Assert.Single(shop.Sender.Messages)).ErrorCode);
+
+        shop.Sender.Messages.Clear();
+        await shop.Seed(7, RepairPotion, 2);
+        await RepairWire.Send(shop, "all", materialSlot: 7);
+        Assert.Equal(99887, shop.Gold);
+        Assert.Equal(2, shop.Count(RepairPotion));
+        Assert.Equal((ushort)80, await shop.Durability(InventoryContainerType.Main, 8));
+        Assert.Equal((byte)4, Assert.IsType<RepairItemResponse>(Assert.Single(shop.Sender.Messages)).ErrorCode);
+
+        shop.Sender.Messages.Clear();
+        await shop.SeedCore(12, Piece(0), InventoryContainerType.Equipment);
+        await RepairWire.Send(shop, "all", materialSlot: 7);
+        Assert.Equal(99774, shop.Gold);
+        Assert.Equal(1, shop.Count(RepairPotion));
+        Assert.Equal((ushort)45, await shop.Durability(InventoryContainerType.Equipment, 12));
+        Assert.Equal((ushort)80, await shop.Durability(InventoryContainerType.Main, 8));
+        Assert.Equal((byte)0, Assert.Single(shop.Sender.Messages.OfType<RepairItemResponse>()).ErrorCode);
+    }
+
+    [PvfFact]
+    public async Task All_repair_skips_archive_charm_400360005_in_quick_slot_and_repairs_worn_weapon()
+    {
+        using var shop = new ShopFixture(services =>
+            services.AddSingleton<IItemPlacementDefinitionSource, PvfItemPlacementDefinitionSource>());
+        await shop.SeedCore(12, StackableItemCore.Create(1, 101010437, 1234) with { Durability = 0 },
+            InventoryContainerType.Equipment);
+        await shop.SeedCore(7, StackableItemCore.Create(1, UnrepairableCharm, 1235) with { Durability = 100 });
+
+        await Repair(shop, InventoryContainerType.Main, -1);
+
+        var ack = Assert.IsType<RepairItemResponse>(Assert.Single(shop.Sender.Messages));
+        Assert.Equal((byte)0, ack.ErrorCode);
+        Assert.Equal(99887, ack.Gold);
+        Assert.Equal(99887, shop.Gold);
+        Assert.Equal((ushort)45, await shop.Durability(InventoryContainerType.Equipment, 12));
+        Assert.Equal((ushort)100, await shop.Durability(InventoryContainerType.Main, 7));
+    }
+
+    [Fact]
     public async Task Single_nondurable_repair_consumes_zero_and_does_not_write_the_item()
     {
         using var shop = Fixture();
@@ -272,7 +331,7 @@ public sealed class EquipmentRepairTests
         private readonly NpcShopTestContent defaultPlacement = new();
 
         public ValueTask<ItemPlacement?> GetAsync(int itemId, CancellationToken ct) =>
-            itemId is 101010327 or 27600
+            itemId is 101010327 or 27600 or UnrepairableCharm
                 ? ValueTask.FromResult<ItemPlacement?>(new(1, 1, new(BusinessInventorySpace.CarriedEquipment, 0, 55))
                     { WorldClass = ItemWorldClass.Equipment })
                 : defaultPlacement.GetAsync(itemId, ct);
@@ -391,6 +450,28 @@ public sealed class EquipmentRepairTests
         await shop.SeedCore(12, Piece(0), InventoryContainerType.Equipment);
         await AutoRepair(shop);
         Assert.Equal(1, shop.Scalar("SELECT value FROM character_daily_counters WHERE character_id=2 AND counter_key='premium_auto_repair_used'"));
+    }
+
+    [Fact]
+    public async Task Automatic_repair_skips_unrepairable_quick_slot_charms_and_never_counts_them_as_broken()
+    {
+        using var shop = Fixture();
+        shop.Sql("INSERT INTO account_premiums(account_id,premium_type,end_time) VALUES(1,586,4000000000)");
+        await shop.SeedCore(12, Piece(45), InventoryContainerType.Equipment);
+        await shop.SeedCore(7, StackableItemCore.Create(1, UnrepairableCharm, 4323) with { Durability = 0 });
+
+        await AutoRepair(shop);
+        Assert.Equal((byte)4, Assert.IsType<RepairItemResponse>(Assert.Single(shop.Sender.Messages)).ErrorCode);
+        Assert.Equal((ushort)0, await shop.Durability(InventoryContainerType.Main, 7));
+        Assert.Equal(0, shop.Scalar("SELECT COUNT(*) FROM character_daily_counters"));
+
+        shop.Sender.Messages.Clear();
+        await shop.SeedCore(12, Piece(0), InventoryContainerType.Equipment);
+        await AutoRepair(shop);
+        Assert.Equal((byte)0, Assert.IsType<RepairItemResponse>(shop.Sender.Messages[0]).ErrorCode);
+        Assert.Equal((ushort)45, await shop.Durability(InventoryContainerType.Equipment, 12));
+        Assert.Equal((ushort)0, await shop.Durability(InventoryContainerType.Main, 7));
+        Assert.Equal(1, shop.Scalar("SELECT value FROM character_daily_counters WHERE counter_key='premium_auto_repair_used'"));
     }
 
     private sealed class Prices : IEquipmentRepairDefinitionSource
