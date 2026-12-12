@@ -35,6 +35,43 @@ public sealed class PvfEquipmentRepairDefinitionSourceTests
         finally { File.Delete(path); }
     }
 
+    [Fact]
+    public async Task Non_durable_and_unpriced_durable_scripts_are_separated_cleanly()
+    {
+        var builder = new PvfArchiveBuilder();
+        builder.AddScript("equipment", "equipment.lst")
+            .Int(9101).Quoted("ring_with_price.equ")
+            .Int(9102).Quoted("title_without_grade.equ")
+            .Int(9103).Quoted("zero_durability_flag.equ")
+            .Int(9104).Quoted("charm_without_price.equ")
+            .Int(9105).Quoted("weapon_zero_price.equ")
+            .End();
+        builder.AddScript("equipment", "ring_with_price.equ")
+            .Tag("[grade]").Int(56).Tag("[repair price]").Int(53760).End();
+        builder.AddScript("equipment", "title_without_grade.equ")
+            .Tag("[rarity]").Int(2).End();
+        builder.AddScript("equipment", "zero_durability_flag.equ")
+            .Tag("[grade]").Int(10).Tag("[durability]").Int(0).End();
+        builder.AddScript("equipment", "charm_without_price.equ")
+            .Tag("[grade]").Int(20).Tag("[durability]").Int(100).End();
+        builder.AddScript("equipment", "weapon_zero_price.equ")
+            .Tag("[grade]").Int(17).Tag("[repair price]").Int(0).Tag("[durability]").Int(35).End();
+
+        var path = Path.Combine(Path.GetTempPath(), $"dfo-repair-kinds-{Guid.NewGuid():N}.pvf");
+        try
+        {
+            File.WriteAllBytes(path, builder.Build());
+            using var provider = new PvfArchiveProvider(new PvfContentOptions { ArchivePath = path });
+            var source = new PvfEquipmentRepairDefinitionSource(provider);
+            Assert.Equal(new EquipmentRepairDefinition(0, 56, 0), await source.GetAsync(9101, default));
+            Assert.Equal(new EquipmentRepairDefinition(0, 0, 0), await source.GetAsync(9102, default));
+            Assert.Equal(new EquipmentRepairDefinition(0, 10, 0), await source.GetAsync(9103, default));
+            Assert.Null(await source.GetAsync(9104, default));
+            Assert.Null(await source.GetAsync(9105, default));
+        }
+        finally { File.Delete(path); }
+    }
+
     [SkippableFact]
     public async Task Observed_sword_and_archive_cost_rate_match_the_live_quote_inputs()
     {
@@ -53,6 +90,11 @@ public sealed class PvfEquipmentRepairDefinitionSourceTests
         Assert.NotNull(nondurableBracelet);
         Assert.Equal((0, 7, (ushort)0),
             (nondurableBracelet.RepairPrice, nondurableBracelet.Grade, nondurableBracelet.MaxDurability));
+        Assert.Equal(new EquipmentRepairDefinition(0, 56, 0), await source.GetAsync(100330454, default));
+        Assert.Equal(new EquipmentRepairDefinition(0, 0, 0), await source.GetAsync(2681000, default));
+        Assert.Equal(new EquipmentRepairDefinition(0, 63, 0), await source.GetAsync(400340152, default));
+        Assert.Null(await source.GetAsync(400360005, default));
+        Assert.Equal(new EquipmentRepairDefinition(261506, 20, 100), await source.GetAsync(400360012, default));
         Assert.Null(await source.GetAsync(int.MaxValue, default));
     }
 }

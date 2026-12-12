@@ -113,7 +113,9 @@ internal sealed class EquipmentRepairDomainService(
             if (instance is null) continue;
             var facts = await instance.ReadAsync(cancellationToken).ConfigureAwait(false);
             var durability = await rules.AutoRepairDurabilityAsync(facts.Snapshot, cancellationToken).ConfigureAwait(false);
-            if (durability is null) return new(EquipmentRepairRejection.CannotRepair);
+            // Skip unrepairable slots (such as consumable-energy charms in quick slots) so one
+            // ineligible item does not block automatic repair of worn weapons and armor.
+            if (durability is null) continue;
             broken |= durability > 0 && facts.Snapshot.Durability == 0;
             if (facts.Snapshot.Durability < durability)
                 candidates.Add((instance, durability.Value));
@@ -165,8 +167,9 @@ internal sealed class EquipmentRepairDomainService(
                 if (item is null || (item.IsPile || !item.Type.HasFlag(ItemTraits.Equipment))) continue;
                 var candidate = await QuoteAsync(session.CharacterId, repairSlot, rule, cancellationToken)
                     .ConfigureAwait(false);
-                // An unreadable occupied equipment slot must not turn "repair all" into a partial charge.
-                if (candidate is null) return new(EquipmentRepairRejection.CannotRepair);
+                // Repair-all is best-effort across repairable slots: skip unrepairable items
+                // (such as consumable-energy charms without [repair price]) instead of failing the batch.
+                if (candidate is null) continue;
                 if (potion is not null && candidate.Value.Quote.Write
                     && (item.Snapshot.IsMirror || Unavailable(item.Snapshot, potion.At)))
                     return new(EquipmentRepairRejection.CannotRepair);

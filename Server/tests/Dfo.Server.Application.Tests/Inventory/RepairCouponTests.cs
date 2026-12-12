@@ -75,6 +75,18 @@ public sealed class RepairCouponTests
     }
 
     [Fact]
+    public async Task Coupon_cannot_repair_unpriced_durable_equipment_or_consume_coupon()
+    {
+        using var f = Fixture();
+        await f.Seed(108, Coupon, 2);
+        await f.SeedCore(12, StackableItemCore.Create(1, 400360005, 1235) with { Durability = 80 }, InventoryContainerType.Equipment);
+        await RepairWire.Send(f, "single", InventoryContainerType.Equipment, 12, materialSlot: 108);
+        Assert.Equal(2, f.Count(Coupon));
+        Assert.Equal((ushort)80, await f.Durability(InventoryContainerType.Equipment, 12));
+        Assert.Equal((byte)10, Assert.Single(f.Sender.Messages.OfType<RepairItemResponse>()).ErrorCode);
+    }
+
+    [Fact]
     public async Task Retrying_after_success_cannot_consume_a_second_coupon_on_full_equipment()
     {
         using var f = Fixture();

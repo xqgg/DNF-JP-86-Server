@@ -44,6 +44,7 @@ internal sealed class EquipmentRepairRuleService(IEquipmentRepairDefinitionSourc
         var definition = await definitions.GetAsync(core.ItemId, ct).ConfigureAwait(false);
         if (definition is null) return null;
         if (definition.MaxDurability == 0) return core.Durability;
+        if (definition.RepairPrice <= 0) return null;
         return core.Durability > definition.MaxDurability ? null : definition.MaxDurability;
     }
 
@@ -54,7 +55,8 @@ internal sealed class EquipmentRepairRuleService(IEquipmentRepairDefinitionSourc
         {
             var definition = await definitions.GetAsync(core.ItemId, ct).ConfigureAwait(false);
             if (definition is null) return null;
-            if (definition is { RepairPrice: 0, MaxDurability: 0 }) return new(0, core.Durability, false);
+            if (definition.MaxDurability == 0) return new(0, core.Durability, false);
+            if (definition.RepairPrice <= 0) return null;
             if (core.Durability > definition.MaxDurability || core.ReinforcementLevel >= rates.UpgradeRates.Count)
                 return null;
             var lost = definition.MaxDurability - core.Durability;

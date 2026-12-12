@@ -65,15 +65,28 @@ internal sealed class PvfEquipmentRepairDefinitionSource(PvfArchiveProvider prov
             return null;
         // Growth curves also declare grade and repair price inside a nested block.
         var sections = PvfDocument.TryOpen(archive, "equipment/" + relative, PvfPreamble.Ignore)?.AtRoot().Sections ?? [];
+        if (sections.Count == 0)
+            return null;
+        var hasPrice = sections.Any(x => x.Name == Fields.RepairPriceField.Name);
+        var hasGrade = sections.Any(x => x.Name == Fields.GradeField.Name);
+        var hasDurability = sections.Any(x => x.Name == Fields.DurabilityField.Name);
         var price = PvfSections.SingleInt32(archive, sections, Fields.RepairPriceField, PvfRepeats.AsUndeclared, "equipment");
         var grade = PvfSections.SingleInt32(archive, sections, Fields.GradeField, PvfRepeats.AsUndeclared, "equipment");
         var durability = PvfSections.SingleInt32(archive, sections, Fields.DurabilityField, PvfRepeats.AsUndeclared, "equipment");
-        // Some equipment (such as non-durable bracelets) declares neither repair field. It is
-        // still a valid equipment instance: repairing it is a zero-cost, unchanged operation.
-        // A single missing or malformed field is not the same thing and must stay unreadable.
-        if (grade is >= 0 && !sections.Any(x => (x.Name == Fields.RepairPriceField.Name || x.Name == Fields.DurabilityField.Name)))
-            return new(0, grade.Value, 0);
-        return price is > 0 && grade is >= 0 && durability is > 0 and <= ushort.MaxValue
+        // Duplicated or malformed root fields stay unreadable so broken scripts never masquerade as non-durable.
+        if ((hasPrice && price is null) || (hasGrade && grade is null) || (hasDurability && durability is null))
+            return null;
+        if (grade is < 0 || price is < 0 || durability is < 0 or > ushort.MaxValue)
+            return null;
+        // Equipment without positive durability (such as accessories, titles, or sub-equipment) cannot
+        // lose durability: repairing it is a zero-cost, unchanged operation even when [repair price] is
+        // still present or [grade] is omitted.
+        if (durability is null or 0)
+            return new(0, grade ?? 0, 0);
+        // Durable equipment without a positive [repair price] (such as consumable-energy charms like
+        // 400360005) cannot be quoted for NPC repair; keep it null so direct/coupon repair refuses it
+        // while repair-all and auto-repair skip it.
+        return price is > 0 && grade is >= 0
             ? new(price.Value, grade.Value, (ushort)durability.Value) : null;
     }
 

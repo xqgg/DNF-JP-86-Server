@@ -72,9 +72,14 @@ public sealed class GameRepairItemCommandHandler(IOnlineUserQueryDomainService o
                 new EquipmentRepairCompleted(receipt, message.RepairAllSpace, result.Entitlements, result.Usage, clock.GetUtcNow()), cancellationToken)
                 .ConfigureAwait(false);
         else
+        {
+            if (!automatic && message.MaterialSlot == -1)
+                logger.LogInformation("Equipment repair refused character={CharacterId} target={Target} space={Space} result={Result}",
+                    session.CharacterId, message.Slot, message.RepairAllSpace, result.Rejection);
             await outbox.RegisterCmdAsync(context.Connection.ConnectionId,
                 new RepairItemResponse(null, ErrorCode: ErrorCode(result.Rejection)),
                 cancellationToken).ConfigureAwait(false);
+        }
         return result.Receipt is not null;
     }
 
