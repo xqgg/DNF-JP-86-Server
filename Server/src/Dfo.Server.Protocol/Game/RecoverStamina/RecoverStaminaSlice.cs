@@ -63,7 +63,8 @@ public sealed record RecoverStaminaResult(byte ErrorCode, int Gold = 0, int Cost
 }
 
 public sealed record StaminaRecovered(SelectedSessionIdentity Session, int Gold, DateTimeOffset PreparedAt,
-    AccountEntitlementEntryState? Entitlements = null, IReadOnlyList<CharacterPremiumUsageSlotState>? Usage = null)
+    AccountEntitlementEntryState? Entitlements = null, IReadOnlyList<CharacterPremiumUsageSlotState>? Usage = null,
+    DateTimeOffset? PremiumPreparedAt = null)
     : INotification<StaminaRecovered>;
 
 public sealed class StaminaRecoveredHandler(ISelectedSessionDomainService sessions)
@@ -77,7 +78,8 @@ public sealed class StaminaRecoveredHandler(ISelectedSessionDomainService sessio
             && sessions.IsInWorld(notification.Session)
                 ? notification.Entitlements is { } entitlements
                     ? [new WeaknessProjectionNotification(100), new RecoverStaminaResponse(Gold: notification.Gold),
-                        new PremiumServiceStateMessage(entitlements, notification.Usage ?? [], notification.PreparedAt)]
+                        new PremiumServiceStateMessage(entitlements, notification.Usage ?? [],
+                            notification.PremiumPreparedAt ?? notification.PreparedAt)]
                     : [GameInventoryDelivery.CarriedGoldNotification(notification.Gold, notification.PreparedAt),
                         new WeaknessProjectionNotification(100), new RecoverStaminaResponse(Gold: notification.Gold)]
                 : []);
@@ -133,8 +135,8 @@ public sealed class GameRecoverStaminaCommandHandler(
         else
         {
             await notifications.ProjectAsync(new NotificationAudience.TheseCharacters([session.CharacterId]),
-                new StaminaRecovered(session, result.Gold, result.PremiumPreparedAt ?? clock.GetUtcNow(),
-                    result.Entitlements, result.Usage), ct).ConfigureAwait(false);
+                new StaminaRecovered(session, result.Gold, clock.GetUtcNow(),
+                    result.Entitlements, result.Usage, result.PremiumPreparedAt), ct).ConfigureAwait(false);
             await PartyWeaknessProjection.RefreshAsync([session], parties, sessions, notifications, ct).ConfigureAwait(false);
         }
         return result;

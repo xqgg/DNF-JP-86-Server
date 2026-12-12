@@ -375,8 +375,8 @@ public sealed class CharacterEntryInventoryTests
             log.Take(11));
         Assert.True(log.IndexOf("read-group") > log.IndexOf("seed:50"));
         Assert.Contains("entry", log.Skip(11));
-        Assert.Equal(result.PremiumPreparedAt, characterEntries.PremiumAt);
-        Assert.Equal(result.PremiumPreparedAt, accountEntries.PremiumAt);
+        Assert.Equal(result.World.PremiumPreparedAt, characterEntries.PremiumAt);
+        Assert.Equal(result.World.PremiumPreparedAt, accountEntries.PremiumAt);
         Assert.Same(recovered, result.Character);
         Assert.Equal(1, result.CharacterEntry.Public.Extras.SkillTreeIndex);
     }

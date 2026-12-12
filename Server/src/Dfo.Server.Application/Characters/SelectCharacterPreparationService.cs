@@ -173,7 +173,7 @@ public sealed class SelectCharacterPreparationService(
             characterInventory,
             accountInventory,
             accountEntry,
-            new GameWorldEntryState(preparedAt, content, channelPolicy, contentSubject),
+            new GameWorldEntryState(preparedAt, content, channelPolicy, contentSubject) { PremiumPreparedAt = premiumAt },
             new CharacterSessionEntryState(
                 accountId,
                 character.Identity.CharacterId,
@@ -186,7 +186,6 @@ public sealed class SelectCharacterPreparationService(
 
         return result with
         {
-            PremiumPreparedAt = premiumAt,
             StoryBook = channelPolicy.SkillGroup == SkillGroup.Pve
                 ? await storyBooks.ReadAsync(accountId, cancellationToken).ConfigureAwait(false) : null,
             CollectionBoxes = await collections.ReadAsync(character.Identity.CharacterId, cancellationToken).ConfigureAwait(false),

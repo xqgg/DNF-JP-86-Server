@@ -13,7 +13,8 @@ public sealed record EquipmentRepairCompleted(
     EquipmentRepairReceipt Receipt,
     InventoryContainerType RepairAllSpace = InventoryContainerType.Main,
     AccountEntitlementEntryState? Entitlements = null,
-    IReadOnlyList<CharacterPremiumUsageSlotState>? Usage = null, DateTimeOffset PreparedAt = default)
+    IReadOnlyList<CharacterPremiumUsageSlotState>? Usage = null, DateTimeOffset PreparedAt = default,
+    DateTimeOffset? PremiumPreparedAt = null)
     : INotification<EquipmentRepairCompleted>;
 
 public sealed class EquipmentRepairCompletedHandler(
@@ -48,7 +49,8 @@ public sealed class EquipmentRepairCompletedHandler(
             messages.Add(GameInventoryDelivery.Notification(new(InventoryContainerType.Main, unchanged, notification.PreparedAt)));
         }
         if (notification.Entitlements is { } entitlements)
-            messages.Add(new PremiumServiceStateMessage(entitlements, notification.Usage ?? [], notification.PreparedAt));
+            messages.Add(new PremiumServiceStateMessage(entitlements, notification.Usage ?? [],
+                notification.PremiumPreparedAt ?? notification.PreparedAt));
         return ValueTask.FromResult<IReadOnlyList<IServerNetworkMessage>>(messages);
     }
 }

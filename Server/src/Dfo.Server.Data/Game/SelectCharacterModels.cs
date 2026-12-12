@@ -17,7 +17,10 @@ public sealed record GameWorldEntryState(
     DateTimeOffset PreparedAt,
     WorldContentEntryState Content,
     ChannelEntryPolicyState Channel,
-    WorldContentSubject? Subject = null);
+    WorldContentSubject? Subject = null)
+{
+    public DateTimeOffset PremiumPreparedAt { get; init; } = PreparedAt;
+}
 
 /// <summary>Runtime session state associated with the selected account and character.</summary>
 public sealed record CharacterSessionEntryState(
@@ -45,7 +48,6 @@ public sealed record SelectCharacterResult(
     IReadOnlyList<EpicPieceBalance>? EpicPieces = null,
     Dfo.Server.Data.Marriage.MarriageEngagementSnapshot? Engagement = null)
 {
-    public DateTimeOffset PremiumPreparedAt { get; init; } = World.PreparedAt;
     public IReadOnlyList<StoryBookChapter>? StoryBook { get; init; }
     public CollectionBoxSnapshot? CollectionBoxes { get; init; }
     public Dfo.Server.Data.Marriage.MarriageCapsuleSnapshot? Capsules { get; init; }
