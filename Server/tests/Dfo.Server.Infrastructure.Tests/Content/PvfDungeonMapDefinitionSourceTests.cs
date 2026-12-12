@@ -93,6 +93,8 @@ public sealed class PvfDungeonMapDefinitionSourceTests
             .Int(3).Quoted("zero.map")
             .Int(4).Quoted("nested.map")
             .Int(5).Quoted("invalid.map")
+            .Int(6).Quoted("last_wins_zero.map")
+            .Int(7).Quoted("invalid_earlier.map")
             .End();
         builder.AddScript("map", "exempt.map")
             .Tag("[Use GiveUpPenalty]").Int(1)
@@ -100,7 +102,7 @@ public sealed class PvfDungeonMapDefinitionSourceTests
             .Tag("[type]").Quoted("[normal]")
             .Tag("[greed]").Quoted("BB BB").End();
         builder.AddScript("map", "duplicate.map")
-            .Tag("[Use GiveUpPenalty]").Int(1)
+            .Tag("[Use GiveUpPenalty]").Int(0)
             .Tag("[Use GiveUpPenalty]").Int(1)
             .Tag("[dungeon]").Int(3524).Tag("[/dungeon]")
             .Tag("[type]").Quoted("[normal]")
@@ -120,6 +122,18 @@ public sealed class PvfDungeonMapDefinitionSourceTests
             .Tag("[dungeon]").Int(1).Tag("[/dungeon]")
             .Tag("[type]").Quoted("[normal]")
             .Tag("[greed]").Quoted("BB BB").End();
+        builder.AddScript("map", "last_wins_zero.map")
+            .Tag("[Use GiveUpPenalty]").Int(1)
+            .Tag("[Use GiveUpPenalty]").Int(0)
+            .Tag("[dungeon]").Int(1).Tag("[/dungeon]")
+            .Tag("[type]").Quoted("[normal]")
+            .Tag("[greed]").Quoted("BB BB").End();
+        builder.AddScript("map", "invalid_earlier.map")
+            .Tag("[Use GiveUpPenalty]").Int(2)
+            .Tag("[Use GiveUpPenalty]").Int(1)
+            .Tag("[dungeon]").Int(1).Tag("[/dungeon]")
+            .Tag("[type]").Quoted("[normal]")
+            .Tag("[greed]").Quoted("BB BB").End();
         var path = Path.Combine(Path.GetTempPath(), $"pvf-map-giveup-{Guid.NewGuid():N}.pvf");
         try
         {
@@ -131,6 +145,8 @@ public sealed class PvfDungeonMapDefinitionSourceTests
             Assert.False((await source.GetAsync(3, default))!.NoGiveupPenalty);
             Assert.False((await source.GetAsync(4, default))!.NoGiveupPenalty);
             await Assert.ThrowsAsync<InvalidDataException>(async () => await source.GetAsync(5, default));
+            Assert.False((await source.GetAsync(6, default))!.NoGiveupPenalty);
+            await Assert.ThrowsAsync<InvalidDataException>(async () => await source.GetAsync(7, default));
         }
         finally { File.Delete(path); }
     }

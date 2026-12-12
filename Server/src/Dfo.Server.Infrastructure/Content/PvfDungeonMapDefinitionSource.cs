@@ -75,7 +75,8 @@ internal sealed class PvfDungeonMapDefinitionSource(PvfArchiveProvider provider)
         if (provider.Archive.FindFile(path) < 0) return null;
         // MAP fields may follow tile/actor blocks. Read every root field while excluding
         // nested declarations that reuse [type], [dungeon], [greed] or start-area tags.
-        var metadata = Metadata(path);
+        var root = PvfDocument.Open(provider.Archive, path).AtRoot();
+        var metadata = root.Sections;
         var owners = Decode(metadata, Dungeon, path) ?? [];
         var kindText = Decode(metadata, Type, path);
         var kind = kindText switch
@@ -100,12 +101,11 @@ internal sealed class PvfDungeonMapDefinitionSource(PvfArchiveProvider provider)
                 && StartArea.Decode(provider.Archive, section.Values, path).Count > 0
             || DungeonStartArea.Matches(section.Name)
                 && DungeonStartArea.Decode(provider.Archive, section.Values, path).Count >= 4);
-        var noGiveupPenalty = false;
         // Real PVF maps (e.g. map 25444 chn_Destroy_Dungeon_meteo_02.map) repeat [Use GiveUpPenalty] 1;
-        // validate every root declaration and let the final one win.
-        foreach (var section in sections)
-            if (UseGiveUpPenalty.Matches(section.Name))
-                noGiveupPenalty = UseGiveUpPenalty.Decode(provider.Archive, section.Values, path) != 0;
+        // validate every root declaration and select the effective one via the shared LastWins policy.
+        root.ValidateFields(UseGiveUpPenalty);
+        var noGiveupPenalty = root.TryRead(UseGiveUpPenalty, PvfRepeats.LastWins, out var useGiveUpPenalty)
+            && useGiveUpPenalty != 0;
         var conditional = PvfMapActorDeclarationParser.ParseSections(sections, provider.Archive.ResolveString, path).Actors
             .Where(actor => actor.Source == DungeonActorSpawnSource.ConditionalMonster)
             .Select(actor => actor.Code).Distinct().ToArray();
