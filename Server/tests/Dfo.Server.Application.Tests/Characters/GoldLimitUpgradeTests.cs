@@ -185,6 +185,9 @@ public sealed class GoldLimitUpgradeTests
     {
         public ValueTask<MailItemSendDecision> CanSendAsync(ItemSnapshot item, bool sameAccount, CancellationToken ct) =>
             ValueTask.FromResult(new MailItemSendDecision(MailItemSendRefusal.None));
+
+        public ValueTask<byte> InitialTradeLimitAttributeAsync(int itemId, CancellationToken ct) =>
+            ValueTask.FromResult<byte>(0);
     }
 
     private static ValueTask SendAsync(ShopFixture fixture, byte target, ushort sequence, int size = 15)

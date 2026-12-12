@@ -369,6 +369,10 @@ internal static class ProtocolAlgorithmFixture
             return TestRequired.Absent<Dfo.Server.Abstractions.Pvp.IPvpDailyMissionQueryDomainService>((method, _) =>
                 method.Name == nameof(Dfo.Server.Abstractions.Pvp.IPvpDailyMissionQueryDomainService.CurrentAsync)
                     ? ValueTask.FromResult<IReadOnlyList<Dfo.Server.Abstractions.Pvp.PvpDailyMission>>([]) : null);
+        if (type == typeof(Dfo.Server.Abstractions.Inventory.ICeraShopPurchaseGroupDomainService))
+            return TestRequired.Absent<Dfo.Server.Abstractions.Inventory.ICeraShopPurchaseGroupDomainService>((method, _) =>
+                method.Name == nameof(Dfo.Server.Abstractions.Inventory.ICeraShopPurchaseGroupDomainService.ReadAsync)
+                    ? ValueTask.FromResult<IReadOnlyList<int>>([]) : null);
         if (type == typeof(ICommandProjections)) return new ArrivalOnlyProjections();
         if (type == typeof(IGothicPartyDungeonDomainService))
             return TestRequired.Absent<IGothicPartyDungeonDomainService>((method, _) =>

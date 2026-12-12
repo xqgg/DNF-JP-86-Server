@@ -246,13 +246,17 @@ public sealed class PvfCeraShopDefinitionSourceTests
     [InlineData("[item]", 3, 0, false)]
     [InlineData("[premium]", 99, 50009, false)]
     [InlineData("[item]", 100, 70151, false)]
-    [InlineData("[item]", 0, 70052, false)]
+    [InlineData("[item]", 0, -1, false)]
+    [InlineData("[item]", 0, 70052, true)]
     public void Event_tag_column_is_display_only_but_other_tail_values_stay_refused(string category, int tag, int next, bool accepted)
     {
         var row = Numbers(102542, 100330837, 1, 0, 0, 21000, 0, tag, next);
         row[6] = new(PvfTokenKind.QuotedString, 123);
-        var refused = PvfCeraShopDefinitionSource.ParseProduct(category, row).Diagnostics.Any(x => x.Code == "UnknownCatalogConditions");
+        var parsed = PvfCeraShopDefinitionSource.ParseProduct(category, row);
+        var refused = parsed.Diagnostics.Any(x => x.Code == "UnknownCatalogConditions");
         Assert.Equal(!accepted, refused);
+        if (accepted)
+            Assert.Equal(next, parsed.PurchaseGroupId);
     }
 
     [Theory]

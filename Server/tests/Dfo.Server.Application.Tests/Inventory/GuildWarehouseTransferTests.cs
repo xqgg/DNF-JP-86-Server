@@ -114,4 +114,32 @@ public sealed class GuildWarehouseTransferTests
                 new TownAreaKey(1, GuildHallTown.TownId, GuildHallTown.InitialAreaId, 1),
                 new(GuildHallTown.TownId, GuildHallTown.InitialAreaId, 0, 0, 0), true, 100);
     }
+
+    [Fact]
+    public async Task Trade_limited_items_are_refused_from_guild_warehouse_deposit()
+    {
+        using var fixture = new ShopFixture(services => services.AddSingleton(
+            TestRequired.Absent<IMailItemRuleService>((method, _) => method.Name == nameof(IMailItemRuleService.CanSendAsync)
+                ? ValueTask.FromResult(new MailItemSendDecision(MailItemSendRefusal.None, TransferredAttribute: 0)) : null)));
+        fixture.Sql("""
+            INSERT INTO guilds(guild_id,name,name_key,promotion,created_at) VALUES(1,'test guild','test guild','',0);
+            INSERT INTO guild_members(character_id,guild_id,is_leader,joined_at) VALUES(1,1,1,0);
+            INSERT INTO guild_warehouse VALUES(1,8);
+            """);
+        await fixture.Seed(BagSlot, Item, 1);
+        TestGameplay.Run(fixture.Services, () =>
+            fixture.Services.GetRequiredService<IOnlineCharacterRuntimeDomainService>().Begin(fixture.Session,
+                new TownAreaKey(1, GuildHallTown.TownId, GuildHallTown.InitialAreaId, 1),
+                new(GuildHallTown.TownId, GuildHallTown.InitialAreaId, 0, 0, 0), true, 100));
+
+        var bus = fixture.Services.GetRequiredService<ICommandBus>();
+        var type = ClientMessageType.GameGuildWarehouseDeposit;
+        var metadata = new GameMessageMetadata(1, (ushort)((uint)type & 0xFFFF), 0, 1);
+        var input = new GuildWarehouseTransferRequest(metadata, true, (byte)InventoryContainerType.Main, BagSlot, 0, Item, 1, true);
+        Assert.False(await bus.SendAsync(new GameGuildWarehouseTransferCommand(new(fixture.Connection), input)));
+        Assert.Equal(GuildWarehouseFailure.Untransferable, Assert.IsType<GuildWarehouseTransferReply>(
+            Assert.Single(fixture.Sender.Messages)).Failure);
+        Assert.Equal(1, fixture.Count(Item));
+        Assert.Equal(0, fixture.Scalar("SELECT COUNT(*) FROM guild_warehouse_items"));
+    }
 }

@@ -130,6 +130,7 @@ public static class Migrator
             [103] = AddCharacterSlots,
             [104] = UpgradeCharacterPurchaseRestrictions,
             [105] = connection => CharacterDatabaseSchema.DeclareLetheSkillSnapshots(connection, null),
+            [106] = connection => CharacterDatabaseSchema.DeclareAccountCeraPurchaseGroups(connection, null),
         };
 
     private static void UpgradeCharacterPurchaseRestrictions(SqliteConnection connection)

@@ -34,6 +34,7 @@ namespace Dfo.Server.Application.PrivateStore;
 internal sealed class PrivateStoreDomainService(
     IPrivateStoreRuleService rules,
     IAuctionRuleService itemRules,
+    IMailItemRuleService transferRules,
     IPremiumServiceDomainService premiums,
     ISelectedSessionDomainService sessions,
     ITownAreaDomainService townAreas,
@@ -205,6 +206,16 @@ internal sealed class PrivateStoreDomainService(
             if ((long)sellerGold - before != price - fee) throw Refuse(PrivateStoreRefusal.SellerGoldLimit);
         }
         var record = await custody.TakePrivateStoreLineAsync(seller, displaySlot, amount, ct).ConfigureAwait(false);
+        if (record.IsPile)
+        {
+            var decision = await transferRules.CanSendAsync(record.Snapshot, sameAccount: false, ct).ConfigureAwait(false);
+            if (decision.TransferredAttribute is { } attribute)
+            {
+                var snapshot = record.Snapshot;
+                await lifecycle.DeleteItemAsync(record, ct).ConfigureAwait(false);
+                record = await lifecycle.CreateAsync(snapshot with { Attribute = attribute }, ct).ConfigureAwait(false);
+            }
+        }
         var changes = new List<MailAssetChange> { new(buyer.CharacterId, null, 0, -(int)price, buyerGold) };
         if (!await TryPutAsync(buyer.CharacterId, record, changes, ct).ConfigureAwait(false)) throw Refuse(PrivateStoreRefusal.NoRoom);
         return new(stall.View(), displaySlot, amount, line.Snapshot.Count - amount, price, fee, buyerGold, sellerGold, record.Snapshot, changes);

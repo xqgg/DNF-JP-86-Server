@@ -23,7 +23,7 @@ internal interface IAuctionLotHandling
     ValueTask<IReadOnlyList<MailAssetChange>> TakeIntoCustodyAsync(CharacterId seller, AuctionListingId listing, InspectedLot lot, CancellationToken ct);
 
     /// <summary>Mails <paramref name="count"/> units of the lot (all when null), with <paramref name="gold"/> beside it.</summary>
-    ValueTask DeliverAsync(AuctionListing listing, CharacterId recipient, int? count, int gold, AuctionLetter letter, CancellationToken ct);
+    ValueTask DeliverAsync(AuctionListing listing, CharacterId recipient, int? count, int gold, AuctionLetter letter, bool consumeTransfer, CancellationToken ct);
 }
 
 /// <summary>The money side of a market: gold for items, Cera for gold consignment.</summary>
@@ -41,8 +41,10 @@ internal interface IAuctionPurse
 
 internal sealed class AuctionLotHandling(
     IAuctionRuleService rules,
+    IMailItemRuleService transferRules,
     ICharacterBusinessInventoryDomainService inventories,
     ICharacterDomainService characters,
+    IItemLifecycleDomainService lifecycle,
     IItemDomainStore items,
     IDomainTransactionAccessor transactions,
     IMailboxDomainService mailbox) : IAuctionLotHandling
@@ -90,13 +92,23 @@ internal sealed class AuctionLotHandling(
     }
 
     public async ValueTask DeliverAsync(AuctionListing listing, CharacterId recipient, int? count, int gold, AuctionLetter letter,
-        CancellationToken ct)
+        bool consumeTransfer, CancellationToken ct)
     {
         var builder = MailBuilder.FromSystem(recipient).WithText(AuctionLetters.Title, letter.Body(listing));
         var prepared = new List<PreparedMailAttachment>();
         if (listing.Market == AuctionMarket.Items)
         {
             var record = await Custody().TakeAuctionLotAsync(listing.Id, count, ct).ConfigureAwait(false);
+            if (consumeTransfer && record.IsPile)
+            {
+                var decision = await transferRules.CanSendAsync(record.Snapshot, sameAccount: false, ct).ConfigureAwait(false);
+                if (decision.TransferredAttribute is { } attribute)
+                {
+                    var snapshot = record.Snapshot;
+                    await lifecycle.DeleteItemAsync(record, ct).ConfigureAwait(false);
+                    record = await lifecycle.CreateAsync(snapshot with { Attribute = attribute }, ct).ConfigureAwait(false);
+                }
+            }
             MailAsset asset = record.IsPile
                 ? new MailAsset.Stackable(record.ItemId, record.Count)
                 : new MailAsset.Equipment(record.ItemUid ?? throw new InvalidDataException("Held equipment has no identity."));

@@ -143,6 +143,7 @@ public sealed class InfrastructureModule : IServerModule
         services.TryAddSingleton<ILuckyPickProgressContentSource, PvfLuckyPickProgressContentSource>();
         services.TryAddSingleton<ICreatureDefinitionSource, PvfCreatureDefinitionSource>();
         services.TryAddSingleton<ICreatureRuleSource, PvfCreatureRuleSource>();
+        services.TryAddSingleton<ICreatureCapsuleDefinitionSource, PvfCreatureCapsuleDefinitionSource>();
         services.TryAddSingleton<ICreatureEquipmentLifetimeSource, PvfCreatureEquipmentLifetimeSource>();
         services.TryAddSingleton<IEntryLifecycleContentSource, PvfEntryLifecycleContentSource>();
         services.TryAddSingleton<IInitialEquipmentDefinitionSource,
@@ -284,6 +285,7 @@ public sealed class InfrastructureModule : IServerModule
         .AddContentWarmup<Dfo.Server.Abstractions.World.IGuardianAltarContentSource>()
         // Whole indexes outside the synthetic load that executor jobs still reach.
         .AddContentWarmup<ICreatureDefinitionSource>()
+        .AddContentWarmup<ICreatureCapsuleDefinitionSource>()
         .AddContentWarmup<ICreatureEquipmentLifetimeSource>()
         .AddContentWarmup<ICreatureRuleSource>()
         .AddContentWarmup<Dfo.Server.Abstractions.World.ICycleDungeonDefinitionSource>()

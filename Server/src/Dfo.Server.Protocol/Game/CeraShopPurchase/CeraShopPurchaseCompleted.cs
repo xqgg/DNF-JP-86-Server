@@ -37,6 +37,8 @@ public sealed class CeraShopPurchaseCompletedHandler(ISelectedSessionDomainServi
         if (receipt.CreaturesChanged) messages.Add(GameInstanceDelivery.Creatures(receipt.Pets));
         if (receipt.PurchaseRestrictions is { } restrictions)
             messages.Add(new PurchaseRestrictionCompatibilityMessage(restrictions));
+        if (receipt.PurchaseGroupIds is { } purchaseGroups)
+            messages.Add(new CeraPurchaseGroupHistoryMessage(Clear: true, purchaseGroups));
         foreach (var premium in receipt.GrantedPremiums)
             messages.Add(GameInstanceDelivery.Premium(premium, receipt.PreparedAt));
         if (receipt.PremiumEntitlements is { } entitlements)

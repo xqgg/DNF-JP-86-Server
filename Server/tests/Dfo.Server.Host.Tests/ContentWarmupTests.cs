@@ -27,7 +27,7 @@ public sealed partial class ContentWarmupTests
         "daily-activities", "collection-boxes", "quests", "dungeon-index", "dungeon-map-index",
         "dungeon-room-object-index", "dungeon-room-actor-index", "epic-book-rules",
         // Whole indexes executor jobs reach outside the synthetic load (review B2).
-        "creatures", "creature-equipment-lifetimes", "creature-rules", "cycle-dungeons", "equipment-reseal",
+        "creatures", "creature-capsule-tables", "creature-equipment-lifetimes", "creature-rules", "cycle-dungeons", "equipment-reseal",
         "mirror-dungeons", "quest-parameters", "inventory-expansion", "item-catalog-index", "equipment-forging",
         "equipment-outworld", "illusion-towers", "drop-rate-tables", "clear-reward-rates", "avatar-compound",
         "cargo-item-index", "cera-shop", "equipment-disjoint", "equipment-enchant-index", "equipment-magic-seal-index",
@@ -96,6 +96,7 @@ public sealed partial class ContentWarmupTests
         [Infra("PvfAvatarCompoundDefinitionSource")] = Warmed<IAvatarCompoundDefinitionSource>(),
         [Infra("PvfCargoItemDefinitionSource")] = Warmed<ICargoItemDefinitionSource>(),
         [Infra("PvfCreatureDefinitionSource")] = Warmed<ICreatureDefinitionSource>(),
+        [Infra("PvfCreatureCapsuleDefinitionSource")] = Warmed<ICreatureCapsuleDefinitionSource>(),
         [Infra("PvfCreatureEquipmentLifetimeSource")] = Warmed<ICreatureEquipmentLifetimeSource>(),
         [Infra("PvfCreatureRuleSource")] = Warmed<Abstractions.Creatures.ICreatureRuleSource>(),
         [Infra("PvfCycleDungeonDefinitionSource")] = Warmed<Abstractions.World.ICycleDungeonDefinitionSource>(),

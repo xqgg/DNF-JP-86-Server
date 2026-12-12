@@ -62,15 +62,20 @@ public sealed class MailItemRuleServiceTests
     [InlineData(0x1F, null)]
     [InlineData(0x25, 0x05)]
     [InlineData(0x67, 0x47)]
-    public async Task OnlyDirectTradeCanSpendOneTransferOnALimitedStack(byte original, int? after)
+    public async Task DirectTradeAndMailSpendOneTransferOnALimitedStack(byte original, int? after)
     {
-        var rule = new MailItemRuleService(new DefinitionSource(MailItemAttachType.TradeLimit));
+        var rule = new MailItemRuleService(new DefinitionSource(MailItemAttachType.TradeLimit, 1));
         var item = ItemSnapshot.FromCore(StackableItemCore.Create(1, 10018, 4) with { Attribute = original }, isPile: true);
         var trade = await rule.CanTradeAsync(item, BusinessInventorySpace.Consumable, DateTimeOffset.UnixEpoch,
             CancellationToken.None);
         Assert.Equal(new PlayerTradeItemDecision(after.HasValue, (byte?)after), trade);
-        var mail = await rule.CanSendAsync(item, false, CancellationToken.None);
-        Assert.Equal(MailItemSendRefusal.UnsupportedTradeLimit, mail.Refusal);
+        foreach (var sameAccount in new[] { false, true })
+        {
+            var mail = await rule.CanSendAsync(item, sameAccount, CancellationToken.None);
+            Assert.Equal(after.HasValue ? MailItemSendRefusal.None : MailItemSendRefusal.InstanceTradeRestricted, mail.Refusal);
+            Assert.Equal((byte?)after, mail.TransferredAttribute);
+        }
+        Assert.Equal((byte)0x20, await rule.InitialTradeLimitAttributeAsync(10018, CancellationToken.None));
     }
 
     [Theory]
@@ -89,9 +94,9 @@ public sealed class MailItemRuleServiceTests
         Assert.Equal(new PlayerTradeItemDecision(allowed), result);
     }
 
-    private sealed class DefinitionSource(MailItemAttachType attach) : IMailItemDefinitionSource
+    private sealed class DefinitionSource(MailItemAttachType attach, int? tradeLimitMax = null) : IMailItemDefinitionSource
     {
         public ValueTask<MailItemDefinition?> GetAsync(int itemId, CancellationToken cancellationToken) =>
-            ValueTask.FromResult<MailItemDefinition?>(new(attach, attach.ToString(), null));
+            ValueTask.FromResult<MailItemDefinition?>(new(attach, attach.ToString(), tradeLimitMax));
     }
 }

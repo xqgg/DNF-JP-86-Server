@@ -200,7 +200,7 @@ public sealed partial class AuctionCustodyAndStoreTests
         var rules = new AuctionRuleService(TestRequired.Absent<IAuctionItemDefinitionSource>(), sendRules,
             new GoldLimitRuleService(), new ConfigurationBuilder().Build());
         return new AuctionHouseDomainService(Listings(), rules,
-            new AuctionLotHandling(rules, inventories, characters, Items(), scope, mailbox),
+            new AuctionLotHandling(rules, sendRules, inventories, characters, TestRequired.Absent<IItemLifecycleDomainService>(), Items(), scope, mailbox),
             new AuctionPurse(characters, wallets, mailbox), characters, owners, new SqliteCharacterGoldLimitTable(database),
             TestRequired.Absent<IPremiumServiceDomainService>(), scope, clock);
     }

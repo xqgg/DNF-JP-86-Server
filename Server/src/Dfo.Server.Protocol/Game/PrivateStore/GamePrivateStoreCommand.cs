@@ -228,8 +228,10 @@ public sealed class GamePrivateStoreCommandHandler(
         _ = await projections.ProjectAsync(new NotificationAudience.TheseCharacters([buyer.CharacterId]),
             new PrivateStoreCompleted(buyer, new PrivateStoreReply(ServerMessageType.GamePrivateStoreBuy,
                 PrivateStorePayloadCodec.Bought(purchase.BuyerGold, destination, purchase.Bought)), projection), ct).ConfigureAwait(false);
+        // A21 NOTI 0x0053 (VA 0x0118B610 -> CPrivateStore::vtable+0x7c VA 0x0236DA40) subtracts the
+        // second u32 from the slot's count and clears the price entry when currentCount == count.
         var left = new PrivateStoreNotice(ServerMessageType.GamePrivateStoreLineLeft,
-            PrivateStorePayloadCodec.LineLeft(purchase.DisplaySlot, purchase.RemainingCount));
+            PrivateStorePayloadCodec.LineLeft(purchase.DisplaySlot, purchase.Count));
         var watchers = storeQuery.VisitorsOf(sellerSession).Append(sellerSession).Distinct().ToArray();
         _ = await projections.ProjectAsync(new NotificationAudience.TheseSessions(watchers), new PrivateStoreBroadcast(left), ct).ConfigureAwait(false);
         if (purchase.SellerGold is { } gold)

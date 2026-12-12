@@ -37,6 +37,7 @@ internal sealed class CeraShopRuleService(ICeraShopDefinitionSource content,
         var restrictions = ImmutableArray.CreateBuilder<CeraShopPurchaseRestrictionDeclaration>();
         var extraCharacterSlots = 0;
         var skillBuilds = ImmutableArray.CreateBuilder<Dfo.Server.Data.Characters.SkillBuildId>();
+        var purchaseGroups = ImmutableArray.CreateBuilder<int>();
         try
         {
             foreach (var entry in input.Entries)
@@ -61,6 +62,16 @@ internal sealed class CeraShopRuleService(ICeraShopDefinitionSource content,
                     if (restriction.RestrictionId <= 0 || restriction.CooldownDays is < 0 or > byte.MaxValue || !restriction.HasSupportedLimit)
                         throw Refuse(CeraShopRejection.UnsupportedProduct, "Unsupported purchase restriction declaration.");
                     restrictions.Add(restriction);
+                }
+                if (product.PurchaseGroupId != 0)
+                {
+                    if (product.PurchaseGroupId < 0)
+                        throw Refuse(CeraShopRejection.UnsupportedProduct, $"Product {entry.ProductId}: invalid purchase group {product.PurchaseGroupId}.");
+                    if (gift)
+                        throw Refuse(CeraShopRejection.UnsupportedProduct, $"Product {entry.ProductId} cannot be sent as a gift.");
+                    if (purchaseGroups.Contains(product.PurchaseGroupId))
+                        throw Refuse(CeraShopRejection.PurchaseRestricted, "An account-limited product may occur only once in a cart.");
+                    purchaseGroups.Add(product.PurchaseGroupId);
                 }
                 var characterRename = product is { ProductId: CharacterRenameRuleService.MallProduct,
                     ItemId: CharacterRenameRuleService.MallCard, Category: "[premium]", IsService: true, Count: 1 };
@@ -140,7 +151,7 @@ internal sealed class CeraShopRuleService(ICeraShopDefinitionSource content,
                 throw Refuse(CeraShopRejection.UnsupportedProduct, "Cart contains rights that cannot be delivered as gifts.");
             return new(CeraShopRejection.None, new(products.ToImmutable(), charges.ToImmutable(), grants.ToImmutable())
                 { Expansions = expansions.ToImmutable(), Subscriptions = subscriptions.ToImmutable(), NameTags = nameTags.ToImmutable(), Restrictions = restrictions.ToImmutable(),
-                    ExtraCharacterSlots = extraCharacterSlots, SkillBuilds = skillBuilds.ToImmutable() }, null);
+                    ExtraCharacterSlots = extraCharacterSlots, SkillBuilds = skillBuilds.ToImmutable(), PurchaseGroupIds = purchaseGroups.ToImmutable() }, null);
         }
         catch (QuoteRefusal failure) { return new(failure.Reason, null, failure.Message); }
         catch (OverflowException) { return new(CeraShopRejection.UnsupportedProduct, null, "Purchase quantity or expiration cannot be represented."); }
@@ -181,6 +192,23 @@ internal sealed class CeraShopRuleService(ICeraShopDefinitionSource content,
         }
         catch (Exception e) when (e is OverflowException or ArgumentOutOfRangeException)
         { return new(CeraShopRejection.UnsupportedProduct, null, "Restriction expiration cannot be represented."); }
+    }
+
+    public CeraShopRestrictionPlanningResult PlanPurchaseGroups(CeraShopQuote quote, IReadOnlyCollection<int> purchasedGroupIds)
+    {
+        var effects = new List<DomainEffect>();
+        var seen = new HashSet<int>();
+        foreach (var groupId in quote.PurchaseGroupIds)
+        {
+            if (groupId <= 0)
+                return new(CeraShopRejection.UnsupportedProduct, null, $"Unsupported purchase group {groupId}.");
+            if (!seen.Add(groupId))
+                return new(CeraShopRejection.PurchaseRestricted, null, "Duplicate account-limited product in cart.");
+            if (purchasedGroupIds.Contains(groupId))
+                return new(CeraShopRejection.PurchaseRestricted, null, $"Purchase group {groupId} has already been purchased by this account.");
+            effects.Add(new RecordCeraPurchaseGroupEffect(groupId));
+        }
+        return new(CeraShopRejection.None, effects, null);
     }
 
     public CeraShopPlanningResult Plan(CeraShopQuote quote,
