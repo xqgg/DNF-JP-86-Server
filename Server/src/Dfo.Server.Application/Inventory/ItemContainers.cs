@@ -211,11 +211,70 @@ internal abstract class StoreBackedItemContainer(
         return await session.PutAsync(id, index, record, ct).ConfigureAwait(false);
     }
 
+    public async ValueTask ReorderAsync(IReadOnlyList<ContainerSlotRelocation> moves, CancellationToken ct)
+    {
+        ArgumentNullException.ThrowIfNull(moves);
+        if (moves.Count == 0) return;
+        var session = RequireSession();
+        var sources = new HashSet<int>();
+        var targets = new HashSet<int>();
+        var validated = new List<(ItemReference Item, int Target)>(moves.Count);
+        foreach (var move in moves)
+        {
+            ArgumentNullException.ThrowIfNull(move.Item);
+            CheckReference(move.Item);
+            if (move.TargetIndex < 0)
+                throw new ArgumentOutOfRangeException(nameof(moves), "Reorder target slot index cannot be negative.");
+            if (!sources.Add(move.Item.StorageSlotIndex))
+                throw new InvalidOperationException("Reorder cannot reference the same source slot twice.");
+            if (!targets.Add(move.TargetIndex))
+                throw new InvalidOperationException("Reorder cannot target the same destination slot twice.");
+            var current = await session.GetAsync(id, move.Item.StorageSlotIndex, ct).ConfigureAwait(false);
+            if (current is null || !move.Item.SameOccupancyAs(current))
+                throw new InvalidOperationException("The item reference no longer identifies this occupancy.");
+            var sourceBusiness = LegacyInventoryStorageCoordinates.ToBusiness(
+                new(Type, move.Item.StorageSlotIndex), current.Snapshot.LegacyKind);
+            if ((capacities is not null || !IsPersistent)
+                && sourceBusiness.Index >= await OpenSlotsAsync(sourceBusiness.Space, ct).ConfigureAwait(false))
+                throw new InvalidOperationException($"Slot {sourceBusiness} is not open.");
+            var targetBusiness = LegacyInventoryStorageCoordinates.ToBusiness(
+                new(Type, move.TargetIndex), current.Snapshot.LegacyKind);
+            if (sourceBusiness.Space != targetBusiness.Space)
+                throw new InvalidOperationException(
+                    $"Reorder cannot move item {current.ItemId} across spaces ({sourceBusiness.Space} -> {targetBusiness.Space}).");
+            // Reordering moves existing held stacks verbatim within the same open space without
+            // merging, so legacy stacks exceeding the current template limit keep their exact count.
+            await ValidatePlacementAsync(move.TargetIndex, current.Snapshot, current.Count, ct, enforceStackLimit: false)
+                .ConfigureAwait(false);
+            validated.Add((move.Item, move.TargetIndex));
+        }
+
+        foreach (var (_, target) in validated)
+        {
+            if (!sources.Contains(target) && await session.GetAsync(id, target, ct).ConfigureAwait(false) is not null)
+                throw new InvalidOperationException($"Reorder destination {id}/{target} is already occupied.");
+        }
+
+        var detached = new List<(ItemRecord Record, int Target)>(validated.Count);
+        foreach (var (item, target) in validated)
+        {
+            if (item.StorageSlotIndex == target) continue;
+            detached.Add((await session.TakeAsync(item, null, ct).ConfigureAwait(false), target));
+        }
+        foreach (var (record, target) in detached)
+        {
+            if (await session.GetAsync(id, target, ct).ConfigureAwait(false) is not null)
+                throw new InvalidOperationException($"Reorder destination {id}/{target} became occupied.");
+            await session.PutAsync(id, target, record, ct).ConfigureAwait(false);
+        }
+    }
+
     private ValueTask<int> OpenSlotsAsync(BusinessInventorySpace space, CancellationToken ct) =>
         IsPersistent ? capacities!.OpenSlotCountAsync(id, space, ct)
             : ValueTask.FromResult(new InventoryCapacityRuleService().OpenSlotCount(space, Shape.Parameter));
 
-    private async ValueTask ValidatePlacementAsync(int index, ItemSnapshot snapshot, long total, CancellationToken ct)
+    private async ValueTask ValidatePlacementAsync(int index, ItemSnapshot snapshot, long total, CancellationToken ct,
+        bool enforceStackLimit = true)
     {
         if (Type == InventoryContainerType.Main && index == 1
             && snapshot is { LegacyKind: 0, ItemId: 1, Type: ItemTraits.None, IsPile: true }) return;
@@ -232,7 +291,7 @@ internal abstract class StoreBackedItemContainer(
         if (IsPersistent && Type == InventoryContainerType.SharedMaterial && (!id.TryGetAccountOwner(out _, out var type) || type != Type)
             || placement is null || snapshot.LegacyKind != placement.ItemKind || snapshot.Type != placement.Traits
             || snapshot.IsPile != (placement.WorldClass == ItemWorldClass.Interchangeable)
-            || snapshot.IsPile && placement.StackLimit > 0 && total > placement.StackLimit
+            || enforceStackLimit && snapshot.IsPile && placement.StackLimit > 0 && total > placement.StackLimit
             || !admitsSlot)
             throw new InvalidOperationException($"Item {snapshot.ItemId} cannot occupy {id}/{index}.");
     }

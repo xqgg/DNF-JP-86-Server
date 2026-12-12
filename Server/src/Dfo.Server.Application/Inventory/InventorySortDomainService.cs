@@ -50,15 +50,13 @@ internal sealed class InventorySortDomainService(
             while (locked.Contains(target)) target++;
             plan.Add((item, target++));
         }
-        var moved = plan.Count(move => move.Item.SlotIndex != move.Target);
+        var moves = plan.Where(move => move.Item.SlotIndex != move.Target)
+            .Select(move => new ContainerSlotRelocation(move.Item, move.Target))
+            .ToArray();
         logger.LogInformation("Sort items character={CharacterId}: list {Space} order {Order} moved {Moved} of {Total}",
-            character.Value, space, order, moved, items.Length);
-        if (moved == 0) return true;
-        var records = new List<(ItemRecord Record, int Target)>();
-        foreach (var move in plan)
-            records.Add((await container.TakeAsync(move.Item, null, ct).ConfigureAwait(false), move.Target));
-        foreach (var move in records)
-            await container.PutAsync(move.Target, move.Record, ct).ConfigureAwait(false);
+            character.Value, space, order, moves.Length, items.Length);
+        if (moves.Length == 0) return true;
+        await container.ReorderAsync(moves, ct).ConfigureAwait(false);
         await container.FlushAsync(ct).ConfigureAwait(false);
         return true;
     }

@@ -353,7 +353,7 @@ internal static class InventorySortWire
         await f.Services.GetRequiredService<INetworkMessageDispatcher>().DispatchAsync(new(f.Connection),decoded,default);return decoded;
     }
     internal static ValueTask<IClientNetworkMessage> Sort(ShopFixture f,BusinessInventorySpace space,InventorySortOrder order=InventorySortOrder.Default)=>Send(f,0x0014,space switch{
-        BusinessInventorySpace.CarriedEquipment=>[0,1,(byte)order],BusinessInventorySpace.Consumable=>[0,2,(byte)order],BusinessInventorySpace.Material=>[0,3,(byte)order],
+        BusinessInventorySpace.CarriedEquipment=>[0,1,(byte)order],BusinessInventorySpace.Consumable=>[0,2,(byte)order],BusinessInventorySpace.Material=>[0,3,(byte)order],BusinessInventorySpace.Quest=>[0,4,(byte)order],
         BusinessInventorySpace.PersonalCargo=>[2,11,(byte)order],BusinessInventorySpace.AccountCargo=>[12,0,(byte)order],_=>throw new ArgumentOutOfRangeException(nameof(space))});
     internal static ValueTask<IClientNetworkMessage> Lock(ShopFixture f,GameSlot slot,InventorySortLockAction action){byte[] body=[(byte)slot.Space,0,0];BinaryPrimitives.WriteInt16LittleEndian(body.AsSpan(1),checked((short)slot.Index));return Send(f,action==InventorySortLockAction.Toggle?(ushort)0x02CA:(ushort)0x02CB,body);}
 }
