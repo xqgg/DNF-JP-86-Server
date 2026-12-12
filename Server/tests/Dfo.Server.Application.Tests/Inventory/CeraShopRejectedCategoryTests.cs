@@ -365,7 +365,8 @@ public sealed class CeraShopRejectedCategoryTests
             new Dfo.Server.Application.Inventory.ItemPlacementRuleService(content, TestRequired.Absent<IEquipmentSlotDefinitionSource>()),
             new Dfo.Server.Application.Inventory.ItemArrivalRuleService(), new Dfo.Server.Application.Accounts.AccountWalletRuleService(),
             TestRequired.Absent<IInventoryExpansionDefinitionSource>(), TestRequired.NoExpiration,
-            TestRequired.Absent<IServiceItemRewardRuleService>((_, _) => ValueTask.FromResult(false)));
+            TestRequired.Absent<IServiceItemRewardRuleService>((_, _) => ValueTask.FromResult(false)),
+            Dfo.Server.Application.Inventory.CeraShopParticipants.Empty);
         var input = new CeraShopPurchaseInput(0, gift ? (byte)1 : (byte)0, 0, [CeraShopTestContent.Entry(product)])
             { GiftRecipientName = gift ? "gift3"u8.ToArray() : null };
         return rules.QuoteAsync(input, 85, CeraShopTestContent.Now, default);

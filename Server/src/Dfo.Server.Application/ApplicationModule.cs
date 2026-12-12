@@ -131,6 +131,7 @@ public sealed class ApplicationModule : IServerModule
         services.AddFarm();
         services.AddBingo();
         services.AddSeriaCommission();
+        services.AddNewYearGiftBox();
         Dfo.Server.Application.GameplayParameters.GameplayParametersRegistration.AddGameplayParameters(services);
         services.TryAddSingleton(new ChannelListenerOptions(
             configuration.GetSection("Networking:GamePorts")

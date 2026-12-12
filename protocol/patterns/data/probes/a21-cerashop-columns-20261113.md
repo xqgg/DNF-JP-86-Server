@@ -97,6 +97,8 @@
 
 **ClientStatic / High**。9 月镜像 VA 00B32406、00B32635、00B32C26 比较商品 +0x10 是否大于 0，正值分支引用 0x88ED。Client-29 的 dstr.dat 中文 FILE/102 第 35053 项为「每个帐号限购买一次」。该提示对应正购买组键，不证明服务端已经执行限购。**ClientVerified（后续对照）**。保持 132，选角模拟历史 70153 时仅感恩礼盒隐藏，回选发送空历史后三款恢复。见 [NOTI 0x0044 实机记录](../../../game/server-to-client/NOTI-0x0044.md#购买组-70153-实机对照2026-12-12)。
 
+**CurrentImplementation / ClientVerified（#657 / #658，2026-12-13）**。服务端内容解析层保留 `EventTag` 与 `PurchaseGroupId` 事实，主干经 `CeraShopParticipants` 将购买组准入分别交由 `CreaturesRegistration`（`#657` `102237` / `0` / `70052`）与 `NewYearGiftBoxRegistration`（`#658` 三款 2017 新年礼盒 `103944–103946` / `100` / `70153–70151`），并维持 `#656`（`117465` / `99` / `50013`）及未注册购买组独立拒购。在线启停活动 `132`、完整实购、跨角色限购与开窗停用拒购已于 2026-12-13 在 A21 隔离服实机验收，详见 [`NOTI 0x0044`](../../../game/server-to-client/NOTI-0x0044.md#2017-新年礼盒正式接入与实机验收6582026-12-13) 与 [`NOTI 0x006C`](../../../game/server-to-client/NOTI-0x006C.md#2017-新年礼盒658)。
+
 ## 复现
 
 离线脚本是一次性的，不在仓库里。按上面的算法和地址可以用 Capstone 复现；只依赖内存镜像本身。

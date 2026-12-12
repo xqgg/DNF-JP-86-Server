@@ -286,10 +286,12 @@ internal sealed class PvfCeraShopDefinitionSource(PvfArchiveProvider provider) :
         if (isAvatar && price is not null && avatar is not null && price.RawFields.Length == 7
             && (price.RawFields[4] != 0 || price.RawFields[5] != 0 || price.RawFields[6] != 0))
             Error("UnsupportedAvatarTier", "Unimplemented tier flags or sockets.");
-        if (package && (N(2) != 0 || N(3) != 0 || !IsEventTag(N(6)) || N(7) != 0 || N(8) != -1 || N(9) != -1))
-            Error("UnknownPackageConditions", "Nondefault package fields need interpretation.");
+        var eventTag = package ? N(6) : !isAvatar && !service ? N(7) : 0;
         var purchaseGroupId = !package && !isAvatar && !service ? N(8) : 0;
-        if (!package && !isAvatar && !service && (!IsEventTag(N(7)) || purchaseGroupId < 0))
+        if (package && (N(2) != 0 || N(3) != 0 || !IsDisplayEventTag(eventTag) || N(7) != 0 || N(8) != -1 || N(9) != -1))
+            Error("UnknownPackageConditions", "Nondefault package fields need interpretation.");
+        if (!package && !isAvatar && !service && (!IsCatalogEventTag(eventTag) || purchaseGroupId < 0
+            || eventTag == 100 && purchaseGroupId <= 0))
             Error("UnknownCatalogConditions", "Nonzero catalog tail fields need interpretation.");
         if (category == Fields.SelectableCharacterPremiumField.Name &&
             (N(2) is < 0 or > 7 || N(3) is not (7 or 30) || N(4) != 0 || N(7) != 0 || N(8) != -1))
@@ -304,6 +306,7 @@ internal sealed class PvfCeraShopDefinitionSource(PvfArchiveProvider provider) :
             category == Fields.SelectableCharacterPremiumField.Name || category == Fields.VisualField.Name ? N(3)
                 : category == Fields.CharacPremiumPackageField.Name ? N(7) : 0)
         {
+            EventTag = eventTag,
             PurchaseGroupId = purchaseGroupId,
         };
     }
@@ -598,12 +601,13 @@ internal sealed class PvfCeraShopDefinitionSource(PvfArchiveProvider provider) :
             .Where(s => s.Values.Any(t => t.Kind != PvfTokenKind.Int32 || t.Value != 0))
             .Select(s => new CeraShopDiagnostic("UnsupportedInstanceDeclaration", source, s.Name))
             .ToImmutableArray();
-    // Package column 6 and the nine-wide rows' column 7 land in the same one-byte catalog field, which the
-    // A21 shop draws as the slot's event tag: 1, 2 and 4 pick frames of cs_eventtag_cn.img, 0 draws none.
-    // Display only, so these values do not change what a purchase delivers. 99 and 100 also occur, always
-    // with a nonzero next column, and are read elsewhere; they stay unexplained and refused.
-    // Evidence: protocol/patterns/data/traces/a21-cera-shop-content-20260909.md.
-    private static bool IsEventTag(int value) => value is 0 or 1 or 2 or 4;
+    // Package column 6 and the nine-wide rows' column 7 land in the same one-byte catalog field (+0x24):
+    // 0 draws no badge, 1/2/4 pick frames of cs_eventtag_cn.img (display only).
+    // 100 gates catalog visibility on client event 132 (NOTI 0x006C) and maps column 8 (+0x10) as purchase group key (NOTI 0x0044).
+    // 99 is always filtered out by the client list builder and stays refused here.
+    // Evidence: protocol/patterns/data/traces/a21-cera-shop-content-20260909.md, protocol/patterns/data/probes/a21-cerashop-columns-20261113.md.
+    private static bool IsDisplayEventTag(int value) => value is 0 or 1 or 2 or 4;
+    private static bool IsCatalogEventTag(int value) => value is 0 or 1 or 2 or 4 or 100;
 
     private static bool ServiceCategory(string category) => (category == Fields.VisualField.Name || category == Fields.SelectableCharacterPremiumField.Name || category == Fields.CharacPremiumPackageField.Name);
     private static IReadOnlyDictionary<int, string> Paths(PvfArchive archive, string path) => archive.FindFile(path) < 0 ? System.Collections.ObjectModel.ReadOnlyDictionary<int, string>.Empty

@@ -1,5 +1,13 @@
 # NOTI `0x006C` `EVENT_INFO`
 
+## 2017 新年礼盒（#658）
+
+**ClientStatic / ContentStatic**。`etc/cerashop.etc` 中 103944（感恩礼盒，组 `70153`）、103945（庆贺礼盒，组 `70152`）、103946（吉运礼盒，组 `70151`）均在列 7 声明 `100`，客户端商品可见性检查依赖活动身份 `132`（见[列取证](../../patterns/data/probes/a21-cerashop-columns-20261113.md)与 [`NOTI 0x0044`](NOTI-0x0044.md)）。
+
+**CurrentImplementation**。本服注册托管活动 `132`（`new-year-gift-box`，默认关闭，`SupportsNewSeason = false`），开放且处于有效期内时经现有选角及在线刷新路径投影无详情活动条目 `132`（`HasDetail = false`），关闭或过期时移除。商城服务端购买事务内通过 `IEventPlayerProjectionDomainService.IsClientEventOpenAsync` 实时校验客户端活动 `132` 开放状态；账号购买组历史保存在 `account_cera_purchase_groups`，活动关闭后重开不会重置已购记录。
+
+**ClientVerified（2026-12-13，隔离 A21 实机验收）**。在线 GM 开启活动 `132` 后，`NOTI 0x006C` 推送即时生效，重开商城即见三款新年礼盒并显示「每个帐号限购买一次」；账号 `test658b` 在商城已打开且三款礼盒可见时，GM 在线关闭活动 `132` 后点击购买 `103945` 被服务端实时拒购（零扣费），关闭并重开商城后三款礼盒从列表消失；活动关闭后再次开启不会重置账号已购历史。
+
 ## 财宝之城活动列表（#532）
 
 **CurrentImplementation**。本服管理身份 `10532` 在活动启用且位于有效期内时贡献一条详细记录，包含 GM 配置的标题、有效期和操作说明。选角和在线变更使用现有完整列表，关闭及到期时移除。

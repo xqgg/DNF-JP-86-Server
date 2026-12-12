@@ -100,6 +100,7 @@ internal static class InventoryRegistration
         services.TryAddSingleton<NpcShopParticipants>();
         services.TryAddSingleton<INpcShopRuleService, NpcShopRuleService>();
         services.TryAddSingleton<INpcShopDomainService, NpcShopDomainService>();
+        services.TryAddSingleton<CeraShopParticipants>();
         services.TryAddSingleton<ICeraShopRuleService, CeraShopRuleService>();
         services.TryAddSingleton<ICeraShopPurchaseRestrictionDomainService, CeraShopPurchaseRestrictionDomainService>();
         services.TryAddSingleton<ICeraShopPurchaseGroupDomainService, CeraShopPurchaseGroupDomainService>();

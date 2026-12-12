@@ -22,4 +22,7 @@ internal sealed class EventPlayerProjectionDomainService(EventManagementDomainSe
             ScheduledQuests = contributions.Quests,
         };
     }
+
+    public ValueTask<bool> IsClientEventOpenAsync(AccountId account, int clientEventId, DateTimeOffset at, CancellationToken ct) =>
+        events.IsClientEventOpenAsync(account, clientEventId, at, ct);
 }

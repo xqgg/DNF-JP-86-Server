@@ -4,7 +4,10 @@ using Dfo.Server.Protocol.Game.StateSynchronization;
 
 namespace Dfo.Server.Protocol.Game.CeraShopPurchase;
 
-/// <summary>Pushes account-once CERA shop purchase groups (NOTI 0x0044) during world entry when any exist.</summary>
+/// <summary>
+/// Pushes account-once CERA shop purchase groups (NOTI 0x0044) during world entry with <c>Clear = true</c>,
+/// including an empty clear frame (<c>01 00 00</c>) so switching accounts flushes A21's process-global vector.
+/// </summary>
 internal sealed class CeraPurchaseGroupEntryParticipant(ICeraShopPurchaseGroupDomainService purchaseGroups)
     : ISessionEntryParticipant
 {
@@ -13,8 +16,6 @@ internal sealed class CeraPurchaseGroupEntryParticipant(ICeraShopPurchaseGroupDo
     public async ValueTask EnterAsync(ISessionEntryContext context, CancellationToken cancellationToken)
     {
         var groups = await purchaseGroups.ReadAsync(context.Session.AccountId, cancellationToken).ConfigureAwait(false);
-        if (groups.Count == 0)
-            return;
         await context.Frames.RegisterAsync(
             new CeraPurchaseGroupHistoryMessage(Clear: true, groups),
             cancellationToken).ConfigureAwait(false);

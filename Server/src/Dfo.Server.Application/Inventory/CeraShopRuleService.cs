@@ -15,8 +15,10 @@ namespace Dfo.Server.Application.Inventory;
 internal sealed class CeraShopRuleService(ICeraShopDefinitionSource content,
     IItemPlacementRuleService placements, IItemArrivalRuleService arrivals, IAccountWalletRuleService wallets,
     IInventoryExpansionDefinitionSource expansionContent,
-    IItemExpirationRuleService expirationRules, IServiceItemRewardRuleService services) : ICeraShopRuleService
+    IItemExpirationRuleService expirationRules, IServiceItemRewardRuleService services,
+    CeraShopParticipants participants) : ICeraShopRuleService
 {
+    private readonly CeraShopParticipants purchaseGroupParticipants = participants;
     public CeraShopGiftMailPolicy GiftMailPolicy(ReadOnlySpan<byte> senderName) =>
         new($"是[{Encoding.UTF8.GetString(senderName)}]送来的礼物", TimeSpan.FromDays(30), 10);
 
@@ -37,6 +39,7 @@ internal sealed class CeraShopRuleService(ICeraShopDefinitionSource content,
         var restrictions = ImmutableArray.CreateBuilder<CeraShopPurchaseRestrictionDeclaration>();
         var extraCharacterSlots = 0;
         var skillBuilds = ImmutableArray.CreateBuilder<Dfo.Server.Data.Characters.SkillBuildId>();
+        var requiredClientEvents = ImmutableArray.CreateBuilder<int>();
         var purchaseGroups = ImmutableArray.CreateBuilder<int>();
         try
         {
@@ -63,10 +66,20 @@ internal sealed class CeraShopRuleService(ICeraShopDefinitionSource content,
                         throw Refuse(CeraShopRejection.UnsupportedProduct, "Unsupported purchase restriction declaration.");
                     restrictions.Add(restriction);
                 }
+                if (product.EventTag is not (0 or 1 or 2 or 4 or 100))
+                    throw Refuse(CeraShopRejection.UnsupportedProduct, $"Product {entry.ProductId}: unsupported event tag {product.EventTag}.");
+                if (product.EventTag == 100 && product.PurchaseGroupId <= 0)
+                    throw Refuse(CeraShopRejection.UnsupportedProduct, $"Product {entry.ProductId}: event tag 100 requires a purchase group.");
                 if (product.PurchaseGroupId != 0)
                 {
                     if (product.PurchaseGroupId < 0)
                         throw Refuse(CeraShopRejection.UnsupportedProduct, $"Product {entry.ProductId}: invalid purchase group {product.PurchaseGroupId}.");
+                    if (!purchaseGroupParticipants.AdmitsPurchaseGroup(product, out var requiredClientEventId))
+                        throw Refuse(CeraShopRejection.UnsupportedProduct, $"Purchase group {product.PurchaseGroupId} is not admitted for sale.");
+                    if (product.EventTag == 100 && requiredClientEventId is not > 0)
+                        throw Refuse(CeraShopRejection.UnsupportedProduct, $"Product {entry.ProductId}: event tag 100 requires a client event gate.");
+                    if (requiredClientEventId is > 0 && !requiredClientEvents.Contains(requiredClientEventId.Value))
+                        requiredClientEvents.Add(requiredClientEventId.Value);
                     if (gift)
                         throw Refuse(CeraShopRejection.UnsupportedProduct, $"Product {entry.ProductId} cannot be sent as a gift.");
                     if (purchaseGroups.Contains(product.PurchaseGroupId))
@@ -151,7 +164,8 @@ internal sealed class CeraShopRuleService(ICeraShopDefinitionSource content,
                 throw Refuse(CeraShopRejection.UnsupportedProduct, "Cart contains rights that cannot be delivered as gifts.");
             return new(CeraShopRejection.None, new(products.ToImmutable(), charges.ToImmutable(), grants.ToImmutable())
                 { Expansions = expansions.ToImmutable(), Subscriptions = subscriptions.ToImmutable(), NameTags = nameTags.ToImmutable(), Restrictions = restrictions.ToImmutable(),
-                    ExtraCharacterSlots = extraCharacterSlots, SkillBuilds = skillBuilds.ToImmutable(), PurchaseGroupIds = purchaseGroups.ToImmutable() }, null);
+                    ExtraCharacterSlots = extraCharacterSlots, SkillBuilds = skillBuilds.ToImmutable(),
+                    RequiredClientEvents = requiredClientEvents.ToImmutable(), PurchaseGroupIds = purchaseGroups.ToImmutable() }, null);
         }
         catch (QuoteRefusal failure) { return new(failure.Reason, null, failure.Message); }
         catch (OverflowException) { return new(CeraShopRejection.UnsupportedProduct, null, "Purchase quantity or expiration cannot be represented."); }

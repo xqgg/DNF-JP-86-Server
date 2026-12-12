@@ -31,4 +31,6 @@ public interface IEventPlayerProjectionDomainService
 {
     ValueTask<EventPlayerSnapshot> ReadAtAsync(AccountId account, DateTimeOffset at, CancellationToken ct);
     ValueTask<(DateTimeOffset At, EventPlayerSnapshot Snapshot)> ReadNowAsync(AccountId account, CancellationToken ct);
+    /// <summary>Whether the client event identity is open and projected to <paramref name="account"/> at <paramref name="at"/>.</summary>
+    ValueTask<bool> IsClientEventOpenAsync(AccountId account, int clientEventId, DateTimeOffset at, CancellationToken ct);
 }

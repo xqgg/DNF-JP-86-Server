@@ -38,6 +38,23 @@ internal sealed class EventManagementDomainService(ManagedEventConfigurationDoma
         return await configurations.IsOpenAsync(managedEvent, await configurations.ReadAsync(managedEvent.Definition, ct), now, ct);
     }
 
+    internal async ValueTask<bool> IsClientEventOpenAsync(AccountId account, int clientEventId, DateTimeOffset now, CancellationToken ct)
+    {
+        if (account.Value <= 0 || clientEventId <= 0) return false;
+        foreach (var managedEvent in events)
+        {
+            if (managedEvent.Definition.Calendar.IsEmpty) continue;
+            if (!managedEvent.Definition.Calendar.Any(row => (row.ClientEventId ?? managedEvent.Definition.EventId) == clientEventId))
+                continue;
+            var configuration = await configurations.ReadAsync(managedEvent.Definition, ct).ConfigureAwait(false);
+            if (!await configurations.IsOpenAsync(managedEvent, configuration, now, ct).ConfigureAwait(false)) continue;
+            if (managedEvent.DynamicSurface?.ShowsCalendarTo(account) == false) continue;
+            if (ManagedEventCalendarProjection.Project(managedEvent, configuration).Any(info => info.EventId == clientEventId))
+                return true;
+        }
+        return false;
+    }
+
     internal async ValueTask<PlayerEventContributions> ReadPlayerContributionsAsync(AccountId account, DateTimeOffset now, CancellationToken ct)
     {
         var (information, open) = await ReadContributionsAsync(account, now, ct);
