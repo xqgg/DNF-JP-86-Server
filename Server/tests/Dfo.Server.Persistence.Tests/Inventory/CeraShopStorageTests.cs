@@ -17,26 +17,28 @@ namespace Dfo.Server.Persistence.Tests.Inventory;
 public sealed class CeraShopStorageTests
 {
     [Fact]
-    public async Task Restriction_compare_and_set_persists_only_matching_account_state_and_requires_transaction()
+    public async Task Restriction_compare_and_set_persists_only_matching_character_state_and_requires_transaction()
     {
         await TestGameplay.RunAsync(async () =>
         {
             using var fixture = new StorageFixture();
-            var table = new SqliteAccountPurchaseRestrictionTable(fixture.Database);
-            await Assert.ThrowsAsync<InvalidOperationException>(async () => await table.TrySetAsync(new(1),32,null,100,default));
+            var table = new SqliteCharacterPurchaseRestrictionTable(fixture.Database);
+            await Assert.ThrowsAsync<InvalidOperationException>(async () => await table.TrySetAsync(new(1), 32, null, null, 100, 1, default));
             await using (var transaction = fixture.Scope.Begin())
             {
-                Assert.True(await table.TrySetAsync(new(1),32,null,100,default));
-                Assert.False(await table.TrySetAsync(new(1),32,null,200,default));
-                Assert.False(await table.TrySetAsync(new(1),32,99,200,default));
-                Assert.False(await table.TrySetAsync(new(2),32,100,200,default));
-                Assert.True(await table.TrySetAsync(new(1),32,100,200,default));
+                Assert.True(await table.TrySetAsync(new(1), 32, null, null, 100, 1, default));
+                Assert.False(await table.TrySetAsync(new(1), 32, null, null, 200, 0, default));
+                Assert.False(await table.TrySetAsync(new(1), 32, 99, 1, 200, 0, default));
+                Assert.False(await table.TrySetAsync(new(1), 32, 100, 2, 200, 0, default));
+                Assert.False(await table.TrySetAsync(new(2), 32, 100, 1, 200, 0, default));
+                Assert.True(await table.TrySetAsync(new(1), 32, 100, 1, 200, 0, default));
                 await transaction.CommitAsync(default);
             }
-            var reopened = new SqliteAccountPurchaseRestrictionTable(new SqliteDatabase(
+            var reopened = new SqliteCharacterPurchaseRestrictionTable(new SqliteDatabase(
                 new SqliteConnectionStringBuilder(fixture.Database.ConnectionString).DataSource, fixture.Scope));
-            Assert.Equal(200, Assert.Single(await reopened.ReadAsync(new(1),default)).EndsAtUnixSeconds);
-            Assert.Empty(await reopened.ReadAsync(new(2),default));
+            var stored = Assert.Single(await reopened.ReadAsync(new(1), default));
+            Assert.Equal((200, 0), (stored.EndsAtUnixSeconds, stored.RemainingCount));
+            Assert.Empty(await reopened.ReadAsync(new(2), default));
         });
     }
 
@@ -139,7 +141,7 @@ public sealed class CeraShopStorageTests
         {
             Database = new(path, Scope);
             store = new(path, contentsEvents: TestRequired.NoContentsEvents);
-            Sql("INSERT INTO accounts(account_id,m_id,cera,token_cera,happy_token_cera,lucky_star,honor_exp,growth_capsule_exp) VALUES(1,'cera-storage',100000,20,30,4,11,23),(2,'other',777,0,0,0,0,0); INSERT INTO characters(character_id,account_id,name,job,level) VALUES(1,1,'buyer',12,85);");
+            Sql("INSERT INTO accounts(account_id,m_id,cera,token_cera,happy_token_cera,lucky_star,honor_exp,growth_capsule_exp) VALUES(1,'cera-storage',100000,20,30,4,11,23),(2,'other',777,0,0,0,0,0); INSERT INTO characters(character_id,account_id,name,job,level) VALUES(1,1,'buyer',12,85),(2,1,'alt',12,85);");
         }
 
         public void Sql(string sql)

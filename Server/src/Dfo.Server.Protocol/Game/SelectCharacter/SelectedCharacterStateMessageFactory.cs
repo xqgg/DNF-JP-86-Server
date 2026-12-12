@@ -151,7 +151,7 @@ internal static class SelectedCharacterStateMessageFactory
         // The A21 handler uses this entry byte to select the crane exchange material pair.
         messages.Add(new PcRoomPlayTimeStateMessage(craneExchangeIndex ?? result.Account.Relations.PcRoomPlayTimeState));
         messages.Add(new PartyBaselineMessage());
-        messages.Add(new PurchaseRestrictionCompatibilityMessage(result.Account.Relations.Unknown730Entries));
+        messages.Add(new PurchaseRestrictionCompatibilityMessage(result.PurchaseRestrictions ?? result.Account.Relations.Unknown730Entries));
         messages.Add(new EntryMarkerMessage());
         // Subtype six, not a second copy of the subtype the batch opened with. The older client
         // took nothing here; A21's own server sends this frame once, right after the marker.

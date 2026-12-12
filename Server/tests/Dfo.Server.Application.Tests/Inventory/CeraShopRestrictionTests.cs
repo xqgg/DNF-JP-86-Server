@@ -1,6 +1,5 @@
 using Dfo.Server.Data.Inventory;
 using Dfo.Server.Infrastructure.Content;
-using Dfo.Server.Abstractions.Accounts;
 using Dfo.Server.Abstractions.Inventory;
 using Dfo.Server.Data.Accounts;
 using Microsoft.Data.Sqlite;
@@ -11,17 +10,17 @@ namespace Dfo.Server.Application.Tests.Inventory;
 
 public sealed class CeraShopRestrictionTests
 {
-    private static CeraShopFixture RestrictedShop(int days = 30)
+    private static CeraShopFixture RestrictedShop(int days = 30, int maxCount = 1)
     {
         var shop = new CeraShopFixture();
         shop.Host.Sql("INSERT INTO character_condition(character_id,pc_room_state) VALUES(1,0),(2,0)");
         shop.Content.Products[110001] = shop.Content.Products[110001] with
-        { PurchaseRestriction = new(32, days, 1), Count = 1 };
+        { PurchaseRestriction = new(32, days, maxCount), Count = 1 };
         return shop;
     }
 
     [Fact]
-    public async Task Purchase_limit_is_account_wide_survives_entry_projection_and_expires_at_boundary()
+    public async Task Purchase_limit_is_per_character_survives_read_and_expires_at_boundary()
     {
         using var shop = RestrictedShop();
         var entry = CeraShopTestContent.Entry(110001);
@@ -29,21 +28,58 @@ public sealed class CeraShopRestrictionTests
         Assert.NotNull(first.Receipt);
         var now = shop.Host.Clock.GetUtcNow();
         var expectedEnd = checked((int)now.AddDays(30).ToUnixTimeSeconds());
-        Assert.Equal(expectedEnd, shop.Host.Scalar("SELECT end_time FROM account_purchase_restrictions WHERE account_id=1 AND restriction_id=32"));
+        Assert.Equal(expectedEnd, shop.Host.Scalar("SELECT end_time FROM character_purchase_restrictions WHERE character_id=1 AND restriction_id=32"));
+        Assert.Equal(0, shop.Host.Scalar("SELECT remaining_count FROM character_purchase_restrictions WHERE character_id=1 AND restriction_id=32"));
         Assert.Equal(new AccountCompatibilityEntryState(32, expectedEnd, 0), Assert.Single(first.Receipt.PurchaseRestrictions!));
-        var service = shop.Host.Services.GetRequiredService<IAccountEntryStateDomainService>();
-        var entered = await service.LoadAsync(new(1), default);
-        Assert.Equal(first.Receipt.PurchaseRestrictions, entered.Relations.Unknown730Entries);
-        shop.Host.Select(2);
+        var service = shop.Host.Services.GetRequiredService<ICeraShopPurchaseRestrictionDomainService>();
+        Assert.Equal(first.Receipt.PurchaseRestrictions, (await service.ReadAsync(new(1), now, default)).Entries);
         Assert.Equal(CeraShopRejection.PurchaseRestricted, (await shop.Buy(entry)).Rejection);
         Assert.Equal(99980, shop.Cera);
+
+        // Verify expiry boundary on character 1 before switching characters.
         shop.Host.Clock.Advance(TimeSpan.FromDays(30) - TimeSpan.FromSeconds(1));
         Assert.Equal(CeraShopRejection.PurchaseRestricted, (await shop.Buy(entry)).Rejection);
         shop.Host.Clock.Advance(TimeSpan.FromSeconds(1));
-        Assert.Equal(1, Assert.Single((await service.LoadAsync(new(1), default)).Relations.Unknown730Entries).Flag);
+        Assert.Empty((await service.ReadAsync(new(1), shop.Host.Clock.GetUtcNow(), default)).Entries);
         Assert.NotNull((await shop.Buy(entry)).Receipt);
         Assert.Equal(99960, shop.Cera);
-        Assert.Equal(1, shop.Host.Scalar("SELECT COUNT(*) FROM account_purchase_restrictions"));
+        Assert.Equal(1, shop.Host.Scalar("SELECT COUNT(*) FROM character_purchase_restrictions"));
+
+        // Another character on the same account has an independent per-character quota.
+        shop.Host.Select(2);
+        Assert.Empty((await service.ReadAsync(new(2), shop.Host.Clock.GetUtcNow(), default)).Entries);
+        Assert.NotNull((await shop.Buy(entry)).Receipt);
+        Assert.Equal(99940, shop.Cera);
+        Assert.Equal(2, shop.Host.Scalar("SELECT COUNT(*) FROM character_purchase_restrictions"));
+    }
+
+    [Fact]
+    public async Task Multi_count_limit_decrements_remaining_count_per_character_and_supports_cart_of_two()
+    {
+        using var shop = RestrictedShop(days: 1, maxCount: 2);
+        var entry = CeraShopTestContent.Entry(110001);
+        var first = await shop.Buy(entry);
+        Assert.NotNull(first.Receipt);
+        var expectedEnd = checked((int)shop.Host.Clock.GetUtcNow().AddDays(1).ToUnixTimeSeconds());
+        Assert.Equal(new AccountCompatibilityEntryState(32, expectedEnd, 1), Assert.Single(first.Receipt.PurchaseRestrictions!));
+        Assert.Equal(1, shop.Host.Scalar("SELECT remaining_count FROM character_purchase_restrictions WHERE character_id=1 AND restriction_id=32"));
+
+        // Exceeding remaining count in a single cart is refused without mutating state.
+        Assert.Equal(CeraShopRejection.PurchaseRestricted, (await shop.Buy(entry, entry)).Rejection);
+        Assert.Equal(1, shop.Host.Scalar("SELECT remaining_count FROM character_purchase_restrictions WHERE character_id=1 AND restriction_id=32"));
+
+        shop.Host.Clock.Advance(TimeSpan.FromHours(2));
+        var second = await shop.Buy(entry);
+        Assert.NotNull(second.Receipt);
+        Assert.Equal(new AccountCompatibilityEntryState(32, expectedEnd, 0), Assert.Single(second.Receipt.PurchaseRestrictions!));
+        Assert.Equal(CeraShopRejection.PurchaseRestricted, (await shop.Buy(entry)).Rejection);
+
+        // Character 2 on the same account can buy both in one cart independently.
+        shop.Host.Select(2);
+        var both = await shop.Buy(entry, entry);
+        Assert.NotNull(both.Receipt);
+        Assert.Equal(0, Assert.Single(both.Receipt.PurchaseRestrictions!).Flag);
+        Assert.Equal(CeraShopRejection.PurchaseRestricted, (await shop.Buy(entry)).Rejection);
     }
 
     [Fact]
@@ -55,7 +91,7 @@ public sealed class CeraShopRestrictionTests
         Assert.Equal(100000, shop.Cera);
         shop.Host.Sql("UPDATE accounts SET cera=0");
         Assert.Equal(CeraShopRejection.InsufficientFunds, (await shop.Buy(entry)).Rejection);
-        Assert.Equal(0, shop.Host.Scalar("SELECT COUNT(*) FROM account_purchase_restrictions"));
+        Assert.Equal(0, shop.Host.Scalar("SELECT COUNT(*) FROM character_purchase_restrictions"));
         Assert.Equal(0, shop.Host.Count(6000));
         shop.Host.Sql("UPDATE accounts SET cera=100000");
         Assert.NotNull((await shop.Buy(entry)).Receipt);
@@ -68,7 +104,7 @@ public sealed class CeraShopRestrictionTests
         shop.Host.Sql("CREATE TRIGGER fail_reward BEFORE INSERT ON items BEGIN SELECT RAISE(ABORT,'forced late reward failure'); END;");
         await Assert.ThrowsAsync<SqliteException>(() => shop.Buy(CeraShopTestContent.Entry(110001)));
         Assert.Equal(100000, shop.Cera);
-        Assert.Equal(0, shop.Host.Scalar("SELECT COUNT(*) FROM account_purchase_restrictions"));
+        Assert.Equal(0, shop.Host.Scalar("SELECT COUNT(*) FROM character_purchase_restrictions"));
         Assert.Equal(0, shop.Host.Count(6000));
         shop.Host.Sql("DROP TRIGGER fail_reward");
         Assert.NotNull((await shop.Buy(CeraShopTestContent.Entry(110001))).Receipt);
@@ -81,14 +117,14 @@ public sealed class CeraShopRestrictionTests
         foreach (var slot in new[] { 65, 66, 3, 4, 5, 6, 7, 8 }) await shop.Host.Seed(slot, 3, 10);
         Assert.Equal(CeraShopRejection.NoRoom, (await shop.Buy(CeraShopTestContent.Entry(110001))).Rejection);
         Assert.Equal(100000, shop.Cera);
-        Assert.Equal(0, shop.Host.Scalar("SELECT COUNT(*) FROM account_purchase_restrictions"));
+        Assert.Equal(0, shop.Host.Scalar("SELECT COUNT(*) FROM character_purchase_restrictions"));
     }
 
     [Fact]
     public async Task Restriction_notification_contains_all_entries_because_client_replaces_the_list()
     {
         using var shop = RestrictedShop();
-        shop.Host.Sql("INSERT INTO account_purchase_restrictions VALUES(1,9,2147439600)");
+        shop.Host.Sql("INSERT INTO character_purchase_restrictions VALUES(1,9,2147439600,0)");
         await shop.Handle(CeraShopTestContent.Input(CeraShopTestContent.Entry(110001)));
         var message = Assert.Single(shop.Host.Sender.Messages, m => m.GetType().Name == "PurchaseRestrictionCompatibilityMessage");
         var frame = shop.Encode(message);
@@ -101,7 +137,7 @@ public sealed class CeraShopRestrictionTests
     }
 
     [Fact]
-    public async Task Zero_period_limit_is_permanent_and_other_accounts_remain_independent()
+    public async Task Zero_period_limit_is_permanent_and_other_characters_remain_independent()
     {
         using var shop = RestrictedShop(0);
         Assert.NotNull((await shop.Buy(CeraShopTestContent.Entry(110001))).Receipt);

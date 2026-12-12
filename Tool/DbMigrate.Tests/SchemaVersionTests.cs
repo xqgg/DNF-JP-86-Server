@@ -1604,6 +1604,40 @@ public sealed class SchemaVersionTests
 
     [Fact]
     [Trait("Category", "Unit")]
+    public void Version_one_hundred_four_replaces_account_restrictions_with_character_restrictions()
+    {
+        var path = Unversioned.NewPath("char-purchase-restrictions-v104");
+        try
+        {
+            _ = Unversioned.Open(path);
+            var freshShape = ShapeOf(path);
+            Execute(path, """
+                DROP TABLE character_purchase_restrictions;
+                CREATE TABLE account_purchase_restrictions(account_id INTEGER NOT NULL,restriction_id INTEGER NOT NULL CHECK(restriction_id>0),end_time INTEGER NOT NULL CHECK(end_time BETWEEN 1 AND 2147439600),PRIMARY KEY(account_id,restriction_id));
+                INSERT INTO accounts(account_id, m_id) VALUES(7, 'kept');
+                INSERT INTO characters(character_id, account_id, name) VALUES(71, 7, 'kept');
+                INSERT INTO account_purchase_restrictions VALUES(7, 16, 1797176629);
+                PRAGMA user_version=104;
+                """);
+
+            var migrated = Migrator.Migrate(path, backup: false);
+            Assert.Equal((104L, (long)CharacterDatabaseSchema.Version), (migrated.From, migrated.To));
+            Assert.Equal(freshShape, ShapeOf(path));
+            Assert.Equal(0L, Scalar(path, "SELECT COUNT(*) FROM sqlite_master WHERE type='table' AND name='account_purchase_restrictions'"));
+            Assert.Equal(0L, Scalar(path, "SELECT COUNT(*) FROM character_purchase_restrictions"));
+            Execute(path, "INSERT INTO character_purchase_restrictions VALUES(71, 16, 1797176629, 1);");
+            Assert.Throws<SqliteException>(() => Execute(path, "UPDATE character_purchase_restrictions SET remaining_count=256;"));
+            _ = Unversioned.Open(path);
+        }
+        finally
+        {
+            SqliteConnection.ClearAllPools();
+            File.Delete(path);
+        }
+    }
+
+    [Fact]
+    [Trait("Category", "Unit")]
     public void The_dice_board_upgrade_adds_empty_progress_and_keeps_existing_accounts()
     {
         var path = Unversioned.NewPath("dice-board-v100");

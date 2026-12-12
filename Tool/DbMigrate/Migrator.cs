@@ -128,7 +128,19 @@ public static class Migrator
             [101] = connection => CharacterDatabaseSchema.DeclareAccountDailyCounters(connection, null),
             [102] = AddEquipmentDisjointRestriction,
             [103] = AddCharacterSlots,
+            [104] = UpgradeCharacterPurchaseRestrictions,
         };
+
+    private static void UpgradeCharacterPurchaseRestrictions(SqliteConnection connection)
+    {
+        using var transaction = connection.BeginTransaction();
+        CharacterDatabaseSchema.DeclareCharacterPurchaseRestrictions(connection, transaction);
+        using var command = connection.CreateCommand();
+        command.Transaction = transaction;
+        command.CommandText = "DROP TABLE IF EXISTS account_purchase_restrictions;";
+        command.ExecuteNonQuery();
+        transaction.Commit();
+    }
 
     private static void AddCharacterSlots(SqliteConnection connection)
     {

@@ -1,12 +1,13 @@
 using Dfo.Server.Abstractions.Persistence;
 using Dfo.Server.Data.Accounts;
+using Dfo.Server.Data.Characters;
 
 namespace Dfo.Server.Abstractions.Inventory;
 
 public sealed record CeraShopRestrictionSnapshot(IReadOnlyList<AccountCompatibilityEntryState> Entries,
-    IReadOnlyList<AccountPurchaseRestrictionRow> Stored);
+    IReadOnlyList<CharacterPurchaseRestrictionRow> Stored);
 
 public interface ICeraShopPurchaseRestrictionDomainService
 {
-    ValueTask<CeraShopRestrictionSnapshot> ReadAsync(AccountId accountId, DateTimeOffset now, CancellationToken ct);
+    ValueTask<CeraShopRestrictionSnapshot> ReadAsync(CharacterId characterId, DateTimeOffset now, CancellationToken ct);
 }

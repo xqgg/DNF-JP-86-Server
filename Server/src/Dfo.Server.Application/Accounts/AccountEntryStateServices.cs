@@ -146,8 +146,8 @@ internal sealed class AccountEntryStateDomainService(
     IAccountWalletEntitlementEntryProjection walletEntitlements,
     IAccountProgressionEntryProjection progression,
     IAccountRelationCompatibilityEntryProjection relations,
-    INoticeStateDomainService notices, ICeraShopPurchaseRestrictionDomainService restrictions,
-    TimeProvider clock, IClientSettingsDomainService clientSettings) : IAccountEntryStateDomainService
+    INoticeStateDomainService notices,
+    IClientSettingsDomainService clientSettings) : IAccountEntryStateDomainService
 {
     public async ValueTask<AccountEntryState> LoadAsync(
         AccountId accountId,
@@ -163,11 +163,7 @@ internal sealed class AccountEntryStateDomainService(
             commerce.Wallet,
             commerce.Entitlements,
             progression.Build(storage.Progression),
-            relations.Build(storage.Relations, storage.Progression.Roster) with
-            {
-                Unknown730Entries = (await restrictions.ReadAsync(accountId, clock.GetUtcNow(), cancellationToken)
-                    .ConfigureAwait(false)).Entries,
-            });
+            relations.Build(storage.Relations, storage.Progression.Roster));
     }
 
     public async ValueTask<AccountSettingsEntryState> LoadSettingsAsync(

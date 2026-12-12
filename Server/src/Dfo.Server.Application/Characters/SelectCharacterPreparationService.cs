@@ -42,7 +42,8 @@ public sealed class SelectCharacterPreparationService(
     INpcFavorDomainService npcFavor,
     IAccountStrikerSelectionDomainService strikerSelections,
     IMercenaryExpeditionDomainService mercenaries,
-    IStoryBookDomainService storyBooks) : ISelectCharacterPreparationDomainService
+    IStoryBookDomainService storyBooks,
+    ICeraShopPurchaseRestrictionDomainService purchaseRestrictions) : ISelectCharacterPreparationDomainService
 {
     public async ValueTask<ActiveCharacterState> PreflightAsync(
         AccountId accountId, ushort rosterIndex, ChannelEntryIdentity channel,
@@ -192,6 +193,8 @@ public sealed class SelectCharacterPreparationService(
             NpcFavor = channelPolicy.SkillGroup == SkillGroup.Pve
                 ? await npcFavor.GetSnapshotAsync(character.Identity.CharacterId, preparedAt, cancellationToken).ConfigureAwait(false)
                 : [],
+            PurchaseRestrictions = (await purchaseRestrictions.ReadAsync(
+                character.Identity.CharacterId, preparedAt, cancellationToken).ConfigureAwait(false)).Entries,
         };
     }
 }

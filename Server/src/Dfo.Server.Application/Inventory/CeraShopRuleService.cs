@@ -58,10 +58,8 @@ internal sealed class CeraShopRuleService(ICeraShopDefinitionSource content,
                     throw Refuse(CeraShopRejection.UnsupportedProduct, $"Product {entry.ProductId}: unrecognized [not stackable buy] product.");
                 if (product.PurchaseRestriction is { } restriction)
                 {
-                    if (restriction.RestrictionId <= 0 || restriction.CooldownDays < 0 || !restriction.HasSupportedDefault)
+                    if (restriction.RestrictionId <= 0 || restriction.CooldownDays is < 0 or > byte.MaxValue || !restriction.HasSupportedLimit)
                         throw Refuse(CeraShopRejection.UnsupportedProduct, "Unsupported purchase restriction declaration.");
-                    if (restrictions.Any(r => r.RestrictionId == restriction.RestrictionId))
-                        throw Refuse(CeraShopRejection.PurchaseRestricted, "A restricted product may occur only once in a cart.");
                     restrictions.Add(restriction);
                 }
                 var characterRename = product is { ProductId: CharacterRenameRuleService.MallProduct,
@@ -151,24 +149,33 @@ internal sealed class CeraShopRuleService(ICeraShopDefinitionSource content,
     public CeraShopRestrictionPlanningResult PlanRestrictions(CeraShopQuote quote, CeraShopRestrictionSnapshot state, DateTimeOffset now)
     {
         var effects = new List<DomainEffect>();
-        var seen = new HashSet<int>();
+        var nowUnix = now.ToUnixTimeSeconds();
         try
         {
-            foreach (var declaration in quote.Restrictions)
+            foreach (var group in quote.Restrictions.GroupBy(r => r.RestrictionId))
             {
-                if (declaration.RestrictionId <= 0 || declaration.CooldownDays is < 0 or > byte.MaxValue || !declaration.HasSupportedDefault)
+                var declaration = group.First();
+                var requested = group.Count();
+                if (declaration.RestrictionId <= 0 || declaration.CooldownDays is < 0 or > byte.MaxValue
+                    || !declaration.HasSupportedLimit || group.Any(r => r != declaration))
                     return new(CeraShopRejection.UnsupportedProduct, null, "Unsupported purchase restriction declaration.");
-                if (!seen.Add(declaration.RestrictionId))
-                    return new(CeraShopRejection.PurchaseRestricted, null, "Duplicate purchase restriction in cart.");
-                var current = state.Entries.SingleOrDefault(r => r.EntryId == declaration.RestrictionId);
-                if (current is { Flag: 0 })
-                    return new(CeraShopRejection.PurchaseRestricted, null, $"Restriction {declaration.RestrictionId} remains active until {current.SentinelOrValue}.");
-                var end = declaration.CooldownDays == 0 ? CeraShopPurchaseRestrictionDomainService.PermanentEnd
+                var stored = state.Stored.SingleOrDefault(r => r.RestrictionId == declaration.RestrictionId);
+                if (stored is null && state.Entries.SingleOrDefault(r => r.EntryId == declaration.RestrictionId) is { Flag: 0 } legacy)
+                    return new(CeraShopRejection.PurchaseRestricted, null, $"Restriction {declaration.RestrictionId} remains active until {legacy.SentinelOrValue}.");
+                var active = stored is not null && (stored.EndsAtUnixSeconds == CeraShopPurchaseRestrictionDomainService.PermanentEnd
+                    || stored.EndsAtUnixSeconds > nowUnix);
+                var currentRemaining = active ? Math.Min(stored!.RemainingCount, declaration.MaxCount) : declaration.MaxCount;
+                if (requested > currentRemaining)
+                    return new(CeraShopRejection.PurchaseRestricted, null,
+                        $"Restriction {declaration.RestrictionId} has {currentRemaining} remaining purchase(s), requested {requested}.");
+                var nextRemaining = currentRemaining - requested;
+                var end = active && declaration.CooldownDays > 0 ? stored!.EndsAtUnixSeconds
+                    : declaration.CooldownDays == 0 ? CeraShopPurchaseRestrictionDomainService.PermanentEnd
                     : checked((int)now.AddDays(declaration.CooldownDays).ToUnixTimeSeconds());
-                if (end <= now.ToUnixTimeSeconds() || end > CeraShopPurchaseRestrictionDomainService.PermanentEnd)
+                if (end <= nowUnix || end > CeraShopPurchaseRestrictionDomainService.PermanentEnd)
                     return new(CeraShopRejection.UnsupportedProduct, null, "Restriction expiration cannot be represented.");
                 effects.Add(new SetPurchaseRestrictionEffect(declaration.RestrictionId,
-                    state.Stored.SingleOrDefault(r => r.RestrictionId == declaration.RestrictionId)?.EndsAtUnixSeconds, end));
+                    stored?.EndsAtUnixSeconds, stored?.RemainingCount, end, nextRemaining));
             }
             return new(CeraShopRejection.None, effects, null);
         }
