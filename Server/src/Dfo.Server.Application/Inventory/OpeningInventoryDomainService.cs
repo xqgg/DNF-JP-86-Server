@@ -118,6 +118,9 @@ internal sealed class OpeningInventoryDomainService(ISelectedSessionDomainServic
         }).ToImmutableArray();
         var changedPremiums = applied.Changes<OpeningPremiumChange>().Select(x => x.Premium)
             .GroupBy(x => x.PremiumType).Select(x => x.Last()).ToImmutableArray();
+        var capturedLethePages = applied.Changes<OpeningPremiumChange>()
+            .Where(x => !x.CapturedLethePages.IsDefaultOrEmpty)
+            .SelectMany(x => x.CapturedLethePages).Distinct().OrderBy(x => x).ToImmutableArray();
         var creaturesChanged = applied.Applied.Any(x => x.Effect is GrantPreparedItemEffect g && g.Grant.Item.Placement.WorldClass == ItemWorldClass.Creature);
         ImmutableArray<CharacterPetRuntimeState> pets = [];
         if (creaturesChanged)
@@ -128,6 +131,10 @@ internal sealed class OpeningInventoryDomainService(ISelectedSessionDomainServic
             pets = states.Select(CreatureRuntimeProjection.Build).ToImmutableArray();
         }
         return new(new OpeningInventoryReceipt(session, updates.ToImmutable(), cleared.ToImmutable(), displayed, now,
-            changedPremiums, pets, creaturesChanged) { Replaced = replaced.ToImmutable() }, applied);
+            changedPremiums, pets, creaturesChanged)
+        {
+            Replaced = replaced.ToImmutable(),
+            CapturedLethePages = capturedLethePages,
+        }, applied);
     }
 }

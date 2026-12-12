@@ -130,6 +130,7 @@ internal static class CharactersRegistration
         services.TryAddSingleton<ISelectCharacterSpawnDomainService, SelectCharacterSpawnService>();
         services.TryAddSingleton<IDungeonEffectEntryRecoveryDomainService, DungeonEffectEntryRecoveryDomainService>();
         services.TryAddSingleton<IExpertSkillEntryReconciliationDomainService, ExpertSkillEntryReconciliationDomainService>();
+        services.TryAddSingleton<ILetheContractDomainService, LetheContractDomainService>();
         services.TryAddSingleton<ICharacterSkillGroupEntryDomainService, CharacterSkillGroupEntryDomainService>();
         services.TryAddSingleton<ICharacterCurrentStateQueryDomainService, CharacterCurrentStateQueryDomainService>();
         // Thirty-three tables: the order they are read in, and everything that makes them one

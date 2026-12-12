@@ -1,5 +1,6 @@
 using System.Collections.Immutable;
 using Dfo.Server.Abstractions.Accounts;
+using Dfo.Server.Abstractions.Characters;
 using Dfo.Server.Abstractions.Content;
 using Dfo.Server.Abstractions.Effects;
 using Dfo.Server.Abstractions.Inventory;
@@ -158,7 +159,9 @@ internal sealed class GrantOpeningVirtualEffectHandler(ICharacterContainerDomain
     }
 }
 
-internal sealed class SetOpeningPremiumEffectHandler(IPremiumServiceDomainService premiums) : OpeningEffectHandler<SetOpeningPremiumEffect>
+internal sealed class SetOpeningPremiumEffectHandler(
+    IPremiumServiceDomainService premiums,
+    ILetheContractDomainService letheContracts) : OpeningEffectHandler<SetOpeningPremiumEffect>
 {
     public override ValueTask ValidateAsync(EffectExecutionContext context, SetOpeningPremiumEffect effect, CancellationToken ct)
     {
@@ -177,7 +180,10 @@ internal sealed class SetOpeningPremiumEffectHandler(IPremiumServiceDomainServic
     {
         context.Footprint.DemandEffects(context.Owner);
         await premiums.For(context.AccountId).SetExpiryAsync(effect.Type, effect.ExpectedExpiry, effect.NextExpiry, ct).ConfigureAwait(false);
-        return new OpeningPremiumChange(new((int)effect.Type, effect.NextExpiry), new(null, effect.Reward.ItemId, effect.Reward.Count, 0, 0, 0));
+        var captured = effect.Type == PremiumServiceType.LetheContract
+            ? await letheContracts.EnsureCapturedOnActivationAsync(context.AccountId, context.CharacterId, ct).ConfigureAwait(false)
+            : [];
+        return new OpeningPremiumChange(new((int)effect.Type, effect.NextExpiry), new(null, effect.Reward.ItemId, effect.Reward.Count, 0, 0, 0), captured);
     }
 }
 

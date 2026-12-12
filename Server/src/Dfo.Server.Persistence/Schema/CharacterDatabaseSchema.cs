@@ -19,7 +19,7 @@ namespace Dfo.Server.Persistence.Schema;
 internal static class CharacterDatabaseSchema
 {
     /// <summary>The shape this server reads and writes, as stamped in <c>user_version</c>.</summary>
-    public const int Version = 105;
+    public const int Version = 106;
 
     internal const string PcRoomTimePointDeclaration = """
         CREATE TABLE IF NOT EXISTS event_pcroom_timepoint (
@@ -219,6 +219,7 @@ internal static class CharacterDatabaseSchema
         DeclareSeriaCommission(connection, transaction);
         DeclareAccountDailyCounters(connection, transaction);
         DeclareCharacterPurchaseRestrictions(connection, transaction);
+        DeclareLetheSkillSnapshots(connection, transaction);
         DeclareMainHudSettings(connection, transaction);
         DeclareConsumableCooldowns(connection, transaction);
         DeclareTimedItemEffects(connection, transaction);
@@ -479,6 +480,34 @@ internal static class CharacterDatabaseSchema
                 end_time INTEGER NOT NULL CHECK(end_time BETWEEN 1 AND 2147439600),
                 remaining_count INTEGER NOT NULL CHECK(remaining_count BETWEEN 0 AND 255),
                 PRIMARY KEY(character_id,restriction_id));
+            """]);
+
+    internal static void DeclareLetheSkillSnapshots(SqliteConnection connection, SqliteTransaction? transaction) =>
+        Apply(connection, transaction,
+            ["""
+            CREATE TABLE IF NOT EXISTS character_lethe_snapshot_pages(
+                character_id INTEGER NOT NULL REFERENCES characters(character_id) ON DELETE CASCADE,
+                page_index INTEGER NOT NULL CHECK(page_index >= 0),
+                captured_at_utc_ticks INTEGER NOT NULL CHECK(captured_at_utc_ticks > 0),
+                PRIMARY KEY(character_id,page_index));
+            """,
+            """
+            CREATE TABLE IF NOT EXISTS character_lethe_snapshot_skills(
+                character_id INTEGER NOT NULL,
+                page_index INTEGER NOT NULL,
+                slot INTEGER NOT NULL,
+                skill_id INTEGER NOT NULL,
+                level INTEGER NOT NULL CHECK(level >= 0),
+                extra_values BLOB,
+                PRIMARY KEY(character_id,page_index,slot),
+                UNIQUE(character_id,page_index,skill_id),
+                FOREIGN KEY(character_id,page_index) REFERENCES character_lethe_snapshot_pages(character_id,page_index) ON DELETE CASCADE);
+            """,
+            """
+            CREATE TABLE IF NOT EXISTS character_lethe_notices(
+                character_id INTEGER PRIMARY KEY REFERENCES characters(character_id) ON DELETE CASCADE,
+                notice_kind INTEGER NOT NULL CHECK(notice_kind IN (1,2)),
+                notice_param INTEGER NOT NULL CHECK(notice_param BETWEEN 0 AND 255));
             """]);
 
     internal static void DeclareEventConfiguration(SqliteConnection connection, SqliteTransaction? transaction) =>
