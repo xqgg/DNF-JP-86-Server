@@ -26,9 +26,9 @@ public enum RolledDropDelivery
 /// </param>
 /// <param name="Durability">
 /// How much wear a piece of equipment is created with, from its own declaration. Zero for
-/// everything that is not equipment. It is not on the wire -- the kill's frame has no field for
-/// it -- but the piece has to reach the bag carrying it, because a piece banked at zero durability
-/// is a broken one.
+/// everything that is not equipment. Projected onto <c>NOTI 0x0026</c> at <c>+11</c> and carried
+/// into the character's bag on pickup, because a piece created or banked at zero durability is a
+/// broken one.
 /// </param>
 public readonly record struct RolledDrop(
     int ItemId,

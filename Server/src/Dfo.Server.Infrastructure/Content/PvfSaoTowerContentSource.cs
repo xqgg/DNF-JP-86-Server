@@ -41,13 +41,20 @@ internal sealed class PvfSaoTowerContentSource(PvfArchiveProvider provider) : IS
         if (floors.Select(x => x.DungeonId).Distinct().Count() != floors.Count)
             throw new InvalidDataException("Duplicate SAO dungeon binding.");
         var rewards = PvfDocument.Open(archive, "etc/sao_clearreward.etc");
+        var equipmentPaths = archive.FindFile("equipment/equipment.lst") >= 0
+            ? PvfListFile.Paths(archive, "equipment/equipment.lst")
+            : new Dictionary<int, string>();
         return new(floors.AsReadOnly(), rewards.Read(PvfField.Int32("[SAO first clear reward]", minimum: 1)))
         {
-            ClearCards = ReadCards(rewards, maximum),
+            ClearCards = ReadCards(archive, equipmentPaths, rewards, maximum),
         };
     }
 
-    private static SaoTowerCardRules ReadCards(PvfDocument rewards, int floors)
+    private static SaoTowerCardRules ReadCards(
+        Dfo.Pvf.PvfArchive archive,
+        IReadOnlyDictionary<int, string> equipmentPaths,
+        PvfDocument rewards,
+        int floors)
     {
         if (rewards.Read(PvfField.Int32("[SAO lower card lottery ticket]")) != 0)
             throw new InvalidDataException("SAO lower cards must declare a gold price.");
@@ -63,11 +70,15 @@ internal sealed class PvfSaoTowerContentSource(PvfArchiveProvider provider) : IS
             if (floor < 1 || floor > floors || price is < 1 or > ushort.MaxValue || !prices.TryAdd(floor, price))
                 throw new InvalidDataException("Invalid SAO lower-card floor or price.");
         }
-        return new(prices, ReadPrizes(rewards, "[SAO upper card lottery rate]"),
-            ReadPrizes(rewards, "[SAO down card lottery rate]"));
+        return new(prices, ReadPrizes(archive, equipmentPaths, rewards, "[SAO upper card lottery rate]"),
+            ReadPrizes(archive, equipmentPaths, rewards, "[SAO down card lottery rate]"));
     }
 
-    private static IReadOnlyList<SaoTowerCardPrize> ReadPrizes(PvfDocument rewards, string tag)
+    private static IReadOnlyList<SaoTowerCardPrize> ReadPrizes(
+        Dfo.Pvf.PvfArchive archive,
+        IReadOnlyDictionary<int, string> equipmentPaths,
+        PvfDocument rewards,
+        string tag)
     {
         var values = rewards.Read(PvfField.Int32List(tag));
         if (values.Count < 5 || (values.Count - 2) % 3 != 0)
@@ -82,7 +93,8 @@ internal sealed class PvfSaoTowerContentSource(PvfArchiveProvider provider) : IS
             var count = values[offset + 2];
             if (item < 1 || weight is < 1 or > 10000 || count < 1)
                 throw new InvalidDataException($"Invalid SAO card prize in {tag}.");
-            prizes.Add(new(new(item, count, DropRarity.Common, Durability: 0), weight));
+            var durability = PvfEquipmentDurability.Read(archive, equipmentPaths, item);
+            prizes.Add(new(new(item, count, DropRarity.Common, Durability: durability), weight));
         }
         if (prizes.Sum(prize => (long)prize.Weight) != 10000)
             throw new InvalidDataException($"SAO card weights in {tag} must total 10000.");

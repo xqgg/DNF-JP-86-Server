@@ -153,12 +153,15 @@ internal static class MonsterDeathPayloadCodec
     /// <c>u16 actor + u8 count + count x 48 + 4</c> with every byte that should be zero at zero.
     /// A 44- or 52-byte record cannot parse the two-piece frames at all.
     ///
-    /// One piece is <c>u16 number, u32 itemId, u8 upgrade, u32 count, 5 zero, u32 instance,
-    /// 24 zero, u16 owner, u16 zero</c>.
+    /// One piece is <c>u16 number, u32 itemId, u8 upgrade, u32 value, u16 durability, u8 amplifyType,
+    /// u16 amplifyValue, u32 instance, 24 zero, u16 owner, u16 zero</c>.
     /// <para>
-    /// <b>Gold is item zero</b>, and its count field carries the amount rather than a number of
+    /// <b>Gold is item zero</b>, and its value field carries the amount rather than a number of
     /// pieces. The captures show 38, 44 and 131 paid that way, and the client reads a piece as
-    /// gold by exactly that test.
+    /// gold by exactly that test. Stackables carry their count at <c>+7</c>; equipment carries its
+    /// kill-derived instance/quality value at <c>+7</c> (matching <c>GroundPickupDomainService</c>)
+    /// and its declared durability at <c>+11</c> (A21 reader VA <c>0x01154E1D..0x01154E75</c>,
+    /// ground creator <c>0x017EBA82..0x017EBAA6</c>).
     /// </para>
     /// <para>
     /// The instance is the same for every piece of one kill. The reference server writes the
@@ -181,7 +184,11 @@ internal static class MonsterDeathPayloadCodec
             System.Buffers.Binary.BinaryPrimitives.WriteUInt16LittleEndian(record, drop.Number);
             System.Buffers.Binary.BinaryPrimitives.WriteInt32LittleEndian(record[2..], drop.ItemId);
             record[6] = 0; // upgrade level
-            System.Buffers.Binary.BinaryPrimitives.WriteInt32LittleEndian(record[7..], drop.Count);
+            if (drop.Rolled.Kind == DropItemKind.Equipment && message.Instance != 0)
+                System.Buffers.Binary.BinaryPrimitives.WriteUInt32LittleEndian(record[7..], message.Instance);
+            else
+                System.Buffers.Binary.BinaryPrimitives.WriteInt32LittleEndian(record[7..], drop.Count);
+            System.Buffers.Binary.BinaryPrimitives.WriteUInt16LittleEndian(record[11..], drop.Rolled.Durability);
             System.Buffers.Binary.BinaryPrimitives.WriteUInt32LittleEndian(
                 record[16..], message.Instance);
             System.Buffers.Binary.BinaryPrimitives.WriteUInt16LittleEndian(

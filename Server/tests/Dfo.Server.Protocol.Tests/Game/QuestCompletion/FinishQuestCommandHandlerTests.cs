@@ -39,6 +39,41 @@ public sealed class FinishQuestCommandHandlerTests
         });
     }
     [Fact]
+    public async Task Command_projects_committed_equipment_durability_and_instance_value()
+    {
+        await TestGameplay.RunAsync(async () =>
+        {
+            var equipmentPlacement = new Dfo.Server.Abstractions.Content.ItemPlacement(1, 1, new(BusinessInventorySpace.CarriedEquipment, 0, 1));
+            var equipmentSlot = new BusinessSlot(BusinessInventorySpace.CarriedEquipment, 0);
+            var equipmentGrant = new GrantBasicCharacterItemEffect(100260012, 1, equipmentPlacement);
+            var applied = new ApplyEffectsResult([
+                new(equipmentGrant, new BasicCharacterItemChange([
+                    new(new(BusinessInventorySpace.CarriedEquipment, ContainerId.ForCharacter(new(1), InventoryContainerType.Main)), equipmentSlot, 1)])),
+            ]);
+            var receipt = new QuestCompletionReceipt(true, 1016, "meet npc", new(new(Base: 101), 2, 101, false), applied, null, null);
+            var held = new ItemSnapshot
+            {
+                ItemId = 100260012,
+                LegacyKind = 1,
+                Type = ItemTraits.Equipment,
+                IsPile = false,
+                Count = 1,
+                InstanceValue = 0x13572468,
+                Durability = 20,
+            };
+            var slots = new HeldSlotLookup(equipmentSlot, held);
+
+            var output = await Run(new Completion(receipt), slots);
+
+            Assert.True(output.Finished);
+            var item = Assert.Single(output.Items);
+            Assert.Equal((ushort)A21InventoryLayout.ToGameSlot(equipmentSlot).Index, item.SlotIndex);
+            Assert.Equal(100260012u, item.ItemId);
+            Assert.Equal(0x13572468u, item.Count);
+            Assert.Equal((ushort)20, item.Durability);
+        });
+    }
+    [Fact]
     public async Task Command_uses_the_settlement_receipt_mode_without_reclassifying_the_quest()
     {
         await TestGameplay.RunAsync(async () =>
@@ -85,10 +120,41 @@ public sealed class FinishQuestCommandHandlerTests
             Assert.Same(wrapped,result);
         });
     }
-    private static ValueTask<QuestFinishOutcome> Run(Completion completion) => TestEffectFootprints.Run(new EffectFootprintOwner(new(1),new(1),null),footprint =>
-        QuestOperationDriver.Invoke<QuestFinishOutcome>("QuestCompletion","FinishQuest","QuestCompletionInput","CompleteAsync",[completion],
-            [new AccountId(1),new CharacterId(1),(ushort)2001,ushort.MaxValue,(ushort)1,(uint)0,null],
-            new(Guid.Empty,typeof(object),typeof(object)),footprint,default));
+    private static ValueTask<QuestFinishOutcome> Run(Completion completion, IBusinessInventorySlotDomainService? slots = null) =>
+        TestEffectFootprints.Run(new EffectFootprintOwner(new(1), new(1), null), footprint =>
+            QuestOperationDriver.Invoke<QuestFinishOutcome>(
+                "QuestCompletion", "FinishQuest", "QuestCompletionInput", "CompleteAsync",
+                [completion, slots ?? new HeldSlotLookup()],
+                [new AccountId(1), new CharacterId(1), (ushort)2001, ushort.MaxValue, (ushort)1, (uint)0, null],
+                new(Guid.Empty, typeof(object), typeof(object)), footprint, default));
+
+    private sealed class HeldSlotLookup(BusinessSlot? target = null, ItemSnapshot? item = null) : IBusinessInventorySlotDomainService
+    {
+        public BoundInventorySlot? Find(CharacterId characterId, BusinessSlot slot) =>
+            target is { } expected && expected == slot && item is not null
+                ? new BoundInventorySlot(slot, new SingleItemContainer(slot, item))
+                : null;
+        public BoundInventorySlot Get(CharacterId characterId, BusinessSlot slot) => throw new NotSupportedException();
+        public BoundInventorySlot FromStorage(InventoryStorageSlot slot) => throw new NotSupportedException();
+    }
+
+    private sealed class SingleItemContainer(BusinessSlot slot, ItemSnapshot item) : IBusinessItemContainer
+    {
+        public BusinessContainerId Id => new(slot.Space, StorageId);
+        public ContainerId StorageId => ContainerId.ForCharacter(new(1), InventoryContainerType.Main);
+        public BusinessInventorySpace Space => slot.Space;
+        public ValueTask<IEquipmentInstance?> GetEquipmentAsync(int slotIndex, CancellationToken ct) => throw new NotSupportedException();
+        public ValueTask<ItemReference?> GetAsync(int slotIndex, CancellationToken ct) =>
+            ValueTask.FromResult(slotIndex == slot.Index
+                ? new ItemReference(this, StorageId, slotIndex, 1, item, slot)
+                : null);
+        public ValueTask<IReadOnlyList<ItemReference>> GetAllAsync(CancellationToken ct) => throw new NotSupportedException();
+        public ValueTask<ItemRecord> TakeAsync(ItemReference reference, int? count, CancellationToken ct) => throw new NotSupportedException();
+        public ValueTask<ItemReference> PutAsync(int slotIndex, ItemRecord record, CancellationToken ct) => throw new NotSupportedException();
+        public ValueTask<ItemReference> UpdateAsync(ItemReference current, Func<ItemSnapshot, ItemSnapshot> update, CancellationToken ct) => throw new NotSupportedException();
+        public ValueTask<BusinessItemAdditionResult> AddAsync(int itemId, int count, CancellationToken ct) => throw new NotSupportedException();
+        public ValueTask FlushAsync(CancellationToken ct) => ValueTask.CompletedTask;
+    }
     private sealed class Completion(QuestCompletionReceipt? receipt,Exception? error=null):IQuestCompletionSettlementDomainService
     {
         public ValueTask<QuestCompletionReceipt> FinishAsync(AccountId account,CharacterId id,ushort quest,ushort selection,ushort count,DateTimeOffset at,Dfo.Server.Abstractions.Effects.IEffectFootprintRecorder footprint, CancellationToken ct,Dfo.Server.Data.World.SelectedSessionIdentity? session=null)
