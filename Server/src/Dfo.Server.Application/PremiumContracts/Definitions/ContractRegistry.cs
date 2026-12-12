@@ -33,7 +33,8 @@ internal delegate GameplayBenefit? ContractExperience(IReadOnlyList<AccountPremi
 internal sealed record ContractDefinition(ContractId Id, PremiumServiceType Service,
     int? ServiceSlot = null, string? InitializationName = null, bool SoldDirectly = false,
     PremiumBenefit? Benefit = null, ImmutableArray<ContractAction> Actions = default,
-    ImmutableArray<ContractContribution> Contributions = default, ContractExperience? Experience = null)
+    ImmutableArray<ContractContribution> Contributions = default, ContractExperience? Experience = null,
+    ImmutableArray<string> ReservedCounterKeys = default)
 {
     public int ExpiryKey => (int)Service;
 }
@@ -58,7 +59,7 @@ internal sealed class ContractRegistry
         var slots = new Dictionary<int, ContractDefinition>();
         var benefits = new Dictionary<PremiumBenefit, PremiumServiceType>();
         var actions = new Dictionary<ContractActionKey, ContractAction>();
-        var counters = new HashSet<string>(StringComparer.Ordinal) { Features.QuestHelperContract.PuppetCheck };
+        var counters = new HashSet<string>(StringComparer.Ordinal);
         var display = new Dictionary<byte, string>();
         var contributions = new Dictionary<(Type, Type), ServiceDescriptor>();
         var sources = new HashSet<(Type, string)>();
@@ -104,6 +105,12 @@ internal sealed class ContractRegistry
                     else if (string.IsNullOrWhiteSpace(source) || !sources.Add((service, source)))
                         throw Invalid($"benefit source {source}");
                 }
+            }
+            if (!definition.ReservedCounterKeys.IsDefaultOrEmpty)
+            {
+                foreach (var key in definition.ReservedCounterKeys)
+                    if (string.IsNullOrWhiteSpace(key) || !counters.Add(key))
+                        throw Invalid($"reserved counter {key}");
             }
             if (definition.Actions.IsDefaultOrEmpty) continue;
             foreach (var action in definition.Actions)

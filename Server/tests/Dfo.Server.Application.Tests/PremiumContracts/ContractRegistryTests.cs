@@ -57,6 +57,22 @@ public sealed class ContractRegistryTests
 
     [Fact]
     [Trait("Category", "Unit")]
+    public void Puppet_check_is_reserved_only_when_quest_helper_is_registered()
+    {
+        var owner = QuestHelperContract.Definition;
+        var trial = new ContractDefinition(new("trial"), (PremiumServiceType)120,
+            Actions: [new(new("use"), [new(QuestHelperContract.PuppetCheck, _ => 1)])]);
+
+        Assert.Throws<InvalidOperationException>(() => new ContractRegistry([owner, trial]));
+        Assert.Throws<InvalidOperationException>(() => new ContractRegistry([trial, owner]));
+        Assert.Throws<InvalidOperationException>(() => new ContractRegistry([owner,
+            trial with { Actions = [], ReservedCounterKeys = [QuestHelperContract.PuppetCheck] }]));
+        var registry = new ContractRegistry([trial]);
+        Assert.Single(registry.ById);
+    }
+
+    [Fact]
+    [Trait("Category", "Unit")]
     public void Conflicts_are_rejected_before_a_player_is_loaded()
     {
         var first = AutoRepairContract.Definition;
@@ -72,6 +88,10 @@ public sealed class ContractRegistryTests
         Reject(other with { ServiceSlot = 8 });
         Reject(other with { Benefit = first.Benefit });
         Reject(other with { Actions = [action] });
+        Reject(other with { ReservedCounterKeys = [" "] });
+        Reject(other with { ReservedCounterKeys = ["marker", "marker"] });
+        Reject(other with { ReservedCounterKeys = [AutoRepairContract.Counter] });
+        Reject(other with { ReservedCounterKeys = [FreeGoldCardContract.Counter] });
         Reject(other with { Actions = [new(new("a"), [], "missing")] });
         Reject(other with { Actions = [new(new("a"), [new("a", null!)])] });
         Reject(other with { Actions = [new(new("a"), []), new(new("a"), [])] });

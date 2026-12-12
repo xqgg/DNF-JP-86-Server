@@ -11,7 +11,8 @@ internal static class QuestHelperContract
     internal static readonly ContractId Id = new("quest-helper");
     internal static readonly ContractDefinition Definition = new(Id, PremiumServiceType.QuestHelper,
         ServiceSlot: 2, Benefit: PremiumBenefit.QuestItemDropBonus,
-        Contributions: [ContractContribution.Benefit<AccountId, QuestHelperDropBenefits>(QuestHelperDropBenefits.Source)]);
+        Contributions: [ContractContribution.Benefit<AccountId, QuestHelperDropBenefits>(QuestHelperDropBenefits.Source)],
+        ReservedCounterKeys: [PuppetCheck]);
 
     internal static ValueTask<bool> IsActiveAsync(IAccountPremiumServices account, CancellationToken ct) =>
         account.IsActiveAsync(Definition.Service, ct);
