@@ -21,9 +21,7 @@ internal sealed class EquipmentResealDomainService(ISelectedSessionDomainService
         if (expectedItemId <= 0
             || materialSlot.Space is not (BusinessInventorySpace.QuickSlot or BusinessInventorySpace.Consumable))
             return new(EquipmentQualityRejection.InvalidRequest);
-        BoundInventorySlot? material;
-        try { material = slots.Find(session.CharacterId, materialSlot); }
-        catch (InventorySlotMappingException) { return new(EquipmentQualityRejection.InvalidRequest); }
+        var material = slots.Find(session.CharacterId, materialSlot);
         var wax = material is null ? null : await material.Container.GetAsync(materialSlot.Index, ct).ConfigureAwait(false);
         if (wax is null || !rules.SupportsMaterial(wax.ItemId)) return null;
         if (targetSlot.Space != BusinessInventorySpace.CarriedEquipment)
