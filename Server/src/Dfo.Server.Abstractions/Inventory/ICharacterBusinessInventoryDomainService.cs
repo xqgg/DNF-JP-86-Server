@@ -58,6 +58,9 @@ public interface IBusinessItemContainer
     ValueTask<IReadOnlyList<ItemReference>> GetAllAsync(CancellationToken ct);
     ValueTask<ItemRecord> TakeAsync(ItemReference reference, int? count, CancellationToken ct);
     ValueTask<ItemReference> PutAsync(int index, ItemRecord record, CancellationToken ct);
+    /// <summary>Relocates existing held occupancies within this space without merging or creating items.</summary>
+    ValueTask ReorderAsync(IReadOnlyList<ContainerSlotRelocation> moves, CancellationToken ct) =>
+        throw new NotSupportedException("This business container does not support in-container reordering.");
     ValueTask<ItemReference> UpdateAsync(ItemReference reference, Func<ItemSnapshot, ItemSnapshot> change, CancellationToken ct);
     ValueTask FlushAsync(CancellationToken cancellationToken);
     ValueTask<BusinessItemAdditionResult> AddAsync(int itemId, int count, CancellationToken cancellationToken);

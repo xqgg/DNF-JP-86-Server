@@ -115,6 +115,9 @@ public readonly record struct ContainerId(string Value)
 /// </remarks>
 public sealed record ContainerShape(InventoryContainerType ContainerType, ushort Parameter);
 
+/// <summary>One in-container relocation pairing an existing held occupancy with its destination slot.</summary>
+public readonly record struct ContainerSlotRelocation(ItemReference Item, int TargetIndex);
+
 /// <summary>A physical container, with transaction-bound item occupancy references.</summary>
 public interface IItemContainer
 {
@@ -129,6 +132,9 @@ public interface IItemContainer
     ValueTask<IReadOnlyList<ItemReference>> GetAllAsync(CancellationToken ct);
     ValueTask<ItemRecord> TakeAsync(ItemReference reference, int? count, CancellationToken ct);
     ValueTask<ItemReference> PutAsync(int index, ItemRecord record, CancellationToken ct);
+    /// <summary>Relocates existing held occupancies within one business space without merging or creating items.</summary>
+    ValueTask ReorderAsync(IReadOnlyList<ContainerSlotRelocation> moves, CancellationToken ct) =>
+        throw new NotSupportedException("This item container does not support in-container reordering.");
     ValueTask<ItemReference> UpdateAsync(ItemReference reference, Func<ItemSnapshot, ItemSnapshot> change, CancellationToken ct);
     ValueTask FlushAsync(CancellationToken ct);
 }

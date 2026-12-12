@@ -200,6 +200,46 @@ internal sealed class BusinessItemContainer(BusinessInventorySpace space, IItemC
         return placed.WithBusinessSlot(new(space, index));
     }
 
+    public async ValueTask ReorderAsync(IReadOnlyList<ContainerSlotRelocation> moves, CancellationToken ct)
+    {
+        ArgumentNullException.ThrowIfNull(moves);
+        if (moves.Count == 0) return;
+        var open = await OpenSlotCountAsync(ct).ConfigureAwait(false);
+        var sourceSlots = new HashSet<int>();
+        var targetSlots = new HashSet<int>();
+        var physicalMoves = new List<ContainerSlotRelocation>(moves.Count);
+        foreach (var move in moves)
+        {
+            ArgumentNullException.ThrowIfNull(move.Item);
+            CheckReference(move.Item);
+            if (move.Item.SlotIndex < 0 || move.Item.SlotIndex >= open)
+                throw new InvalidOperationException($"Inventory slot {space}/{move.Item.SlotIndex} is not open.");
+            if (move.TargetIndex < 0 || move.TargetIndex >= open)
+                throw new InvalidOperationException($"Inventory slot {space}/{move.TargetIndex} is not open.");
+            if (!sourceSlots.Add(move.Item.SlotIndex))
+                throw new InvalidOperationException("Reorder cannot reference the same source slot twice.");
+            if (!targetSlots.Add(move.TargetIndex))
+                throw new InvalidOperationException("Reorder cannot target the same destination slot twice.");
+            var snapshot = move.Item.Snapshot;
+            var placement = placements is null ? null
+                : await placements.PlacementForAsync(move.Item.ItemId, space, ct).ConfigureAwait(false);
+            if (!Admission.Matches(move.Item.Type)
+                || placement is not null && (move.Item.Type != placement.Traits || snapshot.LegacyKind != placement.ItemKind
+                    || move.Item.IsPile != (placement.WorldClass == ItemWorldClass.Interchangeable)))
+                throw new InvalidOperationException($"Item {move.Item.ItemId} cannot enter {space}.");
+            physicalMoves.Add(new(move.Item, StorageIndex(new(space, move.TargetIndex))));
+        }
+
+        for (var i = 0; i < moves.Count; i++)
+        {
+            if (sourceSlots.Contains(moves[i].TargetIndex)) continue;
+            if (await backing.GetAsync(physicalMoves[i].TargetIndex, ct).ConfigureAwait(false) is not null)
+                throw new InvalidOperationException($"Inventory slot {space}/{moves[i].TargetIndex} is already occupied.");
+        }
+
+        await backing.ReorderAsync(physicalMoves, ct).ConfigureAwait(false);
+    }
+
     public ValueTask FlushAsync(CancellationToken cancellationToken) =>
         backing.FlushAsync(cancellationToken);
 
