@@ -1173,6 +1173,13 @@ public sealed partial class SelectCharacterLifecycleTests
                 new SelectionUnits(stages, tau is not null, refills.Select(refill => refill.SelectionWorkUnitName).ToHashSet()), new TestProjections(events),
                 StageMethod<IQuestHelperPuppetDomainService>(nameof(IQuestHelperPuppetDomainService.EnsureDailyAsync), ValueTask.FromResult(false),
                     typeof(EnsureDailyContractPuppetsStage)),
+                ProtocolAlgorithmFixture.Decorate(ProtocolAlgorithmFixture.Default<ILetheContractDomainService>(),
+                    (method, _) => method.Name switch
+                    {
+                        nameof(ILetheContractDomainService.ReconcileOnEntryAsync) => (true, (object)ValueTask.CompletedTask),
+                        nameof(ILetheContractDomainService.HasPendingNoticeAsync) => (true, (object)ValueTask.FromResult(false)),
+                        _ => (false, null),
+                    }),
                 StageMethod<IMarriageHousingDomainService>(nameof(IMarriageHousingDomainService.InitializeAsync), ValueTask.CompletedTask,
                     typeof(InitializeHousingStage)),
                 refills,
