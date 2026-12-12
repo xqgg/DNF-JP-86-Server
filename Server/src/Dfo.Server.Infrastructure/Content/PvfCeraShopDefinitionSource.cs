@@ -195,8 +195,8 @@ internal sealed class PvfCeraShopDefinitionSource(PvfArchiveProvider provider) :
         var diagnostics = result.Diagnostics.ToBuilder();
         diagnostics.AddRange(contentDiagnostics);
         if (row.Malformed) diagnostics.Add(new("MalformedCatalog", CatalogPath, "Duplicate product or incomplete category row."));
-        if (purchaseRestrictions.TryGetValue(id, out var restriction) && !restriction.HasSupportedDefault)
-            diagnostics.Add(new("PurchaseRestriction", CatalogPath, $"Unsupported initial purchase restriction flag {restriction.InitialFlag}."));
+        if (purchaseRestrictions.TryGetValue(id, out var restriction) && !restriction.HasSupportedLimit)
+            diagnostics.Add(new("PurchaseRestriction", CatalogPath, $"Unsupported purchase restriction limit {restriction.MaxCount}."));
         if (item is null) diagnostics.Add(new("MissingItem", CatalogPath, $"Item {itemId} is not readable."));
         var slots = ImmutableArray.CreateBuilder<int>();
         if (row.Category == Fields.CharacPremiumPackageField.Name && item is not null)

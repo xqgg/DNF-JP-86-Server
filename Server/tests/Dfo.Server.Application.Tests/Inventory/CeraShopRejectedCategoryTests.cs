@@ -40,17 +40,34 @@ public sealed class CeraShopRejectedCategoryTests
     [SkippableTheory]
     [InlineData(101078, 16)]
     [InlineData(102494, 80)]
-    public async Task Initial_flag_two_preserves_account_cooldown(int product, int restriction)
+    public async Task Limit_two_allows_two_purchases_per_character_with_independent_quotas(int product, int restriction)
     {
         SkipWithoutArchive();
         using var shop = Rich();
-        shop.Host.Sql("UPDATE character_stats SET carried_gold=300000 WHERE character_id=1");
+        shop.Host.Sql("UPDATE character_stats SET carried_gold=300000 WHERE character_id IN (1, 2)");
         var entry = await CartEntryAsync(shop, product);
-        var result = await shop.Buy(entry);
-        Assert.True(result.Receipt is not null, result.Detail);
-        Assert.Equal(shop.Host.Clock.GetUtcNow().AddDays(1).ToUnixTimeSeconds(),
-            shop.Host.Scalar($"SELECT end_time FROM account_purchase_restrictions WHERE account_id=1 AND restriction_id={restriction}"));
+        var expectedEnd = checked((int)shop.Host.Clock.GetUtcNow().AddDays(1).ToUnixTimeSeconds());
+
+        var first = await shop.Buy(entry);
+        Assert.True(first.Receipt is not null, first.Detail);
+        Assert.Equal(expectedEnd,
+            shop.Host.Scalar($"SELECT end_time FROM character_purchase_restrictions WHERE character_id=1 AND restriction_id={restriction}"));
+        Assert.Equal(1,
+            shop.Host.Scalar($"SELECT remaining_count FROM character_purchase_restrictions WHERE character_id=1 AND restriction_id={restriction}"));
+        Assert.Equal(1, Assert.Single(first.Receipt.PurchaseRestrictions!).Flag);
+
+        var second = await shop.Buy(entry);
+        Assert.True(second.Receipt is not null, second.Detail);
+        Assert.Equal(0,
+            shop.Host.Scalar($"SELECT remaining_count FROM character_purchase_restrictions WHERE character_id=1 AND restriction_id={restriction}"));
+        Assert.Equal(0, Assert.Single(second.Receipt.PurchaseRestrictions!).Flag);
         Assert.Equal(CeraShopRejection.PurchaseRestricted, (await shop.Buy(entry)).Rejection);
+
+        // Character 2 on the same account keeps its own two-purchase quota.
+        shop.Host.Select(2);
+        var otherChar = await shop.Buy(entry);
+        Assert.True(otherChar.Receipt is not null, otherChar.Detail);
+        Assert.Equal(1, Assert.Single(otherChar.Receipt.PurchaseRestrictions!).Flag);
     }
 
     [SkippableFact]

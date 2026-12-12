@@ -134,7 +134,8 @@ public sealed class SchemaOwnershipTests
         Assert.Contains("accounts(", shape, StringComparison.Ordinal);
         Assert.Contains("extra_character_slots:INTEGER", shape, StringComparison.Ordinal);
         Assert.Contains("account_daily_counters(", shape, StringComparison.Ordinal);
-        Assert.Contains("account_purchase_restrictions(account_id:INTEGER,end_time:INTEGER,restriction_id:INTEGER)", shape, StringComparison.Ordinal);
+        Assert.Contains("character_purchase_restrictions(character_id:INTEGER,end_time:INTEGER,remaining_count:INTEGER,restriction_id:INTEGER)", shape, StringComparison.Ordinal);
+        Assert.DoesNotContain("account_purchase_restrictions(", shape, StringComparison.Ordinal);
         Assert.DoesNotContain("login_tickets(", shape, StringComparison.Ordinal);
         Assert.Contains("character_active_quests(", shape, StringComparison.Ordinal);
         Assert.Contains("character_quest_acceptance_times(accepted_at_ticks:INTEGER,character_id:INTEGER,slot:INTEGER)", shape, StringComparison.Ordinal);

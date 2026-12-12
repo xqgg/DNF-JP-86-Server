@@ -22,10 +22,10 @@ public sealed record CeraShopProductDefinition(int ProductId, int ItemId, int Co
     public bool NotStackableBuy { get; init; }
 }
 
-public sealed record CeraShopPurchaseRestrictionDeclaration(int RestrictionId, int CooldownDays, int InitialFlag)
+public sealed record CeraShopPurchaseRestrictionDeclaration(int RestrictionId, int CooldownDays, int MaxCount)
 {
-    // A21 tests the current flag for zero. Both nonzero defaults occur in the catalog.
-    public bool HasSupportedDefault => InitialFlag is 1 or 2;
+    // ClientStatic: A21 parser stores column 4 in a byte and displays remaining counts (1 or N) per character.
+    public bool HasSupportedLimit => MaxCount is >= 1 and <= byte.MaxValue;
 }
 
 public sealed record CeraShopPremiumDeclaration(int PremiumType, TimeSpan Duration);

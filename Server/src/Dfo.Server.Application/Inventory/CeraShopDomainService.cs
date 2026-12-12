@@ -85,7 +85,7 @@ internal sealed class CeraShopDomainService(ISelectedSessionDomainService sessio
         if (!quote.Restrictions.IsEmpty)
         {
             var restrictionPlan = rules.PlanRestrictions(quote,
-                await restrictions.ReadAsync(session.AccountId, now, cancellationToken).ConfigureAwait(false), now);
+                await restrictions.ReadAsync(session.CharacterId, now, cancellationToken).ConfigureAwait(false), now);
             if (restrictionPlan.Effects is null)
                 return CeraShopPurchaseResult.Refused(restrictionPlan.Rejection, restrictionPlan.Detail);
             restrictionEffects = restrictionPlan.Effects;
@@ -221,7 +221,7 @@ internal sealed class CeraShopDomainService(ISelectedSessionDomainService sessio
                 PremiumEntitlements = entitlements, PremiumUsageSlots = usage, NameTagChanged = !quote.NameTags.IsEmpty,
                 SkillBuildChanged = !quote.SkillBuilds.IsEmpty,
                 PurchaseRestrictions = quote.Restrictions.IsEmpty ? null
-                    : (await restrictions.ReadAsync(session.AccountId, now, cancellationToken).ConfigureAwait(false)).Entries,
+                    : (await restrictions.ReadAsync(session.CharacterId, now, cancellationToken).ConfigureAwait(false)).Entries,
                 GrantedPremiums = entitlements?.Premiums.Where(p => rules.SellsPremium(p.PremiumType)
                     && quote.Subscriptions.Any(s => (int)s.Service == p.PremiumType)).ToArray() ?? [] }, null);
     }
@@ -262,7 +262,7 @@ internal sealed class CeraShopDomainService(ISelectedSessionDomainService sessio
             [], [], false, now)
         {
             PurchaseRestrictions = quote.Restrictions.IsEmpty ? null
-                : (await restrictions.ReadAsync(session.AccountId, now, ct).ConfigureAwait(false)).Entries,
+                : (await restrictions.ReadAsync(session.CharacterId, now, ct).ConfigureAwait(false)).Entries,
         }, null);
     }
 
