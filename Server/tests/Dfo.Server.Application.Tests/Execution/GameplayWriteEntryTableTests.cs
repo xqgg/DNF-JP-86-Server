@@ -49,6 +49,7 @@ namespace Dfo.Server.Application.Tests.Execution;
 /// Adding a type or a member means changing this table, and an exemption must name an existing row of spec
 /// appendix B (RQ-011).
 /// </remarks>
+[Trait("Category", "Unit")]
 public sealed class GameplayWriteEntryTableTests
 {
     internal enum Kind { Read, Write, Exempt }
@@ -197,6 +198,7 @@ public sealed class GameplayWriteEntryTableTests
         ["DungeonRunStore.Find(CharacterId)"] = R,
         ["DungeonRunStore.Find(DungeonRunId)"] = R,
         ["DungeonRunStore.Moved(IReadOnlyList<CharacterId>)"] = W,
+        ["DungeonRunStore.StageHalloweenTrainResult(IDomainTransaction, CharacterId, DungeonRunId, HalloweenTrain, HalloweenTrainResult, DateTimeOffset)"] = W,
 
         // Dungeon run services (each also forwards the two store lookups)
         ["EntryService.Find(CharacterId)"] = R,
@@ -223,6 +225,8 @@ public sealed class GameplayWriteEntryTableTests
         ["TimerService.StageLostLandCompletion(LostLandCompletion, DateTimeOffset, Boolean)"] = W,
         ["TimerService.FindExpiredLostLandFevers(DateTimeOffset)"] = R,
         ["TimerService.StageLostLandFeverExpiry(LostLandFeverExpiry, DateTimeOffset)"] = W,
+        ["TimerService.PendingMoroLaboratoryDefenses()"] = R,
+        ["TimerService.StageMoroLaboratoryDefense(MoroLaboratoryDefenseDeadline, DateTimeOffset)"] = W,
         ["EntryService.TryMoveByLostLandItem(CharacterId, DungeonRunId, Int64, MazeCell, DungeonCellSeed)"] = W,
         ["EntryService.StageActivation(CharacterId, DungeonRunId, Int64)"] = W,
         ["EntryService.TryMoveBySeaChaseResult(CharacterId, DungeonRunId, Int64, MazeCell, DungeonCellSeed)"] = W,
@@ -281,6 +285,7 @@ public sealed class GameplayWriteEntryTableTests
         ["CardService.TryReserveClearRewardCard(CharacterId, DungeonRunId, ClearRewardCardKind, Int32)"] = W,
         ["SettlementService.TrySettle(CharacterId)"] = W,
         ["SettlementService.TryStageSecretShopPurchase(CharacterId, DungeonRunId, Int32, Int32)"] = W,
+        ["SettlementService.TryStageTreasureCityPurchase(CharacterId, DungeonRunId, Int64, Int32)"] = W,
         ["EpicPieceShopService.FindShop(SelectedSessionIdentity)"] = R,
         ["EpicPieceShopService.TryStageOffer(SelectedSessionIdentity, EpicPieceShopVisit, EpicPieceShopOffer)"] = W,
         ["CombatService.WillClearMap(DungeonActorDeathClaim)"] = R,

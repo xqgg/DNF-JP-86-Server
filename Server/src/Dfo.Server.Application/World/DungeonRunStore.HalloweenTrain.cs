@@ -10,7 +10,7 @@ internal sealed partial class DungeonRunStore
     internal bool StageHalloweenTrainResult(IDomainTransaction transaction, CharacterId character, DungeonRunId runId,
         DungeonRunModeState.HalloweenTrain expected, HalloweenTrainResult result, DateTimeOffset returnAt)
     {
-        GameplayWriteAssertion.Writing(nameof(StageHalloweenTrainResult));
+        GameplayWriteAssertion.Writing(nameof(DungeonRunStore) + "." + nameof(StageHalloweenTrainResult));
         lock (gate)
         {
             if (RunOf(character) is not { } run || run.RunId != runId || run.ModeState != expected

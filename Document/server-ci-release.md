@@ -127,7 +127,7 @@ PR 使用正向筛选 `Category=Unit`。只有经源代码依赖检查确认的�
 
 结构守护指只做反射、扫描仓库源码或项目文件，或在临时库路径上组合生产容器但不启动、不读写数据的架构／边界测试（如 `*ArchitectureTests`）。它们拦截的是职责与依赖的漂移，只在 Release 运行会让违规先合进主干，因此同样按类显式标记 Unit，在 PR 上拦截。
 这类测试从 `AppContext.BaseDirectory` 向上定位仓库，用 `Path.Combine` 拼路径，相对路径比较前把 `\` 统一为 `/`，保证在 Linux CI 上与 Windows 行为一致。
-`GameplayWriteEntryTableTests`、`GameplayStateCensusTests` 与 `ItemLifetimeSourceTests` 同属结构守护，但主干上仍有未登记的条目，修复这些条目前暂不标记 Unit；修复时一并标记。
+`GameplayStateCensusTests` 与 `ItemLifetimeSourceTests` 同属结构守护，但主干上仍有未登记的条目，修复这些条目前暂不标记 Unit；修复时一并标记。
 
 Release 云端不分发 PVF，已有内容依赖测试及新增 PvfFact/PvfTheory 会明确显示跳过；其余业务、协议、持久化、网络和 Host 测试完整执行。TRX 和 Actions Summary 都保留通过、失败、跳过数量，不能把绿灯解读为全部内容或客户端已验证。
 

@@ -12,7 +12,7 @@ internal sealed partial class DungeonRunStore
     {
         public bool TryStageTreasureCityPurchase(CharacterId characterId, DungeonRunId runId, long roomVersion, int itemId)
         {
-            GameplayWriteAssertion.Writing(nameof(TryStageTreasureCityPurchase));
+            GameplayWriteAssertion.Writing(nameof(SettlementService) + "." + nameof(TryStageTreasureCityPurchase));
             var transaction = transactions.Current is { IsReadOnly: false } active ? active
                 : throw new InvalidOperationException("Treasure City stock requires a writable purchase transaction.");
             lock (store.gate)
