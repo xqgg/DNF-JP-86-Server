@@ -18,6 +18,7 @@ public sealed class CeraShopPurchaseCompletedHandler(ISelectedSessionDomainServi
         if (recipient.CharacterId != receipt.Session.CharacterId || recipient.ConnectionId != receipt.Session.ConnectionId
             || !sessions.IsInWorld(receipt.Session))
             return ValueTask.FromResult<IReadOnlyList<IServerNetworkMessage>>([]);
+        var premiumPreparedAt = receipt.PremiumPreparedAt ?? receipt.PreparedAt;
         var messages = new List<IServerNetworkMessage>();
         // The purchase-success handler derives the next offer from the current cargo capacity.
         // Refresh the upgrade state and inventory before it runs, while the window is still open.
@@ -39,7 +40,6 @@ public sealed class CeraShopPurchaseCompletedHandler(ISelectedSessionDomainServi
             messages.Add(new PurchaseRestrictionCompatibilityMessage(restrictions));
         if (receipt.PurchaseGroupIds is { } purchaseGroups)
             messages.Add(new CeraPurchaseGroupHistoryMessage(Clear: true, purchaseGroups));
-        var premiumPreparedAt = receipt.PremiumPreparedAt ?? receipt.PreparedAt;
         foreach (var premium in receipt.GrantedPremiums)
             messages.Add(GameInstanceDelivery.Premium(premium, premiumPreparedAt));
         if (receipt.PremiumEntitlements is { } entitlements)
