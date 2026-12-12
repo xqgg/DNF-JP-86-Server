@@ -619,4 +619,78 @@ public sealed class DungeonStructureRuleServiceTests
     // resource as well, rather than relying on an empty implicit pool the fixture cannot answer.
     private static DungeonCellDefinition FixedRoom(int id) =>
         DungeonCellDefinition.Fixed(id) with { BossMapCandidates = [id] };
+
+    [Fact]
+    [Trait("Category", "Unit")]
+    public async Task Start_map_no_giveup_penalty_and_practice_mode_exempt_layout_from_failure_weakness()
+    {
+        var singleCell = new MazeCell(0, 0);
+        var maze = new MazeDefinition(0, 1, 1,
+            new Dictionary<MazeCell, DungeonCellDefinition> { [singleCell] = new(DungeonPathDirection.Right, [], []) },
+            [singleCell], [singleCell]);
+        var trainingRoom = new DungeonDefinition(5000, "dungeon/PoongjinTrainingRoom/PoongjinTrainingRoom.dgn", 1, true, [maze]);
+        var ordinary = new DungeonDefinition(144, "dungeon/Ordinary.dgn", 1, true, [maze]);
+        var maps = new PoolGiveupPenaltyMaps();
+        var rules = new DungeonStructureRuleService(new MultiDungeonSource(trainingRoom, ordinary), maps, TestRequired.NoQuests);
+
+        var trainingLayout = await rules.ResolveAsync(5000, DungeonEntryFacts.None, seed: 1, default);
+        Assert.NotNull(trainingLayout);
+        Assert.Equal(36250, trainingLayout.StartRoomMapId);
+        Assert.True(trainingLayout.NoGiveupPenalty);
+        Assert.False(trainingLayout.AppliesFailureWeakness);
+
+        var ordinaryLayout = await rules.ResolveAsync(144, DungeonEntryFacts.None, seed: 1, default);
+        Assert.NotNull(ordinaryLayout);
+        Assert.Equal(55001, ordinaryLayout.StartRoomMapId);
+        Assert.False(ordinaryLayout.NoGiveupPenalty);
+        Assert.True(ordinaryLayout.AppliesFailureWeakness);
+        Assert.False((ordinaryLayout with { IsPractice = true }).AppliesFailureWeakness);
+    }
+
+    [SkippableFact]
+    public async Task Actual_poongjin_training_room_layout_is_exempt_from_failure_weakness_while_ordinary_dungeon_is_not()
+    {
+        Skip.IfNot(ContentArchive.Available, ContentArchive.SkipReason);
+        using var provider = ContentArchive.CreateContentProvider();
+        var rules = new DungeonStructureRuleService(provider.GetRequiredService<IDungeonDefinitionSource>(),
+            provider.GetRequiredService<IDungeonMapDefinitionSource>(), TestRequired.NoQuests);
+
+        var training = await rules.ResolveAsync(5000, DungeonEntryFacts.None, seed: 1, default);
+        Assert.NotNull(training);
+        Assert.Equal(36250, training.StartRoomMapId);
+        Assert.True(training.NoGiveupPenalty);
+        Assert.False(training.AppliesFailureWeakness);
+
+        var ordinary = await rules.ResolveAsync(144, DungeonEntryFacts.None, seed: 1, default);
+        Assert.NotNull(ordinary);
+        Assert.False(ordinary.NoGiveupPenalty);
+        Assert.True(ordinary.AppliesFailureWeakness);
+        Assert.False((ordinary with { IsPractice = true }).AppliesFailureWeakness);
+    }
+
+    private sealed class MultiDungeonSource(params DungeonDefinition[] definitions) : IDungeonDefinitionSource
+    {
+        private readonly Dictionary<int, DungeonDefinition> byId = definitions.ToDictionary(d => d.DungeonId);
+        public ValueTask<DungeonDefinition?> GetAsync(int dungeonId, CancellationToken cancellationToken) =>
+            ValueTask.FromResult(byId.GetValueOrDefault(dungeonId));
+    }
+
+    private sealed class PoolGiveupPenaltyMaps : IDungeonMapDefinitionSource
+    {
+        private static readonly DungeonMapDefinition TrainingMap = new(36250, [5000], DungeonMapKind.Normal,
+            [new(DungeonPathDirection.Right, DungeonPathDirection.Right)], HasStartArea: true) { NoGiveupPenalty = true };
+        private static readonly DungeonMapDefinition OrdinaryMap = new(55001, [144], DungeonMapKind.Normal,
+            [new(DungeonPathDirection.Right, DungeonPathDirection.Right)], HasStartArea: true);
+
+        public ValueTask<DungeonMapDefinition?> GetAsync(int mapId, CancellationToken cancellationToken) =>
+            ValueTask.FromResult<DungeonMapDefinition?>(mapId switch { 36250 => TrainingMap, 55001 => OrdinaryMap, _ => null });
+
+        public ValueTask<IReadOnlyList<DungeonMapDefinition>> ListForDungeonAsync(int dungeonId, CancellationToken cancellationToken) =>
+            ValueTask.FromResult<IReadOnlyList<DungeonMapDefinition>>(dungeonId switch
+            {
+                5000 => [TrainingMap],
+                144 => [OrdinaryMap],
+                _ => [],
+            });
+    }
 }

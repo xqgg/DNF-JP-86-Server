@@ -49,7 +49,7 @@
 | 能力 | 含义 | 非默认的种类 |
 |---|---|---|
 | `EndsOnBossClear` | 首领房清场是否开普通 clear、发首领通关奖励 | 比武大会、祭坛（各自按轮次结算） |
-| `AppliesFailureWeakness` | 失败是否施加虚弱（再叠加内容的 `NoGiveupPenalty` 豁免） | 祭坛 |
+| `AppliesFailureWeakness` | 失败是否施加虚弱（再叠加 DGN/MAP 的 `NoGiveupPenalty` 与 `IsPractice` 豁免） | 祭坛 |
 | `DrawsClearCards` | 通关是否展示并发放翻牌 | 绝望之塔、遗忘之地、暗精灵遗迹 |
 | `UnlocksDifficulty` | 通关是否提升记录难度 | 镜像、绝望之塔、遗忘之地、暗精灵遗迹、财宝之城 |
 | `AllowsOrdinaryRechallenge` | 通关离开后能否恢复普通迷宫的重挑意图 | 地狱、镜像、SAO、绝望之塔、比武大会、祭坛、守护者祭坛、遗忘之地、暗精灵遗迹、财宝之城 |

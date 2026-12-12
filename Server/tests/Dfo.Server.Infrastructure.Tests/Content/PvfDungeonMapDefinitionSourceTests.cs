@@ -82,4 +82,75 @@ public sealed class PvfDungeonMapDefinitionSourceTests
         Assert.Contains(pool, value => value.MapId == 15269 && value.Kind == DungeonMapKind.Boss);
         Assert.All(pool, value => Assert.Contains(77, value.DungeonIds));
     }
+
+    [Fact]
+    public async Task Map_giveup_penalty_exemption_reads_root_flag_allows_duplicates_and_ignores_nested_tags()
+    {
+        var builder = new PvfArchiveBuilder();
+        builder.AddScript("map", "map.lst")
+            .Int(1).Quoted("exempt.map")
+            .Int(2).Quoted("duplicate.map")
+            .Int(3).Quoted("zero.map")
+            .Int(4).Quoted("nested.map")
+            .Int(5).Quoted("invalid.map")
+            .End();
+        builder.AddScript("map", "exempt.map")
+            .Tag("[Use GiveUpPenalty]").Int(1)
+            .Tag("[dungeon]").Int(5000).Tag("[/dungeon]")
+            .Tag("[type]").Quoted("[normal]")
+            .Tag("[greed]").Quoted("BB BB").End();
+        builder.AddScript("map", "duplicate.map")
+            .Tag("[Use GiveUpPenalty]").Int(1)
+            .Tag("[Use GiveUpPenalty]").Int(1)
+            .Tag("[dungeon]").Int(3524).Tag("[/dungeon]")
+            .Tag("[type]").Quoted("[normal]")
+            .Tag("[greed]").Quoted("BB BB").End();
+        builder.AddScript("map", "zero.map")
+            .Tag("[Use GiveUpPenalty]").Int(0)
+            .Tag("[dungeon]").Int(1).Tag("[/dungeon]")
+            .Tag("[type]").Quoted("[normal]")
+            .Tag("[greed]").Quoted("BB BB").End();
+        builder.AddScript("map", "nested.map")
+            .Tag("[monster]").Tag("[Use GiveUpPenalty]").Int(1).Tag("[/monster]")
+            .Tag("[dungeon]").Int(1).Tag("[/dungeon]")
+            .Tag("[type]").Quoted("[normal]")
+            .Tag("[greed]").Quoted("BB BB").End();
+        builder.AddScript("map", "invalid.map")
+            .Tag("[Use GiveUpPenalty]").Int(2)
+            .Tag("[dungeon]").Int(1).Tag("[/dungeon]")
+            .Tag("[type]").Quoted("[normal]")
+            .Tag("[greed]").Quoted("BB BB").End();
+        var path = Path.Combine(Path.GetTempPath(), $"pvf-map-giveup-{Guid.NewGuid():N}.pvf");
+        try
+        {
+            File.WriteAllBytes(path, builder.Build());
+            using var provider = new PvfArchiveProvider(new PvfContentOptions { ArchivePath = path });
+            var source = new PvfDungeonMapDefinitionSource(provider);
+            Assert.True((await source.GetAsync(1, default))!.NoGiveupPenalty);
+            Assert.True((await source.GetAsync(2, default))!.NoGiveupPenalty);
+            Assert.False((await source.GetAsync(3, default))!.NoGiveupPenalty);
+            Assert.False((await source.GetAsync(4, default))!.NoGiveupPenalty);
+            await Assert.ThrowsAsync<InvalidDataException>(async () => await source.GetAsync(5, default));
+        }
+        finally { File.Delete(path); }
+    }
+
+    [SkippableFact]
+    public async Task Real_training_room_and_exempt_maps_declare_no_giveup_penalty_while_ordinary_maps_do_not()
+    {
+        Skip.IfNot(ContentArchive.Available, ContentArchive.SkipReason);
+        using var provider = ContentArchive.CreateProvider();
+        var source = new PvfDungeonMapDefinitionSource(provider);
+        var trainingRoom = await source.GetAsync(36250, default);
+        Assert.NotNull(trainingRoom);
+        Assert.Contains(5000, trainingRoom.DungeonIds);
+        Assert.True(trainingRoom.HasStartArea);
+        Assert.True(trainingRoom.NoGiveupPenalty);
+        var duplicateExempt = await source.GetAsync(25444, default);
+        Assert.NotNull(duplicateExempt);
+        Assert.True(duplicateExempt.NoGiveupPenalty);
+        var ordinary = await source.GetAsync(15305, default);
+        Assert.NotNull(ordinary);
+        Assert.False(ordinary.NoGiveupPenalty);
+    }
 }

@@ -25,15 +25,19 @@ internal sealed class DungeonStructureRuleService(IDungeonDefinitionSource dunge
         dungeons.GetAsync(dungeonId, cancellationToken);
 
     public async ValueTask<DungeonMapSelection> SelectMapAsync(
+        DungeonLayout layout, MazeCell? from, MazeCell target, CancellationToken cancellationToken) =>
+        (await SelectMapCoreAsync(layout, from, target, cancellationToken).ConfigureAwait(false)).Selection;
+
+    private async ValueTask<(DungeonMapSelection Selection, DungeonMapDefinition? Map)> SelectMapCoreAsync(
         DungeonLayout layout, MazeCell? from, MazeCell target, CancellationToken cancellationToken)
     {
         cancellationToken.ThrowIfCancellationRequested();
         if (!layout.Cells.TryGetValue(target, out var cell))
-            return DungeonMapSelection.Refused(DungeonMapSelectionFailure.CellNotFound);
+            return (DungeonMapSelection.Refused(DungeonMapSelectionFailure.CellNotFound), null);
         if (layout.Mode is DungeonRunMode.LostLand && cell.MapCandidates.Count == 0)
-            return DungeonMapSelection.Refused(DungeonMapSelectionFailure.NoCompatibleMap);
+            return (DungeonMapSelection.Refused(DungeonMapSelectionFailure.NoCompatibleMap), null);
         if (from is { } previous && !layout.CanTraverse(previous, target))
-            return DungeonMapSelection.Refused(DungeonMapSelectionFailure.Disconnected);
+            return (DungeonMapSelection.Refused(DungeonMapSelectionFailure.Disconnected), null);
 
         var entrance = from is { } source && !layout.IsSeaChaseOpening(source)
             && (layout.Mode as DungeonRunMode.LostLand)?.Plan.IsDeclaredWarp(source, target) != true
@@ -44,24 +48,25 @@ internal sealed class DungeonStructureRuleService(IDungeonDefinitionSource dunge
         {
             var map = await maps.GetAsync(hell.MapId, cancellationToken).ConfigureAwait(false);
             return map is not null && IsCompatible(map, cell, entrance)
-                ? DungeonMapSelection.Selected(hell.MapId)
-                : DungeonMapSelection.Refused(DungeonMapSelectionFailure.NoCompatibleMap);
+                ? (DungeonMapSelection.Selected(hell.MapId), map)
+                : (DungeonMapSelection.Refused(DungeonMapSelectionFailure.NoCompatibleMap), null);
         }
         var boss = layout.Mode is not DungeonRunMode.LostLand && from is not null && target == layout.BossCell;
         var declared = boss ? cell.BossMapCandidates : cell.MapCandidates;
-        var candidates = new List<int>();
+        var candidates = new Dictionary<int, DungeonMapDefinition>();
         if (declared.Count > 0)
         {
             // Explicit resources are checked for entrance compatibility, not replaced with
             // unrelated pool maps if all declared candidates are incompatible.
             foreach (var mapId in declared)
             {
+                if (candidates.ContainsKey(mapId)) continue;
                 var map = await maps.GetAsync(mapId, cancellationToken).ConfigureAwait(false);
                 // An explicit DGN binding is not a random-pool registration. Native 70
                 // get_candidator_map / CheckEntrance use only the arrival mask here.
                 if (map is not null && (entrance == DungeonPathDirection.None
                         || map.Connections.Any(pair => (pair.Entrances & entrance) != 0)))
-                    candidates.Add(mapId);
+                    candidates.Add(mapId, map);
             }
         }
         else
@@ -72,14 +77,15 @@ internal sealed class DungeonStructureRuleService(IDungeonDefinitionSource dunge
             {
                 if (from is null ? !map.HasStartArea : map.Kind != kind) continue;
                 if (IsCompatible(map, cell, entrance))
-                    candidates.Add(map.MapId);
+                    candidates.TryAdd(map.MapId, map);
             }
         }
         if (candidates.Count == 0)
-            return DungeonMapSelection.Refused(DungeonMapSelectionFailure.NoCompatibleMap);
-        var ordered = candidates.Distinct().Order().ToArray();
+            return (DungeonMapSelection.Refused(DungeonMapSelectionFailure.NoCompatibleMap), null);
+        var ordered = candidates.Keys.Order().ToArray();
         var salt = unchecked(3 + target.X * 257 + target.Y * 65537 + (int)entrance * 16777619);
-        return DungeonMapSelection.Selected(ordered[(int)(Mix(layout.Seed, salt) % (uint)ordered.Length)]);
+        var pickedId = ordered[(int)(Mix(layout.Seed, salt) % (uint)ordered.Length)];
+        return (DungeonMapSelection.Selected(pickedId), candidates[pickedId]);
     }
 
     private static bool IsCompatible(DungeonMapDefinition map, DungeonCellDefinition cell,
@@ -144,11 +150,15 @@ internal sealed class DungeonStructureRuleService(IDungeonDefinitionSource dunge
             throw ConfigurationFailure(layout.DungeonId, layout.MazeIndex,
                 "hell replacement requires an occupied cell and a positive map id");
         var startCell = layout.StartCell;
-        var start = await SelectMapAsync(layout, null, startCell, cancellationToken).ConfigureAwait(false);
+        var (start, startMap) = await SelectMapCoreAsync(layout, null, startCell, cancellationToken).ConfigureAwait(false);
         if (start.MapId is not { } mapId)
             throw ConfigurationFailure(layout.DungeonId, layout.MazeIndex,
                 $"start cell ({startCell.X},{startCell.Y}) has no compatible map");
-        layout = layout with { StartRoomMapId = mapId };
+        layout = layout with
+        {
+            StartRoomMapId = mapId,
+            NoGiveupPenalty = layout.NoGiveupPenalty || startMap?.NoGiveupPenalty == true,
+        };
         // The five YundyRun start maps are alternate tracks for one locally played run.
         if (layout.Mode is DungeonRunMode.YundyRun)
             return layout;

@@ -12,6 +12,7 @@ internal sealed class PvfDungeonMapDefinitionSource(PvfArchiveProvider provider)
     private static readonly PvfField<string> Greed = PvfField.String("[greed]", optional: true);
     private static readonly PvfField<IReadOnlyList<int>> StartArea = PvfField.Int32List("[start area]", optional: true);
     private static readonly PvfField<IReadOnlyList<int>> DungeonStartArea = PvfField.Int32List("[dungeon start area]", optional: true);
+    private static readonly PvfField<int> UseGiveUpPenalty = PvfField.Int32("[Use GiveUpPenalty]", optional: true, minimum: 0, maximum: 1);
     private readonly Lock gate = new();
     private readonly Dictionary<int, DungeonMapDefinition?> cache = [];
     private IReadOnlyDictionary<int, string>? paths;
@@ -99,12 +100,19 @@ internal sealed class PvfDungeonMapDefinitionSource(PvfArchiveProvider provider)
                 && StartArea.Decode(provider.Archive, section.Values, path).Count > 0
             || DungeonStartArea.Matches(section.Name)
                 && DungeonStartArea.Decode(provider.Archive, section.Values, path).Count >= 4);
+        var noGiveupPenalty = false;
+        // Real PVF maps (e.g. map 25444 chn_Destroy_Dungeon_meteo_02.map) repeat [Use GiveUpPenalty] 1;
+        // validate every root declaration and let the final one win.
+        foreach (var section in sections)
+            if (UseGiveUpPenalty.Matches(section.Name))
+                noGiveupPenalty = UseGiveUpPenalty.Decode(provider.Archive, section.Values, path) != 0;
         var conditional = PvfMapActorDeclarationParser.ParseSections(sections, provider.Archive.ResolveString, path).Actors
             .Where(actor => actor.Source == DungeonActorSpawnSource.ConditionalMonster)
             .Select(actor => actor.Code).Distinct().ToArray();
         var result = new DungeonMapDefinition(mapId, owners, kind, connections.AsReadOnly(), hasStart)
         {
             ConditionalMonsterCodes = conditional,
+            NoGiveupPenalty = noGiveupPenalty,
         };
         cache.Add(mapId, result);
         return result;

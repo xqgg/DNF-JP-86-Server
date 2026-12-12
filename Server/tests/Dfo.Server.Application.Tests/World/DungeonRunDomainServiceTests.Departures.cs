@@ -116,6 +116,61 @@ public sealed partial class DungeonRunDomainServiceTests
         });
     }
 
+    [Theory]
+    [Trait("Category", "Unit")]
+    [InlineData(true, false, false)]
+    [InlineData(false, true, false)]
+    [InlineData(true, true, false)]
+    [InlineData(false, false, true)]
+    public async Task Solo_departure_exempts_no_giveup_penalty_and_practice_runs_from_failure_weakness(
+        bool noGiveupPenalty, bool isPractice, bool expectedWeakness)
+    {
+        await TestGameplay.RunAsync(async () =>
+        {
+            var probe = DepartureProbe.Solo();
+            var layout = Tutorial with { NoGiveupPenalty = noGiveupPenalty, IsPractice = isPractice };
+            var run = probe.Runs.PreparePartyEntry([DepartureLeader], layout, DungeonDifficulty.Normal).Run;
+
+            Assert.True(await probe.Runs.EndAsync(DepartureLeader.CharacterId, run.RunId));
+
+            Assert.Null(probe.Runs.Find(DepartureLeader.CharacterId));
+            Assert.Null(probe.Runs.Find(run.RunId));
+            probe.AssertDeparted(DepartureLeader.CharacterId, run, failureWeakness: expectedWeakness);
+        });
+    }
+
+    [Theory]
+    [Trait("Category", "Unit")]
+    [InlineData(true, false, false)]
+    [InlineData(false, true, false)]
+    [InlineData(false, false, true)]
+    public async Task EndRun_and_party_wipe_exempt_no_giveup_penalty_and_practice_runs_from_failure_weakness(
+        bool noGiveupPenalty, bool isPractice, bool expectedWeakness)
+    {
+        await TestGameplay.RunAsync(async () =>
+        {
+            var layout = Tutorial with { NoGiveupPenalty = noGiveupPenalty, IsPractice = isPractice };
+
+            var endRunProbe = DepartureProbe.ForParty();
+            var endedRun = endRunProbe.Runs.PreparePartyEntry([DepartureLeader, DepartureMember], layout, DungeonDifficulty.Normal).Run;
+            var endedMembers = await endRunProbe.Runs.EndRunAsync(endedRun.RunId);
+            Assert.Equal(2, endedMembers.Count);
+            foreach (var member in new[] { DepartureLeader, DepartureMember })
+                endRunProbe.AssertDeparted(member.CharacterId, endedRun, failureWeakness: expectedWeakness);
+
+            var wipeProbe = DepartureProbe.ForParty();
+            var wipedRun = wipeProbe.Runs.PreparePartyEntry([DepartureLeader, DepartureMember], layout, DungeonDifficulty.Normal).Run;
+            wipeProbe.ReadyAll(wipedRun);
+            var now = DateTimeOffset.UnixEpoch;
+            Assert.NotNull(wipeProbe.Runs.TryMarkParticipantDead(DepartureLeader.CharacterId, wipedRun.RunId, wipedRun.RoomVersion));
+            Assert.NotNull(wipeProbe.Runs.TryMarkParticipantDead(DepartureMember.CharacterId, wipedRun.RunId, wipedRun.RoomVersion));
+            Assert.Empty(wipeProbe.Runs.FindExpiredPartyWipes(now));
+            Assert.NotNull(await wipeProbe.Runs.TryEndPartyWipeAsync(wipedRun.RunId, now.AddSeconds(10)));
+            foreach (var member in new[] { DepartureLeader, DepartureMember })
+                wipeProbe.AssertDeparted(member.CharacterId, wipedRun, failureWeakness: expectedWeakness);
+        });
+    }
+
     [Fact]
     public async Task Clear_return_ends_the_run_for_everyone_and_keeps_the_party()
     {
