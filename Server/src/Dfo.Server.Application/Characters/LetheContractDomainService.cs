@@ -106,8 +106,10 @@ internal sealed class LetheContractDomainService(
         return notice;
     }
 
-    public ValueTask<bool> HasSnapshotAsync(CharacterId characterId, CancellationToken cancellationToken) =>
-        snapshots.HasAnyPageAsync(characterId, cancellationToken);
+    public async ValueTask<bool> NeedsOnlineExpiryAsync(CharacterId characterId, CancellationToken cancellationToken) =>
+        await snapshots.HasAnyPageAsync(characterId, cancellationToken).ConfigureAwait(false)
+        || (await snapshots.FindPendingNoticeAsync(characterId, cancellationToken).ConfigureAwait(false))?.Kind
+           == LetheContractNoticeKind.Expired;
 
     public async ValueTask<LetheContractResetResult> ResetActiveBuildAsync(
         SelectedSessionIdentity session, byte action, CancellationToken cancellationToken)
@@ -159,11 +161,15 @@ internal sealed class LetheContractDomainService(
                 .ConfigureAwait(false))
             return new(false);
 
-        if (!await RestoreSnapshotsCoreAsync(session.AccountId, session.CharacterId, cancellationToken)
-                .ConfigureAwait(false))
+        // Recovery commits before the outbox accepts the frames. Keep the existing notice
+        // until registration succeeds so a period change can retry projection without restoring twice.
+        if (await RestoreSnapshotsCoreAsync(session.AccountId, session.CharacterId, cancellationToken).ConfigureAwait(false))
+            await snapshots.SavePendingNoticeAsync(session.CharacterId, new(LetheContractNoticeKind.Expired),
+                cancellationToken).ConfigureAwait(false);
+        else if ((await snapshots.FindPendingNoticeAsync(session.CharacterId, cancellationToken).ConfigureAwait(false))?.Kind
+                 != LetheContractNoticeKind.Expired)
             return new(false);
 
-        await snapshots.DeletePendingNoticeAsync(session.CharacterId, cancellationToken).ConfigureAwait(false);
         var channel = await channels.ResolveAsync(session.ListenerPort, cancellationToken).ConfigureAwait(false);
         var pveSkills = channel.CharacterSkillGroup == SkillGroup.Pve
             ? await ProjectPveSkillsAsync(session.CharacterId, cancellationToken).ConfigureAwait(false)

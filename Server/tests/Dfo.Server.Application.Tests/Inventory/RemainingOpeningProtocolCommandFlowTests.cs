@@ -195,7 +195,8 @@ public sealed class RemainingOpeningProtocolCommandFlowTests(ITestOutputHelper o
         internal object Actual = null!; internal Trace Trace = null!;
         protected override object? Invoke(MethodInfo? method, object?[]? args)
         {
-            if (method!.Name == "ReadAsync" && Trace.Attempts.LastOrDefault()?.Transaction.Completion == DomainTransactionCompletion.Committed)
+            if (method!.Name == nameof(Dfo.Server.Abstractions.Accounts.IPremiumServiceUsageDomainService.ReadAtAsync)
+                && Trace.Attempts.LastOrDefault()?.Transaction.Completion == DomainTransactionCompletion.Committed)
             { Trace.PremiumFailed = true; throw Trace.PremiumFailure!; }
             try { return method.Invoke(Actual, args); }
             catch (TargetInvocationException ex) when (ex.InnerException is { } cause) { System.Runtime.ExceptionServices.ExceptionDispatchInfo.Capture(cause).Throw(); throw; }

@@ -1,3 +1,4 @@
+using Dfo.Server.Application.PremiumContracts;
 using Dfo.Server.Data.Accounts;
 using Dfo.Server.Data.Characters;
 using Dfo.Server.Data.Inventory;
@@ -37,8 +38,8 @@ internal static partial class StateSynchronizationPayloadCodec
         // Keep expiry history for domain reconciliation, but never start a client
         // contract countdown at zero. The entry list contains active services only.
         var now = preparedAt.ToUnixTimeSeconds();
-        var activePremiums = account.Entitlements.Premiums
-            .Where(premium => premium.ExpiresAtUnixSeconds > now && premium.PremiumType is not (>= 580 and <= 587)).ToArray();
+        var activePremiums = account.Entitlements.ActiveAt(preparedAt)
+            .Where(premium => premium.ServiceSlot() is null).ToArray();
         if (activePremiums.Length > byte.MaxValue)
             throw new InvalidDataException("Premium count cannot be represented as u8.");
 

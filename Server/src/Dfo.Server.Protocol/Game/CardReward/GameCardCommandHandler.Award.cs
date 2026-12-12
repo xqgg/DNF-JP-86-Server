@@ -36,6 +36,7 @@ internal sealed partial class GameCardCommandHandler
             AccountMaterial: delivery.AccountMaterial)
         {
             Entitlements = flipped.Cost!.Entitlements, Usage = flipped.Cost.Usage,
+            PremiumPreparedAt = flipped.Cost.PremiumPreparedAt,
             BlackDiamondDelivered = bonus.CharacterItem,
             BlackDiamondAccountMaterial = bonus.AccountMaterial,
         };

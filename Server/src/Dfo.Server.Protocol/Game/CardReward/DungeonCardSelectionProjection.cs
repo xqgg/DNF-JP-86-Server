@@ -67,7 +67,8 @@ internal static class DungeonCardSelectionProjection
                 result.GoldCarried, preparedAt));
         }
 
-        actorFrames.Add(new PremiumServiceStateMessage(result.Entitlements, result.Usage, preparedAt));
+        actorFrames.Add(new PremiumServiceStateMessage(result.Entitlements, result.Usage,
+            result.PremiumPreparedAt ?? preparedAt));
 
         IReadOnlyList<IGameServerMessage> required = targets.Any(target => target == actor)
             ? actorFrames

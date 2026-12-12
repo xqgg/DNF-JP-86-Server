@@ -69,7 +69,8 @@ public sealed class GameRepairItemCommandHandler(IOnlineUserQueryDomainService o
                 session.CharacterId, message.Slot, message.MaterialSlot, result.Rejection);
         if (result.Receipt is { } receipt)
             await notifications.ProjectAsync(new NotificationAudience.TheseCharacters([receipt.Session.CharacterId]),
-                new EquipmentRepairCompleted(receipt, message.RepairAllSpace, result.Entitlements, result.Usage, clock.GetUtcNow()), cancellationToken)
+                new EquipmentRepairCompleted(receipt, message.RepairAllSpace, result.Entitlements, result.Usage,
+                    result.PremiumPreparedAt ?? clock.GetUtcNow()), cancellationToken)
                 .ConfigureAwait(false);
         else
         {

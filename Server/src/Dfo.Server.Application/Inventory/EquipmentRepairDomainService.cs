@@ -130,10 +130,12 @@ internal sealed class EquipmentRepairDomainService(
         foreach (var (equipment, durability) in candidates)
             await equipment.SetDurabilityAsync(durability, cancellationToken).ConfigureAwait(false);
         var gold = await characters.Get(session.CharacterId).GoldAsync(cancellationToken).ConfigureAwait(false);
+        var at = clock.GetUtcNow();
         return new(EquipmentRepairRejection.None, new(session, null, gold))
         {
-            Entitlements = new AccountEntitlementEntryState(await entitlement.ReadAsync(cancellationToken).ConfigureAwait(false)),
-            Usage = await usage.ReadAsync(session.CharacterId, cancellationToken).ConfigureAwait(false),
+            Entitlements = new AccountEntitlementEntryState(await entitlement.ReadAtAsync(at, cancellationToken).ConfigureAwait(false)),
+            Usage = await usage.ReadAtAsync(session.CharacterId, at, cancellationToken).ConfigureAwait(false),
+            PremiumPreparedAt = at,
         };
     }
 

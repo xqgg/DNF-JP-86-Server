@@ -50,7 +50,7 @@ public sealed class GamePremiumServiceUsageReportCommandHandler(ISelectedSession
             return new(new([]), [], clock.GetUtcNow(), false);
         if (runId is { } capturedRunId)
             await buffs.TryConsumeAsync(session.AccountId, session.CharacterId, capturedRunId, token).ConfigureAwait(false);
-        return new(new(await premiums.For(session.AccountId).ReadAsync(token).ConfigureAwait(false)),
-            await usage.ReadAsync(session.CharacterId, token).ConfigureAwait(false), clock.GetUtcNow());
+        return await PremiumSnapshotReader.ReadAtAsync(premiums, usage, session, clock.GetUtcNow(), token)
+            .ConfigureAwait(false);
     }
 }

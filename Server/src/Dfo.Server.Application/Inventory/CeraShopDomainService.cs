@@ -35,7 +35,7 @@ internal sealed class CeraShopDomainService(ISelectedSessionDomainService sessio
     IGuildRedPacketPurchasePolicy redPackets, ICharacterRenameDomainService renames,
     CharacterRenameRuleService renameRules, ICharacterIdentityQueryDomainService identities, ICharacterTable owners,
     IItemLifecycleDomainService lifecycle, IMailboxDomainService mailbox,
-    CharacterSlotDomainService slots, ICharacterSkillStateDomainService skills) : ICeraShopDomainService
+    CharacterSlotDomainService slots, ICharacterSkillStateDomainService skills, TimeProvider clock) : ICeraShopDomainService
 {
     public async ValueTask<CeraShopPurchaseResult> PurchaseAsync(SelectedSessionIdentity session, CeraShopPurchaseInput input,
         DateTimeOffset now, IEffectFootprintRecorder footprint, CancellationToken cancellationToken)
@@ -217,10 +217,13 @@ internal sealed class CeraShopDomainService(ISelectedSessionDomainService sessio
         }
         AccountEntitlementEntryState? entitlements = null;
         IReadOnlyList<CharacterPremiumUsageSlotState> usage = [];
+        DateTimeOffset? premiumPreparedAt = null;
         if (!quote.Subscriptions.IsEmpty)
         {
-            entitlements = new(await premiums.For(session.AccountId).ReadAsync(cancellationToken).ConfigureAwait(false));
-            usage = await premiumUsage.ReadAsync(session.CharacterId, cancellationToken).ConfigureAwait(false);
+            var at = clock.GetUtcNow();
+            entitlements = new(await premiums.For(session.AccountId).ReadAtAsync(at, cancellationToken).ConfigureAwait(false));
+            usage = await premiumUsage.ReadAtAsync(session.CharacterId, at, cancellationToken).ConfigureAwait(false);
+            premiumPreparedAt = at;
         }
         var expandedInventory = capacityChanges.Count == 0 ? null
             : await expansion.SnapshotAsync(session, now, cancellationToken).ConfigureAwait(false);
@@ -234,7 +237,8 @@ internal sealed class CeraShopDomainService(ISelectedSessionDomainService sessio
                     Dfo.Server.Abstractions.Content.InventoryExpansionKind.PersonalCargo => InventoryContainerType.PersonalCargo,
                     _ => InventoryContainerType.AccountCargo,
                 }).Distinct().ToArray(),
-                PremiumEntitlements = entitlements, PremiumUsageSlots = usage, NameTagChanged = !quote.NameTags.IsEmpty,
+                PremiumEntitlements = entitlements, PremiumUsageSlots = usage, PremiumPreparedAt = premiumPreparedAt,
+                NameTagChanged = !quote.NameTags.IsEmpty,
                 SkillBuildChanged = !quote.SkillBuilds.IsEmpty,
                 PurchaseRestrictions = quote.Restrictions.IsEmpty ? null
                     : (await restrictions.ReadAsync(session.CharacterId, now, cancellationToken).ConfigureAwait(false)).Entries,

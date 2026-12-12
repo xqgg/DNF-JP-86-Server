@@ -476,7 +476,7 @@ public sealed class GameLoginTests
 
         public ValueTask<AccountEntryState> LoadAsync(
             AccountId accountId,
-            CancellationToken cancellationToken) =>
+            CancellationToken cancellationToken, DateTimeOffset? premiumAt = null) =>
             throw new InvalidDataException(
                 $"Account {accountId} has no selectable roster state.");
 

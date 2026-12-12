@@ -2,6 +2,7 @@ using System.Buffers.Binary;
 using System.Text;
 using System.Text.Json;
 using Dfo.Server.Application.Characters;
+using Dfo.Server.Application.PremiumContracts;
 using Dfo.Server.Data.Accounts;
 using Dfo.Server.Data.Characters;
 using Dfo.Server.Data.Game;
@@ -17,10 +18,9 @@ internal static partial class StateSynchronizationPayloadCodec
         IReadOnlyList<CharacterPremiumUsageSlotState> usageSlots, DateTimeOffset preparedAt)
     {
         var data = new byte[74];
-        foreach (var premium in entitlements.Premiums)
+        foreach (var premium in entitlements.ActiveAt(preparedAt))
         {
-            var slot = premium.PremiumType - 580;
-            if (slot is < 0 or >= 8 || premium.ExpiresAtUnixSeconds <= preparedAt.ToUnixTimeSeconds()) continue;
+            if (premium.ServiceSlot() is not { } slot) continue;
             BinaryPrimitives.WriteUInt32LittleEndian(data.AsSpan(6 + slot * 9, 4),
                 checked((uint)premium.ExpiresAtUnixSeconds));
         }

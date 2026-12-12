@@ -4,7 +4,10 @@ using Dfo.Server.Data.Characters;
 namespace Dfo.Server.Abstractions.World;
 
 public sealed record CardFlipCostSettlement(int Gold, AccountEntitlementEntryState Entitlements,
-    IReadOnlyList<CharacterPremiumUsageSlotState> Usage);
+    IReadOnlyList<CharacterPremiumUsageSlotState> Usage)
+{
+    public DateTimeOffset? PremiumPreparedAt { get; init; }
+}
 
 public interface ICardFlipCostDomainService
 {

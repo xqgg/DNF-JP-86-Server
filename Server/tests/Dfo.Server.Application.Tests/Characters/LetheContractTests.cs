@@ -171,8 +171,10 @@ public sealed class LetheContractTests
         Assert.Empty(sender.Frames);
     }
 
-    [Fact]
-    public async Task Unchanged_premium_state_still_retries_lethe_restore_after_transaction_failure()
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public async Task Unchanged_premium_state_still_retries_lethe_restore_after_transaction_failure(bool interruptDelivery)
     {
         var clock = new FixedClock(new DateTimeOffset(2026, 12, 12, 12, 0, 0, TimeSpan.Zero));
         var sender = new LearningSender();
@@ -215,6 +217,21 @@ public sealed class LetheContractTests
         Assert.Empty(sender.Frames);
 
         f.Sql("DROP TRIGGER reject_lethe_snapshot_deletion");
+        if (interruptDelivery)
+        {
+            var lethe = f.Services.GetRequiredService<ILetheContractDomainService>();
+            await TestGameplay.RunAsync(f.Services, async () =>
+            {
+                await using var tx = f.Scope.Begin();
+                Assert.True((await lethe.RestoreExpiredOnlineAsync(f.Session, default)).Restored);
+                await tx.CommitAsync(default);
+            });
+            // A completed restore crossed a period boundary before the timer could register its batch.
+            Assert.True(await lethe.HasPendingNoticeAsync(new(71), default));
+            Assert.Equal(0, f.Scalar("SELECT COUNT(*) FROM character_lethe_snapshot_pages WHERE character_id=71"));
+            clock.Advance(TimeSpan.FromDays(1));
+            Assert.False(refresh.IsCurrent(SelectedSessionRefreshTopic.Premium, period, f.Session));
+        }
         Assert.True(await RefreshPremiumAsync(f));
         Assert.Equal(originalSkills, await ReadSkillsAsync(f, 71, 0));
         Assert.Equal(0, f.Scalar("SELECT COUNT(*) FROM character_lethe_snapshot_pages WHERE character_id=71"));

@@ -39,10 +39,11 @@ public sealed class CeraShopPurchaseCompletedHandler(ISelectedSessionDomainServi
             messages.Add(new PurchaseRestrictionCompatibilityMessage(restrictions));
         if (receipt.PurchaseGroupIds is { } purchaseGroups)
             messages.Add(new CeraPurchaseGroupHistoryMessage(Clear: true, purchaseGroups));
+        var premiumPreparedAt = receipt.PremiumPreparedAt ?? receipt.PreparedAt;
         foreach (var premium in receipt.GrantedPremiums)
-            messages.Add(GameInstanceDelivery.Premium(premium, receipt.PreparedAt));
+            messages.Add(GameInstanceDelivery.Premium(premium, premiumPreparedAt));
         if (receipt.PremiumEntitlements is { } entitlements)
-            messages.Add(new PremiumServiceStateMessage(entitlements, receipt.PremiumUsageSlots, receipt.PreparedAt));
+            messages.Add(new PremiumServiceStateMessage(entitlements, receipt.PremiumUsageSlots, premiumPreparedAt));
         return ValueTask.FromResult<IReadOnlyList<IServerNetworkMessage>>(messages);
     }
 }

@@ -79,12 +79,9 @@ public sealed class GameLotteryOpeningCommandHandler(ISelectedSessionDomainServi
             IReadOnlyList<IServerNetworkMessage> following = [];
             if (message.Mode == 1)
             {
-                var snapshot = await units.ReadOnlyAsync(context, new("LotteryPremiumSnapshot", [selected.Recipient]), async token =>
-                {
-                    if (!sessions.IsInWorld(session)) return new PremiumSnapshotResult(new([]), [], clock.GetUtcNow(), false);
-                    return new PremiumSnapshotResult(new(await premiums.For(session.AccountId).ReadAsync(token).ConfigureAwait(false)),
-                        await usage.ReadAsync(session.CharacterId, token).ConfigureAwait(false), clock.GetUtcNow());
-                }, ct).ConfigureAwait(false);
+                var snapshot = await units.ReadOnlyAsync(context, new("LotteryPremiumSnapshot", [selected.Recipient]),
+                    token => PremiumSnapshotReader.ReadAsync(sessions, premiums, usage, clock, session, token), ct)
+                    .ConfigureAwait(false);
                 following = [new PremiumServiceStateMessage(snapshot.Entitlements, snapshot.Usage, snapshot.PreparedAt)];
             }
             await projections.ProjectAsync(new NotificationAudience.TheseCharacters([session.CharacterId]), new OpeningCompleted(result.Receipt, [response], result.GoldAfter, following), ct).ConfigureAwait(false);

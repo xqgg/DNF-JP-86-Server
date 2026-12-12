@@ -31,7 +31,7 @@ internal sealed class AccountEntryAssembly(
     ICharacterMercenarySupportTable mercenarySupport) : IAccountEntryStateRepository
 {
     public async ValueTask<AccountEntryStorageRecord> LoadAsync(
-        AccountId accountId, CancellationToken cancellationToken)
+        AccountId accountId, CancellationToken cancellationToken, DateTimeOffset? premiumAt = null)
     {
         if (accountId.Value <= 0)
         {
@@ -61,7 +61,9 @@ internal sealed class AccountEntryAssembly(
                 ?? new AccountSettingsStorageRecord(null, [], [], 0, []),
             new AccountWalletEntitlementStorageRecord(
                 wallet.Cera, wallet.TokenCera, wallet.HappyTokenCera, wallet.LuckyStar,
-                [.. (await premiums.For(accountId).ReadAsync(cancellationToken).ConfigureAwait(false))
+                [.. (await (premiumAt is { } at
+                    ? premiums.For(accountId).ReadAtAsync(at, cancellationToken)
+                    : premiums.For(accountId).ReadAsync(cancellationToken)).ConfigureAwait(false))
                     .Select(premium => (premium.PremiumType, premium.ExpiresAtUnixSeconds))]),
             new AccountProgressionStorageRecord(
                 wallet.HonorExperience,

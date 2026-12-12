@@ -69,7 +69,7 @@ internal sealed class CharacterEntryAssembly(
     public async ValueTask<CharacterEntryStorageRecord> LoadAsync(
         AccountId accountId,
         CharacterId characterId,
-        CancellationToken cancellationToken)
+        CancellationToken cancellationToken, DateTimeOffset? premiumAt = null)
     {
         if (accountId.Value <= 0 || characterId.Value <= 0)
         {
@@ -83,7 +83,7 @@ internal sealed class CharacterEntryAssembly(
         var skillState = await LoadSkillsAsync(characterId, profile.Job, cancellationToken)
             .ConfigureAwait(false);
         var quests = await LoadQuestsAsync(characterId, cancellationToken).ConfigureAwait(false);
-        var progression = await LoadProgressionAsync(characterId, profile.Level, cancellationToken)
+        var progression = await LoadProgressionAsync(characterId, profile.Level, premiumAt, cancellationToken)
             .ConfigureAwait(false);
         var features = await LoadFeaturesAsync(characterId, jobState, cancellationToken).ConfigureAwait(false);
         return new CharacterEntryStorageRecord(
@@ -304,7 +304,7 @@ internal sealed class CharacterEntryAssembly(
     }
 
     private async ValueTask<CharacterProgressionStorageRecord> LoadProgressionAsync(
-        CharacterId characterId, byte level, CancellationToken cancellationToken)
+        CharacterId characterId, byte level, DateTimeOffset? premiumAt, CancellationToken cancellationToken)
     {
         var growth = await growthWeapons.ReadAsync(characterId, cancellationToken)
             .ConfigureAwait(false);
@@ -380,7 +380,9 @@ internal sealed class CharacterEntryAssembly(
             (index, value.DungeonId, (int)value.Maximum)).ToArray();
 
         var claimedRevive = await reviveCoins.ClaimedAsync(characterId, cancellationToken).ConfigureAwait(false);
-        var premiumUsage = await premiumServices.ReadAsync(characterId, cancellationToken).ConfigureAwait(false);
+        var premiumUsage = await (premiumAt is { } at
+            ? premiumServices.ReadAtAsync(characterId, at, cancellationToken)
+            : premiumServices.ReadAsync(characterId, cancellationToken)).ConfigureAwait(false);
 
         return new CharacterProgressionStorageRecord(
             level, growth, cube.CubeType, cube.CubeGrade,

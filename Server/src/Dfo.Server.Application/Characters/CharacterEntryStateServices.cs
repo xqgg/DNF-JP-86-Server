@@ -268,9 +268,9 @@ internal sealed class CharacterEntryStateDomainService(
     public async ValueTask<CharacterEntryState> LoadAsync(
         AccountId accountId,
         CharacterId characterId,
-        CancellationToken cancellationToken)
+        CancellationToken cancellationToken, DateTimeOffset? premiumAt = null)
     {
-        var storage = await repository.LoadAsync(accountId, characterId, cancellationToken)
+        var storage = await repository.LoadAsync(accountId, characterId, cancellationToken, premiumAt)
             .ConfigureAwait(false);
         if (storage.AccountId != accountId || storage.CharacterId != characterId)
         {

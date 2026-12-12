@@ -530,7 +530,7 @@ public sealed class SelectCharacterProductionStateTests
         }
         ValueTask<AccountInventoryEntryState> IAccountInventoryEntryDomainService.LoadAsync(
             AccountId id, CharacterId cid, CancellationToken ct) => ValueTask.FromResult(seed.AccountInventory);
-        public ValueTask<CharacterEntryState> LoadAsync(AccountId id, CharacterId cid, CancellationToken ct) =>
+        public ValueTask<CharacterEntryState> LoadAsync(AccountId id, CharacterId cid, CancellationToken ct, DateTimeOffset? premiumAt = null) =>
             ValueTask.FromResult(seed.CharacterEntry with
             {
                 Skills = seed.CharacterEntry.Skills with { ProtocolMirror = null },
@@ -543,7 +543,7 @@ public sealed class SelectCharacterProductionStateTests
                     },
                 },
             });
-        ValueTask<AccountEntryState> IAccountEntryStateDomainService.LoadAsync(AccountId id, CancellationToken ct) =>
+        ValueTask<AccountEntryState> IAccountEntryStateDomainService.LoadAsync(AccountId id, CancellationToken ct, DateTimeOffset? premiumAt) =>
             ValueTask.FromResult(seed.Account);
         ValueTask<AccountSettingsEntryState> IAccountEntryStateDomainService.LoadSettingsAsync(
             AccountId id, CancellationToken ct) => ValueTask.FromResult(seed.Account.Settings);

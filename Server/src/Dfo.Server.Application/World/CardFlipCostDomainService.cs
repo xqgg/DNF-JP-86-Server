@@ -8,7 +8,7 @@ using Dfo.Server.Data.Characters;
 namespace Dfo.Server.Application.World;
 
 internal sealed class CardFlipCostDomainService(IPremiumServiceDomainService premiums,
-    IPremiumServiceUsageDomainService usage, IDomainTransactionAccessor transactions) : ICardFlipCostDomainService
+    IPremiumServiceUsageDomainService usage, IDomainTransactionAccessor transactions, TimeProvider clock) : ICardFlipCostDomainService
 {
     public async ValueTask<CardFlipCostSettlement?> SettleAsync(AccountId accountId, CharacterId characterId,
         ClearRewardCardKind kind, int? basePrice, CancellationToken token, bool allowFreeGoldCard = true)
@@ -20,7 +20,8 @@ internal sealed class CardFlipCostDomainService(IPremiumServiceDomainService pre
             && await usage.TryUseAsync(new(accountId, characterId),
                 FreeGoldCardContract.Use, token).ConfigureAwait(false))
             price = 0;
-        return new(price, new(await premiums.For(accountId).ReadAsync(token).ConfigureAwait(false)),
-            await usage.ReadAsync(characterId, token).ConfigureAwait(false));
+        var at = clock.GetUtcNow();
+        return new(price, new(await premiums.For(accountId).ReadAtAsync(at, token).ConfigureAwait(false)),
+            await usage.ReadAtAsync(characterId, at, token).ConfigureAwait(false)) { PremiumPreparedAt = at };
     }
 }

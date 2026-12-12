@@ -7,7 +7,6 @@ using Dfo.Server.Abstractions.Sessions;
 using Dfo.Server.Abstractions.Transactions;
 using Dfo.Server.Abstractions.UsageQuotas;
 using Dfo.Server.Application.Commands;
-using Dfo.Server.Data.Accounts;
 using Dfo.Server.Data.World;
 using Dfo.Server.Protocol.Game.Fatigue;
 using Microsoft.Extensions.Logging;
@@ -68,13 +67,13 @@ internal sealed class SelectedSessionRefreshCommandHandler(ISelectedSessionRefre
         var session = command.Session;
         if (!refresh.IsCurrent(topic, command.Period, session)) return false;
         Exception? rejected = null;
-        var (snapshot, hasLetheSnapshot) = await units.ReadOnlyAsync(context, new("premium.snapshot", []), async (unit, ct) =>
+        var (snapshot, needsLetheExpiry) = await units.ReadOnlyAsync(context, new("premium.snapshot", []), async (unit, ct) =>
         {
             try
             {
                 var snap = await PremiumSnapshotReader.ReadAsync(sessions, premiums, usage, clock, session, ct).ConfigureAwait(false);
                 var hasSnapshot = snap.IsCurrent
-                    && await letheContracts.HasSnapshotAsync(session.CharacterId, ct).ConfigureAwait(false);
+                    && await letheContracts.NeedsOnlineExpiryAsync(session.CharacterId, ct).ConfigureAwait(false);
                 return (snap, hasSnapshot);
             }
             catch (Exception error) when (error is not OperationCanceledException && !TransactionOutcomeUncertainException.Contains(error))
@@ -82,19 +81,10 @@ internal sealed class SelectedSessionRefreshCommandHandler(ISelectedSessionRefre
         }, token).ConfigureAwait(false);
         if (rejected is not null) { logger.LogWarning(rejected, "Premium daily projection failed character={CharacterId}", session.CharacterId); return false; }
         if (!snapshot.IsCurrent || !refresh.IsCurrent(topic, command.Period, session)) return false;
-        var active = string.Join(";", snapshot.Entitlements.Premiums
-            .Where(x => x.ExpiresAtUnixSeconds > snapshot.PreparedAt.ToUnixTimeSeconds()).OrderBy(x => x.PremiumType)
-            .Select(x => x.PremiumType == (int)PremiumServiceType.BlackDiamond ? $"{x.PremiumType}:default" : $"{x.PremiumType}:{x.ExpiresAtUnixSeconds}"));
-        var crystal = snapshot.Entitlements.Premiums.SingleOrDefault(x => x.PremiumType == (int)PremiumServiceType.CrystalContract);
-        var growth = snapshot.Entitlements.Premiums.SingleOrDefault(x => x.PremiumType == (int)PremiumServiceType.GrowthContract);
-        var lethe = snapshot.Entitlements.Premiums.SingleOrDefault(x => x.PremiumType == (int)PremiumServiceType.LetheContract);
-        var state = new PremiumRefreshState(command.Period, active,
-            crystal is not null && crystal.ExpiresAtUnixSeconds > snapshot.PreparedAt.ToUnixTimeSeconds(),
-            growth is not null && growth.ExpiresAtUnixSeconds > snapshot.PreparedAt.ToUnixTimeSeconds(),
-            lethe is not null && lethe.ExpiresAtUnixSeconds > snapshot.PreparedAt.ToUnixTimeSeconds());
+        var state = new PremiumRefreshState(command.Period, snapshot);
         var previous = refresh.Previous(topic, session) as PremiumRefreshState;
         Dfo.Server.Data.Characters.LetheContractOnlineExpiryResult letheExpiry = new(false);
-        if (!state.LetheActive && hasLetheSnapshot)
+        if (!state.IsActive(PremiumServiceType.LetheContract) && needsLetheExpiry)
         {
             letheExpiry = await units.WriteAsync(context, new("lethe.expire", [new(session, null)]),
                 (_, ct) => letheContracts.RestoreExpiredOnlineAsync(session, ct), token).ConfigureAwait(false);
@@ -102,18 +92,23 @@ internal sealed class SelectedSessionRefreshCommandHandler(ISelectedSessionRefre
         if (!refresh.NeedsRefresh(topic, session, state) && !letheExpiry.Restored) return false;
         if (!refresh.IsCurrent(topic, command.Period, session)) return false;
         var accepted = true;
-        if (!state.CrystalActive && (previous?.CrystalActive == true || previous is null && crystal is not null))
-            accepted &= await outbox.RegisterSessionNotiWithOutcomeAsync(session, new PremiumGrantedMessage(new((int)PremiumServiceType.CrystalContract, 0), snapshot.PreparedAt), token).ConfigureAwait(false);
-        if (!state.GrowthActive && (previous?.GrowthActive == true || previous is null && growth is not null))
-            accepted &= await outbox.RegisterSessionNotiWithOutcomeAsync(session, new PremiumGrantedMessage(new((int)PremiumServiceType.GrowthContract, 0), snapshot.PreparedAt), token).ConfigureAwait(false);
-        if (!state.LetheActive && (letheExpiry.Restored || previous?.LetheActive == true || previous is null && lethe is not null))
-            accepted &= await outbox.RegisterSessionNotiWithOutcomeAsync(session, new PremiumGrantedMessage(new((int)PremiumServiceType.LetheContract, 0), snapshot.PreparedAt), token).ConfigureAwait(false);
+        foreach (var notice in state.Expirations(previous, snapshot, letheExpiry.Restored))
+        {
+            if (!refresh.IsCurrent(topic, command.Period, session)) return false;
+            accepted &= await outbox.RegisterSessionNotiWithOutcomeAsync(session, notice, token).ConfigureAwait(false);
+        }
+        if (!refresh.IsCurrent(topic, command.Period, session)) return false;
         if (letheExpiry.PveSkills is { } restoredSkills)
             accepted &= await outbox.RegisterSessionNotiWithOutcomeAsync(session, new SkillStateMessage(restoredSkills), token).ConfigureAwait(false);
         if (letheExpiry.Restored)
             accepted &= await outbox.RegisterSessionNotiWithOutcomeAsync(session, new OneDayLetheInitNotification(OneDayLetheInitKind.Expired, 0), token).ConfigureAwait(false);
         accepted &= await outbox.RegisterSessionCmdWithOutcomeAsync(session, new PremiumServiceStateMessage(snapshot.Entitlements, snapshot.Usage, snapshot.PreparedAt), token).ConfigureAwait(false);
-        return accepted && refresh.MarkRegistered(topic, command.Period, session, state);
+        if (!accepted || !sessions.IsInWorld(session)) return false;
+        if (letheExpiry.Restored)
+            await units.WriteAsync(context, new("lethe.expiry-notified", [new(session, null)]),
+                async (_, ct) => await letheContracts.ConsumePendingNoticeAsync(session.CharacterId, ct)
+                    .ConfigureAwait(false) is not null, token).ConfigureAwait(false);
+        return refresh.MarkRegistered(topic, command.Period, session, state);
     }
     public async ValueTask<bool> HandleAsync(CommandExecutionContext context, RefreshItemUsageSessionCommand command, CancellationToken token)
     {

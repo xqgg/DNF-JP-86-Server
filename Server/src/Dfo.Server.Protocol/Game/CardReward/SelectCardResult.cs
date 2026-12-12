@@ -52,6 +52,7 @@ public sealed record SelectCardResult(
     public InventoryRuntimeValueState? BlackDiamondAccountMaterial { get; init; }
     public AccountEntitlementEntryState Entitlements { get; init; } = new([]);
     public IReadOnlyList<CharacterPremiumUsageSlotState> Usage { get; init; } = [];
+    internal DateTimeOffset? PremiumPreparedAt { get; init; }
     public DungeonCardSelectionChange? Change => this.SelectionCommit?.Change ?? this.StaticChange;
 
     public static SelectCardResult Refused(

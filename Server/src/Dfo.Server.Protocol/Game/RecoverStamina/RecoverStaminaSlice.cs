@@ -59,6 +59,7 @@ public sealed record RecoverStaminaResult(byte ErrorCode, int Gold = 0, int Cost
 {
     public AccountEntitlementEntryState? Entitlements { get; init; }
     public IReadOnlyList<CharacterPremiumUsageSlotState> Usage { get; init; } = [];
+    internal DateTimeOffset? PremiumPreparedAt { get; init; }
 }
 
 public sealed record StaminaRecovered(SelectedSessionIdentity Session, int Gold, DateTimeOffset PreparedAt,
@@ -132,7 +133,8 @@ public sealed class GameRecoverStaminaCommandHandler(
         else
         {
             await notifications.ProjectAsync(new NotificationAudience.TheseCharacters([session.CharacterId]),
-                new StaminaRecovered(session, result.Gold, clock.GetUtcNow(), result.Entitlements, result.Usage), ct).ConfigureAwait(false);
+                new StaminaRecovered(session, result.Gold, result.PremiumPreparedAt ?? clock.GetUtcNow(),
+                    result.Entitlements, result.Usage), ct).ConfigureAwait(false);
             await PartyWeaknessProjection.RefreshAsync([session], parties, sessions, notifications, ct).ConfigureAwait(false);
         }
         return result;
@@ -160,12 +162,14 @@ public sealed class GameRecoverStaminaCommandHandler(
             if (!await premiumUsage.TryUseAsync(new(session.AccountId, session.CharacterId),
                 FreeWeaknessRecoveryContract.Use,
                     cancellationToken).ConfigureAwait(false)) return new(4);
-            var entitlements = new AccountEntitlementEntryState(await premiums.For(session.AccountId)
-                .ReadAsync(cancellationToken).ConfigureAwait(false));
-            var usage = await premiumUsage.ReadAsync(session.CharacterId, cancellationToken).ConfigureAwait(false);
+            var snapshot = await PremiumSnapshotReader.ReadAtAsync(premiums, premiumUsage, session,
+                clock.GetUtcNow(), cancellationToken).ConfigureAwait(false);
             var currentGold = await characters.Get(session.CharacterId).GoldAsync(cancellationToken).ConfigureAwait(false);
             state.Recover();
-            return new(0, currentGold) { Entitlements = entitlements, Usage = usage };
+            return new(0, currentGold)
+            {
+                Entitlements = snapshot.Entitlements, Usage = snapshot.Usage, PremiumPreparedAt = snapshot.PreparedAt,
+            };
         }
         var cost = await state.RecoveryGoldCost(cancellationToken).ConfigureAwait(false);
         var gold = await characters.Get(session.CharacterId).TrySpendGoldAsync(cost, cancellationToken)
