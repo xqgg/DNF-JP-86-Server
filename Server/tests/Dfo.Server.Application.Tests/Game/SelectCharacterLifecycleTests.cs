@@ -1303,7 +1303,7 @@ public sealed partial class SelectCharacterLifecycleTests
     {
         public ValueTask<AccountEntryState> LoadAsync(
             AccountId accountId,
-            CancellationToken cancellationToken) =>
+            CancellationToken cancellationToken, DateTimeOffset? premiumAt = null) =>
             throw new InvalidOperationException("Rejected login must not load account state.");
 
         public ValueTask<AccountSettingsEntryState> LoadSettingsAsync(

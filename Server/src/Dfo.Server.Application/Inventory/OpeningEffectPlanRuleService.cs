@@ -1,9 +1,11 @@
 using System.Collections.Immutable;
+using Dfo.Server.Application.PremiumContracts;
 using Dfo.Server.Abstractions.Accounts;
 using Dfo.Server.Abstractions.Characters;
 using Dfo.Server.Abstractions.Content;
 using Dfo.Server.Abstractions.Effects;
 using Dfo.Server.Abstractions.Inventory;
+using Dfo.Server.Abstractions.PremiumContracts;
 using Dfo.Server.Data.Accounts;
 using Dfo.Server.Data.Inventory;
 
@@ -57,20 +59,13 @@ internal sealed class OpeningEffectPlanRuleService(IItemUseRuleService useRules)
         return new(consumed.ToImmutable());
     }
 
-    public DoublePotUsageDecision DoublePot(DoublePotUsageFacts facts)
-    {
-        if (!facts.Eligible || facts.RoundUsed >= facts.RoundLimit || facts.TotalUsed >= facts.TotalLimit)
-            throw Reject(OpeningRejection.PremiumUnavailable, "Double pot subscription or daily quota unavailable.");
-        return new(facts.Counters, checked(facts.RoundUsed + 1), checked(facts.TotalUsed + 1), facts.At);
-    }
-
     public ImmutableArray<DomainEffect> MaterialCraftEffects(RecipeEffectCosts costs, OpeningPreparedGrant grant) =>
         [.. costs.Items.Select(x => (DomainEffect)new ConsumeFromContainerEffect(x.Slot, x.ItemId, x.Count)), new GrantPreparedItemEffect(grant, DeliveryMode: ItemDeliveryMode.InventoryOnly)];
 
     public ImmutableArray<DomainEffect> Build(int sourceId, ItemUseRule rule, IReadOnlyList<OpeningSlotConsumption> consumed,
         ImmutableArray<OpeningPreparedGrant> grants, IReadOnlyList<AccountPremiumEntryState> premiums, DateTimeOffset at,
         int gold = 0, int? luckBefore = null,
-        int? luckAfter = null, DoublePotUsageDecision? quota = null, ItemDeliveryMode delivery = ItemDeliveryMode.InventoryOnly)
+        int? luckAfter = null, ContractConsumption? quota = null, ItemDeliveryMode delivery = ItemDeliveryMode.InventoryOnly)
     {
         var result = ImmutableArray.CreateBuilder<DomainEffect>();
         foreach (var cost in consumed) result.Add(new ConsumeFromContainerEffect(cost.Slot, cost.ItemId, cost.Count));
@@ -90,12 +85,11 @@ internal sealed class OpeningEffectPlanRuleService(IItemUseRuleService useRules)
             {
                 var type = grant.Item.PremiumType;
                 var old = expiries.GetValueOrDefault(type);
-                var duration = checked(grant.Item.PremiumDuration.Ticks * grant.Reward.Count);
-                if (duration <= 0 || duration % TimeSpan.TicksPerSecond != 0)
-                    throw Reject(OpeningRejection.UnsupportedContent, "Invalid premium duration.");
-                var next = checked(Math.Max(at.ToUnixTimeSeconds(), old) + duration / TimeSpan.TicksPerSecond);
-                result.Add(new SetOpeningPremiumEffect((PremiumServiceType)type, old, next, grant.Reward));
-                expiries[type] = next;
+                var duration = TimeSpan.FromTicks(checked(grant.Item.PremiumDuration.Ticks * grant.Reward.Count));
+                var change = ContractTermRuleService.Decide(old, duration, at)
+                    ?? throw Reject(OpeningRejection.UnsupportedContent, "Invalid premium duration.");
+                result.Add(new SetOpeningPremiumEffect((PremiumServiceType)type, change.Expected, change.Next, grant.Reward));
+                expiries[type] = change.Next;
             }
             else if (grant.Item.Placement.Destination.Space == BusinessInventorySpace.VirtualResource)
             {

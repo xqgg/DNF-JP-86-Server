@@ -1,11 +1,14 @@
 using System.Collections.Immutable;
 using Dfo.Server.Abstractions.Accounts;
+using Dfo.Server.Application.PremiumContracts;
 using Dfo.Server.Abstractions.Characters;
 using Dfo.Server.Abstractions.Content;
 using Dfo.Server.Abstractions.Effects;
 using Dfo.Server.Abstractions.Inventory;
 using Dfo.Server.Abstractions.Persistence;
+using Dfo.Server.Abstractions.PremiumContracts;
 using Dfo.Server.Application.Inventory;
+using Dfo.Server.Application.PremiumContracts.Features;
 using Dfo.Server.Data.Accounts;
 using Dfo.Server.Data.Inventory;
 
@@ -161,11 +164,14 @@ internal sealed class GrantOpeningVirtualEffectHandler(ICharacterContainerDomain
 
 internal sealed class SetOpeningPremiumEffectHandler(
     IPremiumServiceDomainService premiums,
-    ILetheContractDomainService letheContracts) : OpeningEffectHandler<SetOpeningPremiumEffect>
+    ContractRegistry contracts, IEnumerable<IContractActivationParticipant> participants) : OpeningEffectHandler<SetOpeningPremiumEffect>
 {
+    private readonly IReadOnlyDictionary<PremiumServiceType, IContractActivationParticipant> activations =
+        participants.ToDictionary(x => contracts.Activations[x.GetType()]);
+
     public override ValueTask ValidateAsync(EffectExecutionContext context, SetOpeningPremiumEffect effect, CancellationToken ct)
     {
-        if (((int)effect.Type is < 1 or > 127) && !Enum.IsDefined(effect.Type) || effect.Type == PremiumServiceType.BlackDiamond || effect.ExpectedExpiry < 0
+        if (!ContractTermRuleService.CanExtend(effect.Type) || effect.ExpectedExpiry < 0
             || effect.NextExpiry <= effect.ExpectedExpiry || effect.NextExpiry > DateTimeOffset.MaxValue.ToUnixTimeSeconds())
             Refuse(InventoryEffectRejection.UnsupportedItem);
         return ValueTask.CompletedTask;
@@ -180,8 +186,8 @@ internal sealed class SetOpeningPremiumEffectHandler(
     {
         context.Footprint.DemandEffects(context.Owner);
         await premiums.For(context.AccountId).SetExpiryAsync(effect.Type, effect.ExpectedExpiry, effect.NextExpiry, ct).ConfigureAwait(false);
-        var captured = effect.Type == PremiumServiceType.LetheContract
-            ? await letheContracts.EnsureCapturedOnActivationAsync(context.AccountId, context.CharacterId, ct).ConfigureAwait(false)
+        var captured = activations.TryGetValue(effect.Type, out var activation)
+            ? await activation.CapturePagesAsync(new(context.AccountId, context.CharacterId), ct).ConfigureAwait(false)
             : [];
         return new OpeningPremiumChange(new((int)effect.Type, effect.NextExpiry), new(null, effect.Reward.ItemId, effect.Reward.Count, 0, 0, 0), captured);
     }
@@ -213,20 +219,21 @@ internal sealed class SetDoublePotUsageEffectHandler(IPremiumServiceUsageDomainS
 {
     public override ValueTask ValidateAsync(EffectExecutionContext context, SetDoublePotUsageEffect effect, CancellationToken ct)
     {
-        if (effect.Decision.At != context.At || effect.Decision.NextRound is < 0 or > 255 || effect.Decision.NextTotal is < 0 or > 255)
+        var decision = effect.Decision;
+        if (decision.Subject != new ContractSubject(context.AccountId, context.CharacterId)
+            || decision.Action != DoublePotContract.Use || decision.At != context.At || decision.Debits.IsDefaultOrEmpty)
             Refuse(InventoryEffectRejection.InvalidTarget);
         return ValueTask.CompletedTask;
     }
     public override async ValueTask PreviewAsync(EffectExecutionContext context, SetDoublePotUsageEffect effect, IInventoryEffectPreviewState state, CancellationToken ct)
     {
         await ValidateAsync(context, effect, ct).ConfigureAwait(false);
-        if (await state.DoublePotCountersAsync(ct).ConfigureAwait(false) != effect.Decision.Expected) Refuse(InventoryEffectRejection.InvalidTarget);
-        state.SetDoublePotCounters(new(new(effect.Decision.NextRound, context.At), new(effect.Decision.NextTotal, context.At)));
+        await state.PreviewContractConsumptionAsync(effect.Decision, ct).ConfigureAwait(false);
     }
     public override async ValueTask<EffectChange> ApplyAsync(EffectExecutionContext context, SetDoublePotUsageEffect effect, CancellationToken ct)
     {
         context.Footprint.DemandEffects(context.Owner);
-        await usage.ApplyDoublePotAsync(context.CharacterId, effect.Decision, ct).ConfigureAwait(false);
+        await usage.ApplyAsync(new(context.AccountId, context.CharacterId), DoublePotContract.Use, effect.Decision, ct).ConfigureAwait(false);
         return new DoublePotUsageChange(effect.Decision);
     }
 }

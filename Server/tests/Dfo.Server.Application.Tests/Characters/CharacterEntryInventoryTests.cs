@@ -336,9 +336,10 @@ public sealed class CharacterEntryInventoryTests
         var skillPoints = new LoggedSkillPoints(log, new NormalSkillSource());
         var groups = new LoggedPvpSkills(log);
         var characterEntries = new LoggedCharacterEntries(log, EmptyCharacterEntry(selected.Identity.CharacterId));
+        var accountEntries = new StubAccountEntryStateDomainService(EmptyAccountEntry(accountId));
         var entry = EntryServices.Create(characters,
             new StubInventoryEntryService(EmptyInventory(accountId, selected.Identity.CharacterId)),
-            characterEntries, new StubAccountEntryStateDomainService(EmptyAccountEntry(accountId)),
+            characterEntries, accountEntries,
             skillPoints: skillPoints, skillInitializer: groups, placement: new DuelAwarePlacement());
         var rules = new CharacterEntryPreparationRuleService(skillPoints, new FixedExpertContracts(),
             new StubCreatureEquipmentLifetimeSource(),
@@ -374,6 +375,8 @@ public sealed class CharacterEntryInventoryTests
             log.Take(11));
         Assert.True(log.IndexOf("read-group") > log.IndexOf("seed:50"));
         Assert.Contains("entry", log.Skip(11));
+        Assert.Equal(result.World.PremiumPreparedAt, characterEntries.PremiumAt);
+        Assert.Equal(result.World.PremiumPreparedAt, accountEntries.PremiumAt);
         Assert.Same(recovered, result.Character);
         Assert.Equal(1, result.CharacterEntry.Public.Extras.SkillTreeIndex);
     }
@@ -407,8 +410,11 @@ public sealed class CharacterEntryInventoryTests
 
     private sealed class LoggedCharacterEntries(List<string> log, CharacterEntryState state) : ICharacterEntryStateDomainService
     {
-        public ValueTask<CharacterEntryState> LoadAsync(AccountId accountId, CharacterId characterId, CancellationToken cancellationToken)
+        public DateTimeOffset? PremiumAt { get; private set; }
+
+        public ValueTask<CharacterEntryState> LoadAsync(AccountId accountId, CharacterId characterId, CancellationToken cancellationToken, DateTimeOffset? premiumAt = null)
         {
+            if (premiumAt.HasValue) PremiumAt = premiumAt;
             log.Add("entry");
             return ValueTask.FromResult(state);
         }
@@ -1079,7 +1085,7 @@ public sealed class CharacterEntryInventoryTests
         public ValueTask<CharacterEntryState> LoadAsync(
             AccountId accountId,
             CharacterId characterId,
-            CancellationToken cancellationToken) => ValueTask.FromResult(state);
+            CancellationToken cancellationToken, DateTimeOffset? premiumAt = null) => ValueTask.FromResult(state);
     }
 
     private sealed class ReloadingCharacterEntryStateDomainService(
@@ -1087,7 +1093,7 @@ public sealed class CharacterEntryInventoryTests
     {
         private int calls;
         public ValueTask<CharacterEntryState> LoadAsync(
-            AccountId accountId, CharacterId characterId, CancellationToken cancellationToken) =>
+            AccountId accountId, CharacterId characterId, CancellationToken cancellationToken, DateTimeOffset? premiumAt = null) =>
             ValueTask.FromResult(Interlocked.Increment(ref calls) == 1 ? before : after);
     }
 
@@ -1114,7 +1120,7 @@ public sealed class CharacterEntryInventoryTests
         public ValueTask<CharacterEntryState> LoadAsync(
             AccountId accountId,
             CharacterId characterId,
-            CancellationToken cancellationToken) =>
+            CancellationToken cancellationToken, DateTimeOffset? premiumAt = null) =>
             ValueTask.FromException<CharacterEntryState>(
                 new InvalidDataException("character entry state is unavailable"));
     }
@@ -1122,9 +1128,15 @@ public sealed class CharacterEntryInventoryTests
     private sealed class StubAccountEntryStateDomainService(AccountEntryState state)
         : IAccountEntryStateDomainService
     {
+        public DateTimeOffset? PremiumAt { get; private set; }
+
         public ValueTask<AccountEntryState> LoadAsync(
             AccountId accountId,
-            CancellationToken cancellationToken) => ValueTask.FromResult(state);
+            CancellationToken cancellationToken, DateTimeOffset? premiumAt = null)
+        {
+            PremiumAt = premiumAt;
+            return ValueTask.FromResult(state);
+        }
 
         public ValueTask<AccountSettingsEntryState> LoadSettingsAsync(
             AccountId accountId,
@@ -1135,7 +1147,7 @@ public sealed class CharacterEntryInventoryTests
     {
         public ValueTask<AccountEntryState> LoadAsync(
             AccountId accountId,
-            CancellationToken cancellationToken) =>
+            CancellationToken cancellationToken, DateTimeOffset? premiumAt = null) =>
             ValueTask.FromException<AccountEntryState>(
                 new InvalidDataException("account entry state is unavailable"));
 

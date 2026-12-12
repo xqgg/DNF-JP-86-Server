@@ -1,7 +1,7 @@
 using System.Collections.Immutable;
-using Dfo.Server.Abstractions.Accounts;
 using Dfo.Server.Abstractions.Content;
 using Dfo.Server.Abstractions.Effects;
+using Dfo.Server.Abstractions.PremiumContracts;
 using Dfo.Server.Data.Accounts;
 using Dfo.Server.Data.Inventory;
 
@@ -18,10 +18,9 @@ public interface IOpeningEffectPlanRuleService
     RecipeEffectCosts MaterialCosts(IEnumerable<RecipeAmount> required, int quantity,
         IReadOnlyList<OpeningHeldItem> held, DateTimeOffset at);
     ImmutableArray<DomainEffect> MaterialCraftEffects(RecipeEffectCosts costs, OpeningPreparedGrant grant);
-    DoublePotUsageDecision DoublePot(DoublePotUsageFacts facts);
     ImmutableArray<DomainEffect> Build(int sourceId, ItemUseRule rule, IReadOnlyList<OpeningSlotConsumption> consumed,
         ImmutableArray<OpeningPreparedGrant> grants, IReadOnlyList<AccountPremiumEntryState> premiums, DateTimeOffset at,
         int gold = 0,
-        int? luckBefore = null, int? luckAfter = null, DoublePotUsageDecision? quota = null,
+        int? luckBefore = null, int? luckAfter = null, ContractConsumption? quota = null,
         ItemDeliveryMode delivery = ItemDeliveryMode.InventoryOnly);
 }

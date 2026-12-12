@@ -1,15 +1,8 @@
 using Dfo.Server.Abstractions.Accounts;
-using Dfo.Server.Abstractions.Inventory;
-using Dfo.Server.Abstractions.Networking;
 using Dfo.Server.Abstractions.Sessions;
-using Dfo.Server.Application.Commands;
 using Dfo.Server.Data.Accounts;
 using Dfo.Server.Data.Characters;
 using Dfo.Server.Data.World;
-using Dfo.Server.Abstractions.Execution;
-using Dfo.Server.Application.Execution;
-using Microsoft.Extensions.Hosting;
-using Microsoft.Extensions.Logging;
 
 namespace Dfo.Server.Protocol.Game.StateSynchronization;
 
@@ -22,8 +15,13 @@ internal static class PremiumSnapshotReader
         IPremiumServiceDomainService premiums, IPremiumServiceUsageDomainService usage, TimeProvider clock,
         SelectedSessionIdentity session, CancellationToken token)
     {
-        if (!sessions.IsInWorld(session)) return new(new([]), [], clock.GetUtcNow(), false);
-        return new(new(await premiums.For(session.AccountId).ReadAsync(token).ConfigureAwait(false)),
-            await usage.ReadAsync(session.CharacterId, token).ConfigureAwait(false), clock.GetUtcNow());
+        if (!sessions.IsInWorld(session))
+            return new(new([]), [], clock.GetUtcNow(), false);
+        return await ReadAtAsync(premiums, usage, session, clock.GetUtcNow(), token).ConfigureAwait(false);
     }
+
+    internal static async ValueTask<PremiumSnapshotResult> ReadAtAsync(IPremiumServiceDomainService premiums,
+        IPremiumServiceUsageDomainService usage, SelectedSessionIdentity session, DateTimeOffset at, CancellationToken token) =>
+        new(new(await premiums.For(session.AccountId).ReadAtAsync(at, token).ConfigureAwait(false)),
+            await usage.ReadAtAsync(session.CharacterId, at, token).ConfigureAwait(false), at);
 }

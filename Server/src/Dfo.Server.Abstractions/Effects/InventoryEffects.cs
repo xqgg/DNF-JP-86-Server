@@ -1,4 +1,5 @@
 using Dfo.Server.Abstractions.Inventory;
+using Dfo.Server.Abstractions.PremiumContracts;
 using Dfo.Server.Data.Inventory;
 using Dfo.Server.Abstractions.Accounts;
 
@@ -65,7 +66,6 @@ public interface IInventoryEffectPreviewState
     void SetPremiumExpiry(PremiumServiceType type, long expiry);
     ValueTask<int> SeriaLuckAsync(CancellationToken ct);
     void SetSeriaLuck(int value);
-    ValueTask<DoublePotCounterState> DoublePotCountersAsync(CancellationToken ct);
-    void SetDoublePotCounters(DoublePotCounterState counters);
+    ValueTask PreviewContractConsumptionAsync(ContractConsumption decision, CancellationToken ct);
     void AddedRewardEntries(int count);
 }

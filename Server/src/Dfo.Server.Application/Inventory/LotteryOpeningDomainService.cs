@@ -4,9 +4,11 @@ using Dfo.Server.Abstractions.Characters;
 using Dfo.Server.Abstractions.Content;
 using Dfo.Server.Abstractions.DomainEvents;
 using Dfo.Server.Abstractions.Inventory;
+using Dfo.Server.Abstractions.PremiumContracts;
 using Dfo.Server.Abstractions.ServerBroadcast;
 using Dfo.Server.Abstractions.Sessions;
 using Dfo.Server.Abstractions.Transactions;
+using Dfo.Server.Application.PremiumContracts.Features;
 using Dfo.Server.Data.Characters;
 using Dfo.Server.Data.Inventory;
 using Dfo.Server.Data.World;
@@ -82,12 +84,15 @@ internal sealed class LotteryOpeningDomainService(IOpeningInventoryDomainService
         if (definition.MaterialCount != 0 || definition.Pools.Length != 1 || definition.Pools[0].Draws != 1)
             throw Reject("Unsupported lottery layout.");
         var useRule = await plans.SourceRuleAsync(source.ItemId, token).ConfigureAwait(false);
-        DoublePotUsageDecision? quota = null;
+        ContractConsumption? quota = null;
         if (mode == 1)
         {
             if (!premiumRules.SupportsDoublePot(source.ItemId))
                 throw Reject("Pot is not eligible for double rewards.");
-            quota = plans.DoublePot(await usage.DoublePotFactsAsync(session.AccountId, session.CharacterId, now, token).ConfigureAwait(false));
+            quota = await usage.DecideAsync(new(session.AccountId, session.CharacterId), DoublePotContract.Use, now, token)
+                .ConfigureAwait(false)
+                ?? throw new OpeningRejectedException(OpeningRejection.PremiumUnavailable,
+                    "Double pot subscription or daily quota unavailable.");
         }
         var quickBarFull = await inventory.EmptySlotCountAsync(session, BusinessInventorySpace.QuickSlot, token).ConfigureAwait(false) <= 0;
         await inventory.RequireRoomAsync(session, selector.RoomBeforeDrawing(quickBarFull, source.Count), token).ConfigureAwait(false);

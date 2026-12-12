@@ -17,7 +17,10 @@ public sealed record GameWorldEntryState(
     DateTimeOffset PreparedAt,
     WorldContentEntryState Content,
     ChannelEntryPolicyState Channel,
-    WorldContentSubject? Subject = null);
+    WorldContentSubject? Subject = null)
+{
+    public DateTimeOffset PremiumPreparedAt { get; init; } = PreparedAt;
+}
 
 /// <summary>Runtime session state associated with the selected account and character.</summary>
 public sealed record CharacterSessionEntryState(

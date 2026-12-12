@@ -211,7 +211,7 @@ public interface ICharacterEntryStateRepository
     ValueTask<CharacterEntryStorageRecord> LoadAsync(
         AccountId accountId,
         CharacterId characterId,
-        CancellationToken cancellationToken);
+        CancellationToken cancellationToken, DateTimeOffset? premiumAt = null);
 }
 
 public interface ICharacterProfileEntryProjection
@@ -242,5 +242,5 @@ public interface ICharacterEntryStateDomainService
     ValueTask<CharacterEntryState> LoadAsync(
         AccountId accountId,
         CharacterId characterId,
-        CancellationToken cancellationToken);
+        CancellationToken cancellationToken, DateTimeOffset? premiumAt = null);
 }

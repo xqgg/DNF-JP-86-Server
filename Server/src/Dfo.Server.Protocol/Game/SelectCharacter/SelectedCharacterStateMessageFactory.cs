@@ -39,7 +39,7 @@ internal static class SelectedCharacterStateMessageFactory
         {
             new CharacterEntryAcceptedMessage(
                 result.Character, result.Account, result.CharacterEntry.Quests,
-                result.World.Channel.Spawn.TownId, result.World.PreparedAt),
+                result.World.Channel.Spawn.TownId, result.World.PremiumPreparedAt),
         };
 
         // The order is the A21 reference sequence, frame for frame. It is not cosmetic: the

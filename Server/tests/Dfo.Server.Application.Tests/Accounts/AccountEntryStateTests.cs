@@ -119,7 +119,7 @@ public sealed class AccountEntryStateTests
     {
         public ValueTask<AccountEntryStorageRecord> LoadAsync(
             AccountId accountId,
-            CancellationToken cancellationToken) => ValueTask.FromResult(storage);
+            CancellationToken cancellationToken, DateTimeOffset? premiumAt = null) => ValueTask.FromResult(storage);
 
         public ValueTask<AccountSettingsStorageRecord> LoadSettingsAsync(
             AccountId accountId,

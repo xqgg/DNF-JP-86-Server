@@ -3,6 +3,8 @@
 修改项目依赖、领域职责或接口形状前阅读。协议用例的具体约束见
 [协议 CMD 开发指南](ProtocolCommands.md)，重构判断见 [RefactorPreferences.md](RefactorPreferences.md)。
 
+[契约插件开发](PremiumContracts.md) 说明身份登记、账号期限、角色用量、权益来源和 A21 到期通知的分工。
+
 ## 项目与依赖
 
 解决方案 `Server/86JP.Server.slnx`，共享配置 `Server/Directory.Build.props`

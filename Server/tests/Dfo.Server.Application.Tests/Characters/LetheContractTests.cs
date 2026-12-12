@@ -119,12 +119,16 @@ public sealed class LetheContractTests
         await DispatchOneDayLetheAsync(f);
         Assert.All(await ReadSkillsAsync(f, 71, 1), row => Assert.Equal(4, row.SkillId));
 
-        // Renew contract (+3 days) and simulate relog entry while still active: original snapshots must NOT be overwritten.
+        // Renew Lethe and align the other two expiries with it, then simulate relog while Lethe is still active.
         await TestGameplay.RunAsync(f.Services, async () =>
         {
             await using var tx = f.Scope.Begin();
-            await f.Services.GetRequiredService<IPremiumServiceDomainService>().For(new(1))
-                .AddDaysAsync(PremiumServiceType.LetheContract, 3, default);
+            var premiums = f.Services.GetRequiredService<IPremiumServiceDomainService>().For(new(1));
+            var lethe = await premiums.AddDaysAsync(PremiumServiceType.LetheContract, 3, default);
+            Assert.Equal(lethe.ExpiresAtUnixSeconds,
+                (await premiums.AddDaysAsync(PremiumServiceType.CrystalContract, 4, default)).ExpiresAtUnixSeconds);
+            Assert.Equal(lethe.ExpiresAtUnixSeconds,
+                (await premiums.AddDaysAsync(PremiumServiceType.GrowthContract, 4, default)).ExpiresAtUnixSeconds);
             var capturedOnRenew = await f.Services.GetRequiredService<ILetheContractDomainService>()
                 .EnsureCapturedOnActivationAsync(new(1), new(71), default);
             Assert.Empty(capturedOnRenew);
@@ -134,24 +138,22 @@ public sealed class LetheContractTests
         });
         Assert.False(await f.Services.GetRequiredService<ILetheContractDomainService>().HasPendingNoticeAsync(new(71), default));
 
-        // Advance clock past 4-day total expiry and trigger online refresh tick.
-        clock.Advance(TimeSpan.FromDays(4) + TimeSpan.FromSeconds(1));
+        clock.Advance(TimeSpan.FromDays(4) - TimeSpan.FromSeconds(1));
         sender.Messages.Clear();
-        var period = f.Services.GetRequiredService<ISelectedSessionRefreshDomainService>()
-            .CurrentPeriod(SelectedSessionRefreshTopic.Premium);
-        await f.Services.GetRequiredService<ICommandBus>().SendInternalAsync(
-            new RefreshPremiumSessionCommand(period, f.Session),
-            TimerOrigin(),
-            default);
+        Assert.True(await RefreshPremiumAsync(f));
+        Assert.IsType<PremiumServiceStateMessage>(Assert.Single(sender.Messages));
 
-        // Online expiry must emit NOTI 0x0042 (33, 0), NOTI 0x0013 (restored skills), NOTI 0x00B4 (1, 0), and CMD 0x036F.
-        var expiredPremium = Assert.Single(sender.Messages.OfType<PremiumGrantedMessage>());
-        Assert.Equal((int)PremiumServiceType.LetheContract, expiredPremium.Premium.PremiumType);
-        Assert.Equal(0, expiredPremium.Premium.ExpiresAtUnixSeconds);
-        Assert.Contains(sender.Messages, m => m is SkillStateMessage);
-        var expiredNotice = Assert.Single(sender.Messages.OfType<OneDayLetheInitNotification>());
-        Assert.Equal(OneDayLetheInitKind.Expired, expiredNotice.Kind);
-        Assert.Equal((byte)0, expiredNotice.Param);
+        clock.Advance(TimeSpan.FromSeconds(1));
+        sender.Messages.Clear();
+        Assert.True(await RefreshPremiumAsync(f));
+
+        Assert.Collection(sender.Frames,
+            frame => AssertContractCleared(frame, 97),
+            frame => AssertContractCleared(frame, 84),
+            frame => AssertContractCleared(frame, 33),
+            frame => AssertFrameHeader(frame, 0x00, 0x0013),
+            frame => AssertFrame(frame, 0x00, 0x00B4, [0x01, 0x00]),
+            frame => AssertFrameHeader(frame, 0x01, 0x036F));
 
         // Verify exact restoration of both pages (slots, skill IDs, levels, extra_values) and derived SP/TP.
         Assert.Equal(originalPage0, await ReadSkillsAsync(f, 71, 0));
@@ -164,13 +166,84 @@ public sealed class LetheContractTests
         Assert.Equal(0, f.Scalar("SELECT COUNT(*) FROM character_lethe_snapshot_pages WHERE character_id=71"));
         Assert.Equal(0, f.Scalar("SELECT COUNT(*) FROM character_lethe_snapshot_skills WHERE character_id=71"));
 
-        // Second refresh tick must not duplicate expiry notifications.
         sender.Messages.Clear();
-        await f.Services.GetRequiredService<ICommandBus>().SendInternalAsync(
-            new RefreshPremiumSessionCommand(period, f.Session),
-            TimerOrigin(),
-            default);
-        Assert.Empty(sender.Messages);
+        Assert.False(await RefreshPremiumAsync(f));
+        Assert.Empty(sender.Frames);
+    }
+
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public async Task Unchanged_premium_state_still_retries_lethe_restore_after_transaction_failure(bool interruptDelivery)
+    {
+        var clock = new FixedClock(new DateTimeOffset(2026, 12, 12, 12, 0, 0, TimeSpan.Zero));
+        var sender = new LearningSender();
+        await using var f = CreateFixture(sender, clock);
+        await f.SeedAsync();
+
+        // Lethe starts and expires between two refreshes in the same premium period.
+        var refresh = f.Services.GetRequiredService<ISelectedSessionRefreshDomainService>();
+        var period = refresh.CurrentPeriod(SelectedSessionRefreshTopic.Premium);
+        Assert.True(await RefreshPremiumAsync(f));
+        Assert.IsType<PremiumServiceStateMessage>(Assert.Single(sender.Messages));
+
+        await TestGameplay.RunAsync(f.Services, async () =>
+        {
+            await using var tx = f.Scope.Begin();
+            await f.State.ReconcileLevelAsync(new(71), default);
+            await f.Services.GetRequiredService<IPremiumServiceDomainService>().For(new(1))
+                .ExtendAsync(PremiumServiceType.LetheContract, TimeSpan.FromMinutes(1), default);
+            await tx.CommitAsync(default);
+        });
+        var originalSkills = await ReadSkillsAsync(f, 71, 0);
+        Assert.Contains(originalSkills, skill => skill.SkillId == 1);
+        await DispatchOneDayLetheAsync(f);
+        Assert.True(Assert.Single(sender.Messages.OfType<OneDayLetheResponse>()).Success);
+        var resetSkills = await ReadSkillsAsync(f, 71, 0);
+        Assert.DoesNotContain(resetSkills, skill => skill.SkillId == 1);
+
+        f.Sql("""
+            CREATE TRIGGER reject_lethe_snapshot_deletion BEFORE DELETE ON character_lethe_snapshot_pages
+            WHEN OLD.character_id=71 BEGIN SELECT RAISE(ABORT,'injected Lethe restore failure'); END;
+            """);
+        clock.Advance(TimeSpan.FromMinutes(1));
+        Assert.Equal(period, refresh.CurrentPeriod(SelectedSessionRefreshTopic.Premium));
+        sender.Messages.Clear();
+
+        var failure = await Assert.ThrowsAnyAsync<Exception>(() => RefreshPremiumAsync(f).AsTask());
+        Assert.Contains("injected Lethe restore failure", failure.ToString());
+        Assert.Equal(resetSkills, await ReadSkillsAsync(f, 71, 0));
+        Assert.Equal(1, f.Scalar("SELECT COUNT(*) FROM character_lethe_snapshot_pages WHERE character_id=71"));
+        Assert.Empty(sender.Frames);
+
+        f.Sql("DROP TRIGGER reject_lethe_snapshot_deletion");
+        if (interruptDelivery)
+        {
+            var lethe = f.Services.GetRequiredService<ILetheContractDomainService>();
+            await TestGameplay.RunAsync(f.Services, async () =>
+            {
+                await using var tx = f.Scope.Begin();
+                Assert.True((await lethe.RestoreExpiredOnlineAsync(f.Session, default)).Restored);
+                await tx.CommitAsync(default);
+            });
+            // A completed restore crossed a period boundary before the timer could register its batch.
+            Assert.True(await lethe.HasPendingNoticeAsync(new(71), default));
+            Assert.Equal(0, f.Scalar("SELECT COUNT(*) FROM character_lethe_snapshot_pages WHERE character_id=71"));
+            clock.Advance(TimeSpan.FromDays(1));
+            Assert.False(refresh.IsCurrent(SelectedSessionRefreshTopic.Premium, period, f.Session));
+        }
+        Assert.True(await RefreshPremiumAsync(f));
+        Assert.Equal(originalSkills, await ReadSkillsAsync(f, 71, 0));
+        Assert.Equal(0, f.Scalar("SELECT COUNT(*) FROM character_lethe_snapshot_pages WHERE character_id=71"));
+        Assert.Collection(sender.Frames,
+            frame => AssertContractCleared(frame, 33),
+            frame => AssertFrameHeader(frame, 0x00, 0x0013),
+            frame => AssertFrame(frame, 0x00, 0x00B4, [0x01, 0x00]),
+            frame => AssertFrameHeader(frame, 0x01, 0x036F));
+
+        sender.Messages.Clear();
+        Assert.False(await RefreshPremiumAsync(f));
+        Assert.Empty(sender.Frames);
     }
 
     [Fact]
@@ -517,9 +590,25 @@ public sealed class LetheContractTests
 
     private static void AssertFrame(byte[] frame, byte expectedClass, ushort expectedType, byte[] expectedBody)
     {
+        AssertFrameHeader(frame, expectedClass, expectedType);
+        Assert.Equal(expectedBody, frame[15..]);
+    }
+
+    private static void AssertFrameHeader(byte[] frame, byte expectedClass, ushort expectedType)
+    {
         Assert.Equal(expectedClass, frame[0]);
         Assert.Equal(expectedType, BinaryPrimitives.ReadUInt16LittleEndian(frame.AsSpan(1, 2)));
-        Assert.Equal(expectedBody, frame[15..]);
+    }
+
+    private static void AssertContractCleared(byte[] frame, byte type) =>
+        AssertFrame(frame, 0x00, 0x0042, [2, 0, type, 0, 0, 0, 0, 0, 0, 0, 0]);
+
+    private static ValueTask<bool> RefreshPremiumAsync(LearningFixture fixture)
+    {
+        var period = fixture.Services.GetRequiredService<ISelectedSessionRefreshDomainService>()
+            .CurrentPeriod(SelectedSessionRefreshTopic.Premium);
+        return fixture.Services.GetRequiredService<ICommandBus>().SendInternalAsync(
+            new RefreshPremiumSessionCommand(period, fixture.Session), TimerOrigin(), default);
     }
 
     private static InternalCommandOrigin TimerOrigin() =>
@@ -543,8 +632,10 @@ public sealed class LetheContractTests
     private sealed class LearningSender
     {
         private RecordedOutbound? outbound;
-        public RecordedMessages<IServerNetworkMessage> Messages =>
-            (outbound ?? throw new InvalidOperationException("The fixture has not been built.")).Messages;
+        private RecordedOutbound Outbound =>
+            outbound ?? throw new InvalidOperationException("The fixture has not been built.");
+        public RecordedMessages<IServerNetworkMessage> Messages => Outbound.Messages;
+        public IReadOnlyList<byte[]> Frames => Outbound.Frames;
         public void Use(RecordedOutbound recorded) => outbound = recorded;
     }
 }

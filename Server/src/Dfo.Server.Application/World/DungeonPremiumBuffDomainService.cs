@@ -1,3 +1,4 @@
+using Dfo.Server.Application.PremiumContracts.Features;
 using Dfo.Server.Abstractions.Accounts;
 using Dfo.Server.Abstractions.World;
 using Dfo.Server.Data.Accounts;
@@ -14,7 +15,8 @@ internal sealed class DungeonPremiumBuffDomainService(IDungeonRunParticipantDoma
     {
         if (runs.Find(characterId)?.RunId != runId
             || runs.HasUsedDungeonBuff(characterId, runId)
-            || !await usage.TryUseDungeonBuffAsync(accountId, characterId, cancellationToken).ConfigureAwait(false))
+            || !await usage.TryUseAsync(new(accountId, characterId),
+                DungeonBuffContract.Use, cancellationToken).ConfigureAwait(false))
             return false;
         if (!runs.StageDungeonBuff(characterId, runId))
             throw new InvalidOperationException("Dungeon changed during buff consumption.");

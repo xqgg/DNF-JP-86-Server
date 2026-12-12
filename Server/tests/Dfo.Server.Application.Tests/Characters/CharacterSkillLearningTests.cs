@@ -110,6 +110,48 @@ public sealed class CharacterSkillLearningTests
         AssertBaseline(fixture);
     }
 
+    [Fact]
+    public async Task Another_positive_over_skill_type_defers_entry_correction_without_authorizing_early_learning()
+    {
+        await using var fixture = new LearningFixture(configure: services =>
+        {
+            services.AddSingleton<IPremiumServiceDefinitionSource>(new ShopFixtureContent());
+            services.AddSingleton<IExpertSkillContractDefinitionSource>(new TwoOverSkillTypes());
+        });
+        await fixture.SeedAsync();
+        fixture.Sql("INSERT INTO account_premiums(account_id,premium_type,end_time) VALUES(1,28,4000000000)");
+        Assert.Equal(CharacterSkillLearningRejection.SkillUnavailable,
+            (await fixture.LearnAsync([new(5, 0, 1)])).Rejection);
+
+        fixture.Sql("INSERT INTO account_premiums(account_id,premium_type,end_time) VALUES(1,27,4000000000)");
+        Assert.Equal(CharacterSkillLearningRejection.None, (await fixture.LearnAsync([new(5, 0, 1)])).Rejection);
+        fixture.Sql("UPDATE account_premiums SET end_time=1 WHERE premium_type=27");
+
+        var preparation = fixture.Services.GetRequiredService<ICharacterEntryPreparationRuleService>();
+        var definitions = await preparation.SkillPointsAsync(12, 0, 85, [5], default);
+        Assert.False(await ReconcileAsync());
+        Assert.Equal(1, fixture.Scalar("SELECT level FROM character_skills WHERE character_id=71 AND skill_id=5"));
+
+        fixture.Sql("DELETE FROM account_premiums WHERE premium_type=27; UPDATE account_premiums SET end_time=1 WHERE premium_type=28");
+        Assert.True(await ReconcileAsync());
+        Assert.Equal(0, fixture.Scalar("SELECT COUNT(*) FROM character_skills WHERE character_id=71 AND skill_id=5"));
+
+        Task<bool> ReconcileAsync() => TestGameplay.RunAsync(fixture.Services, async () =>
+        {
+            await using var transaction = fixture.Scope.Begin();
+            var changed = await fixture.Services.GetRequiredService<IExpertSkillContractReconciliationRepository>()
+                .ReconcileAsync(new(1), new(71), preparation.OverSkillPremiumTypes(), definitions.Skills,
+                    new Dictionary<int, byte>(), default);
+            await transaction.CommitAsync(default);
+            return changed;
+        });
+    }
+
+    private sealed class TwoOverSkillTypes : IExpertSkillContractDefinitionSource
+    {
+        public IReadOnlySet<int> GetOverSkillPremiumTypes() => new HashSet<int> { 27, 28 };
+    }
+
     [Theory]
     [InlineData(false)]
     [InlineData(true)]

@@ -95,13 +95,15 @@ public sealed class SelectCharacterPreparationService(
             accountId,
             character.Identity.CharacterId,
             cancellationToken).ConfigureAwait(false);
+        // Premium expiry and daily counters form one client snapshot across both repositories.
+        var premiumAt = timeProvider.GetUtcNow();
         var characterEntry = await characterEntries.LoadAsync(
             accountId,
             character.Identity.CharacterId,
-            cancellationToken).ConfigureAwait(false);
+            cancellationToken, premiumAt).ConfigureAwait(false);
         var accountEntry = await accountEntries.LoadAsync(
             accountId,
-            cancellationToken).ConfigureAwait(false);
+            cancellationToken, premiumAt).ConfigureAwait(false);
         var preparedAt = timeProvider.GetUtcNow();
         characterInventory = await SupportCreatureMarkerProjection.CompleteAsync(
             characterInventory, preparationRules, preparedAt, cancellationToken).ConfigureAwait(false);
@@ -171,7 +173,7 @@ public sealed class SelectCharacterPreparationService(
             characterInventory,
             accountInventory,
             accountEntry,
-            new GameWorldEntryState(preparedAt, content, channelPolicy, contentSubject),
+            new GameWorldEntryState(preparedAt, content, channelPolicy, contentSubject) { PremiumPreparedAt = premiumAt },
             new CharacterSessionEntryState(
                 accountId,
                 character.Identity.CharacterId,

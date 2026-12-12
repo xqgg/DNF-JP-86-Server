@@ -175,7 +175,7 @@ public sealed class CharacterEntryStateTests
         public ValueTask<CharacterEntryStorageRecord> LoadAsync(
             AccountId accountId,
             CharacterId characterId,
-            CancellationToken cancellationToken) => ValueTask.FromResult(record);
+            CancellationToken cancellationToken, DateTimeOffset? premiumAt = null) => ValueTask.FromResult(record);
     }
 
     /// <summary>Nothing reached through here works out a quest reward.</summary>

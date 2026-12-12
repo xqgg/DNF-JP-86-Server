@@ -19,4 +19,5 @@ public sealed record EquipmentRepairResult(EquipmentRepairRejection Rejection,
 {
     public Dfo.Server.Data.Accounts.AccountEntitlementEntryState? Entitlements { get; init; }
     public IReadOnlyList<Dfo.Server.Data.Characters.CharacterPremiumUsageSlotState> Usage { get; init; } = [];
+    public DateTimeOffset? PremiumPreparedAt { get; init; }
 }

@@ -1,5 +1,5 @@
-using Dfo.Server.Abstractions.Accounts;
 using Dfo.Server.Application.Accounts;
+using Dfo.Server.Application.Benefits;
 using Dfo.Server.Application.Tests.Characters;
 using Microsoft.Extensions.DependencyInjection;
 using System.Collections.Immutable;
@@ -285,7 +285,7 @@ public sealed class QuestEnemyDropDomainServiceTests
         await storage.SeedAsync();
         storage.Sql("INSERT INTO account_premiums(account_id,premium_type,end_time) VALUES(7,582,4000000000)");
         var fixture = Build(DungeonRunPurpose.Ordinary, memberCarriesQuest: true, enemyType: type,
-            premiums: storage.Services.GetRequiredService<IPremiumServiceDomainService>(), rate: 0);
+            benefits: storage.Services.GetRequiredService<GameplayBenefitsQuery<AccountId>>(), rate: 0);
         var request = QuestEnemyDropRequest.FromMonster(Kill(fixture.Run, 65601)) with { EnemyType = type };
         Assert.Single(await fixture.Service.DrawAsync(request, new(Account, Leader), default));
         Assert.Empty(await fixture.Service.DrawAsync(request, new(new(8), Member), default));
@@ -300,7 +300,7 @@ public sealed class QuestEnemyDropDomainServiceTests
         await storage.SeedAsync();
         storage.Sql("INSERT INTO account_premiums(account_id,premium_type,end_time) VALUES(7,582,4000000000)");
         var fixture = Build(DungeonRunPurpose.Ordinary, questItem: false,
-            premiums: storage.Services.GetRequiredService<IPremiumServiceDomainService>(), rate: 0);
+            benefits: storage.Services.GetRequiredService<GameplayBenefitsQuery<AccountId>>(), rate: 0);
         Assert.Empty(await fixture.Service.DrawAsync(Kill(fixture.Run, 65601), new(Account, Leader), default));
     }
 
@@ -348,7 +348,7 @@ public sealed class QuestEnemyDropDomainServiceTests
         bool carriesQuest = true,
         bool memberCarriesQuest = false,
         QuestEnemyType enemyType = QuestEnemyType.Monster,
-        IPremiumServiceDomainService? premiums = null, int rate = 100, bool questItem = true)
+        GameplayBenefitsQuery<AccountId>? benefits = null, int rate = 100, bool questItem = true)
     {
         var definition = Definition(rewardCount, maxStack, rewardDifficulty);
         definition = definition with { EnemyRewardItems = definition.EnemyRewardItems
@@ -367,7 +367,7 @@ public sealed class QuestEnemyDropDomainServiceTests
         var service = new QuestEnemyDropDomainService(
             new QuestEnemyDropRuleService(new QuestRules(definition), new PremiumServiceRuleService(new PremiumRules()),
                 new Placement(questItem)), logs, containers,
-            TestGameplayBenefits.Query(new QuestHelperDropBenefits(premiums ?? new NoPremiums())));
+            benefits ?? TestGameplayBenefits.Query<AccountId>());
         var layout = Layout(dungeonId, purpose);
         var run = new DungeonCellCreationContext(
             DungeonRunId.New(),
@@ -441,20 +441,6 @@ public sealed class QuestEnemyDropDomainServiceTests
         public ValueTask<ItemWorldClass> ClassifyAsync(int itemId, CancellationToken cancellationToken) => throw new NotSupportedException();
         public ValueTask<bool> IsEquipmentAsync(int itemId, CancellationToken cancellationToken) => throw new NotSupportedException();
     }
-    private sealed class NoPremiums : IPremiumServiceDomainService, IAccountPremiumServices
-    {
-        public ValueTask<ushort> GetExtraFatigueAsync(CancellationToken cancellationToken) => ValueTask.FromResult((ushort)0);
-        public ValueTask<int> GetBossEquipmentDropBonusPercentAsync(IReadOnlyList<AccountId> participants, CancellationToken token) => ValueTask.FromResult(0);
-        public IAccountPremiumServices For(AccountId accountId) => this;
-        public ValueTask<double> GetBlackDiamondExperienceBonusRateAsync(CancellationToken cancellationToken) => ValueTask.FromResult(0d);
-        public ValueTask<double> GetExperienceBonusRateAsync(CancellationToken cancellationToken) => ValueTask.FromResult(0d);
-        public ValueTask<bool> HasBenefitAsync(PremiumBenefit benefit, CancellationToken cancellationToken) => ValueTask.FromResult(false);
-        public ValueTask<bool> IsActiveAsync(PremiumServiceType type, CancellationToken cancellationToken) => throw new NotSupportedException();
-        public ValueTask<IReadOnlyList<AccountPremiumEntryState>> ReadAsync(CancellationToken cancellationToken) => throw new NotSupportedException();
-        public ValueTask SetExpiryAsync(PremiumServiceType type, long expected, long next, CancellationToken ct) => throw new NotSupportedException();
-        public ValueTask<AccountPremiumEntryState> ExtendAsync(PremiumServiceType type, TimeSpan duration, CancellationToken cancellationToken) => throw new NotSupportedException();
-    }
-
     private sealed class QuestRules(QuestDefinition definition) : IQuestContentRuleService
     {
         public ValueTask<IReadOnlyList<QuestDefinition>> AllAsync(

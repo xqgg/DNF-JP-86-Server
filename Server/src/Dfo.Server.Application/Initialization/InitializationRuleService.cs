@@ -1,3 +1,4 @@
+using Dfo.Server.Application.PremiumContracts;
 using Dfo.Server.Abstractions.Content;
 using Dfo.Server.Application.Inventory;
 using Dfo.Server.Abstractions.Initialization;
@@ -10,7 +11,8 @@ namespace Dfo.Server.Application.Initialization;
 
 internal sealed class InitializationRuleService(IInventoryExpansionRuleService expansion, IInventoryLevelRuleService levels,
     IExperienceRuleService experience, IItemCatalogRuleService itemRules, IItemPlacementRuleService placements,
-    IInventoryCapacityRuleService capacities, IItemArrivalRuleService arrivals) : IInitializationRuleService
+    IInventoryCapacityRuleService capacities, IItemArrivalRuleService arrivals,
+    ContractRegistry contracts) : IInitializationRuleService
 {
     public string SelectionKey => "initialization";
     public bool Allows(ItemCatalogDefinition definition) => PermanentOrdinaryItemRules.Allows(definition)
@@ -22,7 +24,9 @@ internal sealed class InitializationRuleService(IInventoryExpansionRuleService e
         if (!Allows(definition)) throw new ArgumentException("此物品不是可初始化的永久普通背包物品。");
         return await itemRules.DetailsAsync(definition, ct);
     }
-    private static readonly InitializationChoice[] Contracts = [new(22, "霸王之契约"), new(27, "达人之契约"), new(33, "遗忘之契约"), new(84, "成长之契约"), new(97, "晶之契约")];
+    private readonly InitializationChoice[] contractChoices = contracts.ByExpiry.Values
+        .Where(x => x.InitializationName is not null).OrderBy(x => x.ExpiryKey)
+        .Select(x => new InitializationChoice(x.ExpiryKey, x.InitializationName!)).ToArray();
     // A21 client dstr names: 1160/1161/6625/1162/6626/1163/6627/5570/22056/22057/44495..44497.
     // These capacities are total open slots, not an upgrade's added slots.
     private static readonly string[] PersonalCargoNames = ["破烂的铁质金库", "生锈的铜质金库", "银质金库", "精炼的银质金库",
@@ -31,13 +35,14 @@ internal sealed class InitializationRuleService(IInventoryExpansionRuleService e
     public static AccountInitialization DefaultAccount() => new(0, 0, 0, 0, []);
     public static CharacterInitialization DefaultCharacter() => new(1, 8, []);
     public async ValueTask<InitializationOptions> OptionsAsync(CancellationToken ct) => new(
-        Math.Min(86, experience.Progression().LevelThresholds.Count + 1), [.. Contracts],
+        Math.Min(86, experience.Progression().LevelThresholds.Count + 1), [.. contractChoices],
         PersonalCargoNames.Select((name, i) => new InitializationChoice(8 + i * 16, $"{name}（{8 + i * 16}格）")).ToArray(),
         [new(0, "未开通"), .. (await expansion.AccountCargoAsync(ct)).Tiers.Select(t => new InitializationChoice(t.Capacity, $"账号金库（{t.Capacity}格）"))]);
     public async ValueTask ValidateAsync(AccountInitialization input, CancellationToken ct)
     {
         if (input is null || input.Cera < 0 || input.TokenCera < 0 || input.HappyTokenCera < 0 || input.Contracts is null
-            || input.Contracts.Length > Contracts.Length || input.Contracts.Any(c => c is null || c.Days is < 0 or > 3650 || !Contracts.Any(t => t.Value == c.Type))
+            || input.Contracts.Length > contractChoices.Length
+            || input.Contracts.Any(c => c is null || c.Days is < 0 or > 3650 || !contractChoices.Any(t => t.Value == c.Type))
             || input.Contracts.Select(c => c.Type).Distinct().Count() != input.Contracts.Length)
             throw new ArgumentException("点券必须为非负整数；契约不能重复，天数范围为 0—3650。");
         if (!levels.IsValid(InventoryExpansionKind.AccountCargo, input.AccountCargoLevel, await expansion.AccountCargoAsync(ct)))

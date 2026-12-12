@@ -1,11 +1,11 @@
-using Dfo.Server.Abstractions.Accounts;
 using Dfo.Server.Abstractions.Benefits;
 using Dfo.Server.Abstractions.World;
+using Dfo.Server.Application.PremiumContracts.Features;
 using Dfo.Server.Data.Accounts;
 
 namespace Dfo.Server.Application.World;
 
-// Legacy operator rates for other premiums. Growth contract is priced by its domain service.
+// Growth has its own archive rate.
 public sealed record ExperienceEntitlementPolicy(IReadOnlyDictionary<int, double> RatesByPremiumType)
 {
     public static ExperienceEntitlementPolicy None { get; } = new(new Dictionary<int, double>());
@@ -21,7 +21,7 @@ internal static class ExperienceBonusRules
         for (var index = 0; index < premiums.Count; index++)
         {
             var premium = premiums[index];
-            if (premium.PremiumType == (int)PremiumServiceType.GrowthContract
+            if (premium.PremiumType == GrowthContract.Definition.ExpiryKey
                 || premium.ExpiresAtUnixSeconds <= at.ToUnixTimeSeconds()) continue;
             var rate = policy.RateFor(premium.PremiumType);
             if (rate > 0)

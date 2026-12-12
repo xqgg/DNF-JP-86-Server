@@ -30,7 +30,7 @@ public interface ILetheContractDomainService
     ValueTask<LetheContractNotice?> ConsumePendingNoticeAsync(
         CharacterId characterId, CancellationToken cancellationToken);
 
-    ValueTask<bool> HasSnapshotAsync(CharacterId characterId, CancellationToken cancellationToken);
+    ValueTask<bool> NeedsOnlineExpiryAsync(CharacterId characterId, CancellationToken cancellationToken);
 
     /// <summary>
     /// Executes CMD 0x00D2 (ONEDAY_LETHE) for the character's currently active unlocked PvE skill page.

@@ -4,6 +4,7 @@ using Dfo.Server.Abstractions.Persistence;
 using Dfo.Server.Data.Characters;
 using Dfo.Server.Abstractions.Transactions;
 using Dfo.Server.Abstractions.Accounts;
+using Dfo.Server.Application.PremiumContracts.Features;
 namespace Dfo.Server.Application.Characters;
 
 internal sealed class CharacterSkillStateDomainService(
@@ -190,8 +191,7 @@ internal sealed class CharacterSkillStateDomainService(
     private async ValueTask<int> LearningLevelAsync(CharacterId id, int level, CancellationToken ct)
     {
         var owner = await characters.FindOwnerAsync(id, ct) ?? throw new InvalidOperationException("Character is unavailable.");
-        return level + (await premiums.For(owner).HasBenefitAsync(PremiumBenefit.LearnSkillsEarly, ct)
-            ? premiumRules.LevelAllowance(PremiumBenefit.LearnSkillsEarly) : 0);
+        return level + await ExpertSkillContract.LearningAllowanceAsync(premiums.For(owner), premiumRules, ct);
     }
 
     public ValueTask ReconcileAsync(CharacterId characterId, CancellationToken cancellationToken) =>

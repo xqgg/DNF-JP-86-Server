@@ -11,6 +11,7 @@ using Dfo.Server.Data.Accounts;
 using Dfo.Server.Data.Characters;
 using Dfo.Server.Data.Inventory;
 using Dfo.Server.Data.Mail;
+using Dfo.Server.Application.PremiumContracts.Features;
 using Dfo.Server.Application.Transactions;
 
 namespace Dfo.Server.Application.Accounts;
@@ -23,7 +24,7 @@ internal sealed class QuestHelperPuppetDomainService(
     IDomainTransactionAccessor transactions, TimeProvider clock, IEventService events,
     IItemDomainStore itemStore) : IQuestHelperPuppetDomainService
 {
-    private const string CheckKey = "quest_helper_puppets_checked";
+    private const string CheckKey = QuestHelperContract.PuppetCheck;
     private const string Source = "魔王之契约：任务助手";
     private const string BatchPrefix = "quest-helper:";
 
@@ -48,7 +49,7 @@ internal sealed class QuestHelperPuppetDomainService(
         if (!await characters.BelongsToAsync(characterId, accountId, token).ConfigureAwait(false))
             throw new InvalidOperationException("Puppet recipient does not belong to the account.");
         var now = clock.GetUtcNow();
-        var active = await premiums.For(accountId).IsActiveAsync(PremiumServiceType.QuestHelper, token).ConfigureAwait(false);
+        var active = await QuestHelperContract.IsActiveAsync(premiums.For(accountId), token).ConfigureAwait(false);
         var previous = (await checks.ReadAsync(characterId, UsageQuotaKey.Premium(CheckKey), token).ConfigureAwait(false)).Premium();
         if (!active && previous is null) return new(false, [], false);
         var period = days.PeriodStart(now);

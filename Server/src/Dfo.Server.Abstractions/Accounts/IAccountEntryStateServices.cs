@@ -39,7 +39,7 @@ public interface IAccountEntryStateRepository
 {
     ValueTask<AccountEntryStorageRecord> LoadAsync(
         AccountId accountId,
-        CancellationToken cancellationToken);
+        CancellationToken cancellationToken, DateTimeOffset? premiumAt = null);
 
     /// <summary>Loads only the account settings, with no roster requirement.</summary>
     /// <remarks>
@@ -79,7 +79,7 @@ public interface IAccountEntryStateDomainService
 {
     ValueTask<AccountEntryState> LoadAsync(
         AccountId accountId,
-        CancellationToken cancellationToken);
+        CancellationToken cancellationToken, DateTimeOffset? premiumAt = null);
 
     /// <summary>Account settings alone, valid before the account owns any character.</summary>
     ValueTask<AccountSettingsEntryState> LoadSettingsAsync(

@@ -218,7 +218,7 @@ public sealed class GameLoginCommandFlowTests
     private sealed class Settings(World world,IServiceProvider services,Exception? failure):IAccountEntryStateDomainService
     {
         private Exception? failNext=failure;
-        public ValueTask<AccountEntryState> LoadAsync(AccountId id,CancellationToken ct)=>throw new NotSupportedException();
+        public ValueTask<AccountEntryState> LoadAsync(AccountId id,CancellationToken ct, DateTimeOffset? premiumAt = null)=>throw new NotSupportedException();
         public ValueTask<AccountSettingsEntryState> LoadSettingsAsync(AccountId id,CancellationToken ct)
         {
             services.GetRequiredService<IOnlineUserQueryDomainService>().TryGetByConnection(world.CurrentConnection.ConnectionId,out var user);

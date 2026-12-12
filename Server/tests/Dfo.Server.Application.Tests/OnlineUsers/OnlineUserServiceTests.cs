@@ -893,7 +893,7 @@ public sealed class UserServiceTests
         public ValueTask<CharacterEntryState> LoadAsync(
             AccountId accountId,
             CharacterId characterId,
-            CancellationToken cancellationToken) =>
+            CancellationToken cancellationToken, DateTimeOffset? premiumAt = null) =>
             throw new InvalidOperationException("Character entry state must not load when character resolution fails.");
     }
 
@@ -901,7 +901,7 @@ public sealed class UserServiceTests
     {
         public ValueTask<AccountEntryState> LoadAsync(
             AccountId accountId,
-            CancellationToken cancellationToken) =>
+            CancellationToken cancellationToken, DateTimeOffset? premiumAt = null) =>
             throw new InvalidOperationException("Account entry state must not load when character resolution fails.");
 
         public ValueTask<AccountSettingsEntryState> LoadSettingsAsync(

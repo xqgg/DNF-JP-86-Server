@@ -101,10 +101,22 @@ public sealed class ExperienceBonusDomainServiceTests
     }
 
     [Theory]
-    [InlineData(0L)]
-    [InlineData(1L)]
-    public void Expired_growth_does_not_contribute(long expiry) =>
-        Assert.Empty(Collect(Service(premiums: [new(84, expiry)]), OtherDungeon));
+    [InlineData(null, 1, false)]
+    [InlineData(0L, 1, false)]
+    [InlineData(1L, 1, false)]
+    [InlineData(4_000_000_000L, 1, true)]
+    [InlineData(4_000_000_000L, 2, false)]
+    public void Growth_uses_its_account_term_and_ignores_legacy_rates(long? expiry, int accountId, bool active)
+    {
+        var policy = new ExperienceEntitlementPolicy(new Dictionary<int, double> { [84] = 0.75 });
+        var service = Service(premiums: expiry is { } term ? [new(84, term)] : [], policy: policy, accountId: accountId);
+        var modifiers = Collect(service, OtherDungeon, accountId: accountId);
+        if (active)
+            Assert.Equal(new ExperienceModifier("growth contract", .2, ExperienceBonusKind.GrowthContract),
+                Assert.Single(modifiers));
+        else
+            Assert.Empty(modifiers);
+    }
 
     [Theory]
     [InlineData(ExperienceEvent.MonsterKill, true)]
@@ -268,10 +280,10 @@ public sealed class ExperienceBonusDomainServiceTests
     private static IReadOnlyList<ExperienceModifier> Collect(
         IExperienceBonusDomainService service,
         int dungeonId,
-        ExperienceEvent occasion = ExperienceEvent.MonsterKill) =>
+        ExperienceEvent occasion = ExperienceEvent.MonsterKill, int accountId = 1) =>
         TestGameplay.Run(() =>
         service.CollectAsync(new ExperienceOccasion(
-            occasion, new AccountId(1), new CharacterId(60), dungeonId),
+            occasion, new AccountId(accountId), new CharacterId(60), dungeonId),
             CancellationToken.None).AsTask().GetAwaiter().GetResult());
 
     /// <summary>
@@ -290,9 +302,10 @@ public sealed class ExperienceBonusDomainServiceTests
         IOnlineCharacterRuntimeDomainService? potions = null,
         bool blackDiamond = false,
         double adventureRate = 0,
-        double guildRate = 0, IDungeonRunQueryDomainService? runs = null, ExperienceEntitlementPolicy? policy = null) =>
-        BuildService(new OneSession(published),
-            new PremiumServiceDomainService(new NoPremium(premiums ?? []), TestRequired.TransactionScope(), TimeProvider.System, new Rates(), new Dfo.Server.Infrastructure.Configuration.ServerConfigService(new ConfigurationBuilder().AddInMemoryCollection(new Dictionary<string, string?> { ["Premium:BlackDiamondEnabled"] = blackDiamond.ToString() }).Build())),
+        double guildRate = 0, IDungeonRunQueryDomainService? runs = null, ExperienceEntitlementPolicy? policy = null,
+        int accountId = 1) =>
+        BuildService(new OneSession(published, accountId),
+            new PremiumServiceDomainService(new NoPremium(premiums ?? []), TestRequired.TransactionScope(), TimeProvider.System, new Rates(), new Dfo.Server.Infrastructure.Configuration.ServerConfigService(new ConfigurationBuilder().AddInMemoryCollection(new Dictionary<string, string?> { ["Premium:BlackDiamondEnabled"] = blackDiamond.ToString() }).Build()), Dfo.Server.Application.PremiumContracts.PremiumContractsRegistration.BuiltIn),
             new OneChannel(channelId), new FixedChannelExperience(channels ?? TwoChannels),
             potions ?? new OnlineCharacterRuntimeDomainService(TimeProvider.System, new OnlineCharacterLocationDomainService()),
             TestRequired.Absent<IAdventureGroupDomainService>((method, _) =>
@@ -311,7 +324,7 @@ public sealed class ExperienceBonusDomainServiceTests
         var rules = new ExperienceRuleService(new UnpricedKills(), new UngradedRanks(), new NoProgression(), rates,
             ExperienceTuning.Default, policy ?? ExperienceEntitlementPolicy.None, new Rates());
         return new(sessions, TestGameplayBenefits.Query<DungeonExperienceBenefitContext>(
-            new PremiumExperienceBenefits(premiums, rules),
+            new PremiumExperienceBenefits(premiums, rules, Application.PremiumContracts.PremiumContractsRegistration.BuiltIn),
             new ChannelExperienceBenefits(channels, rules),
             new GuildExperienceBenefits(guilds),
             new SpiritPotionExperienceBenefits(potions), new AdventureGroupExperienceBenefits(adventureGroups),
@@ -370,8 +383,10 @@ public sealed class ExperienceBonusDomainServiceTests
     }
 
     /// <summary>One selected session, in the world or not as the case says.</summary>
-    private sealed class OneSession(bool published = true) : ISelectedSessionDomainService
+    private sealed class OneSession(bool published = true, int accountId = 1) : ISelectedSessionDomainService
     {
+        private readonly SelectedSessionIdentity identity = Identity with { AccountId = new(accountId) };
+
         public void EnterWorld(SelectedSessionIdentity session) =>
             throw new NotSupportedException("This fixture only answers.");
 
@@ -379,22 +394,22 @@ public sealed class ExperienceBonusDomainServiceTests
             throw new NotSupportedException("This fixture only answers.");
 
         public SelectedSessionStanding? StandingOf(SelectedSessionIdentity session) =>
-            session == Identity
+            session == identity
                 ? new(published ? SelectedSessionPhase.InWorld : SelectedSessionPhase.Selected, false, false)
                 : null;
 
-        public bool IsInWorld(SelectedSessionIdentity session) => published && session == Identity;
+        public bool IsInWorld(SelectedSessionIdentity session) => published && session == identity;
 
-        public bool IsSelected(SelectedSessionIdentity session) => session == Identity;
+        public bool IsSelected(SelectedSessionIdentity session) => session == identity;
 
         public bool TryGetInWorld(CharacterId characterId, [NotNullWhen(true)] out SelectedSessionIdentity? session) =>
-            (session = published && characterId == Identity.CharacterId ? Identity : null) is not null;
+            (session = published && characterId == identity.CharacterId ? identity : null) is not null;
 
         public bool TryGetInWorld(ushort wireUserId, [NotNullWhen(true)] out SelectedSessionIdentity? session) =>
-            (session = published && wireUserId == Identity.WireUserId ? Identity : null) is not null;
+            (session = published && wireUserId == identity.WireUserId ? identity : null) is not null;
 
         public bool TryGetInWorld(NetworkConnectionId connectionId, [NotNullWhen(true)] out SelectedSessionIdentity? session) =>
-            (session = published && connectionId == Identity.ConnectionId ? Identity : null) is not null;
+            (session = published && connectionId == identity.ConnectionId ? identity : null) is not null;
 
         public static readonly SelectedSessionIdentity Identity = SelectedSessionIdentity.Create(
             new AccountId(1),
@@ -403,14 +418,14 @@ public sealed class ExperienceBonusDomainServiceTests
             connectionGeneration: 1,
             listenerPort: 10010);
 
-        public SelectedSessionIdentity? FindByCharacter(CharacterId characterId) => Identity;
+        public SelectedSessionIdentity? FindByCharacter(CharacterId characterId) => identity;
 
-        public SelectedSessionIdentity? Find(AccountId accountId) => Identity;
+        public SelectedSessionIdentity? Find(AccountId accountId) => identity;
 
-        public SelectedSessionIdentity? FindByWireUserId(ushort wireUserId) => Identity;
+        public SelectedSessionIdentity? FindByWireUserId(ushort wireUserId) => identity;
 
         public SelectedSessionIdentity? FindByConnection(NetworkConnectionId connectionId) =>
-            Identity;
+            identity;
 
         public SelectedSessionIdentity? Select(SelectedSessionIdentity session) =>
             throw new NotSupportedException("This fixture only answers.");
@@ -423,7 +438,7 @@ public sealed class ExperienceBonusDomainServiceTests
     {
         public ValueTask<IReadOnlyList<AccountPremiumRow>> ReadAsync(
             AccountId accountId, CancellationToken cancellationToken) =>
-            ValueTask.FromResult(rows);
+            ValueTask.FromResult<IReadOnlyList<AccountPremiumRow>>(accountId == OneSession.Identity.AccountId ? rows : []);
     }
 
     private sealed class OneChannel(int channelId) : IChannelEntryDomainService

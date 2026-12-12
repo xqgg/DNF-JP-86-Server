@@ -1,3 +1,4 @@
+using Dfo.Server.Application.PremiumContracts;
 using System.Collections.Immutable;
 using System.Text;
 using Dfo.Server.Abstractions.Accounts;
@@ -16,7 +17,7 @@ internal sealed class CeraShopRuleService(ICeraShopDefinitionSource content,
     IItemPlacementRuleService placements, IItemArrivalRuleService arrivals, IAccountWalletRuleService wallets,
     IInventoryExpansionDefinitionSource expansionContent,
     IItemExpirationRuleService expirationRules, IServiceItemRewardRuleService services,
-    CeraShopParticipants participants) : ICeraShopRuleService
+    CeraShopParticipants participants, ContractRegistry contracts) : ICeraShopRuleService
 {
     private readonly CeraShopParticipants purchaseGroupParticipants = participants;
     public CeraShopGiftMailPolicy GiftMailPolicy(ReadOnlySpan<byte> senderName) =>
@@ -447,19 +448,11 @@ internal sealed class CeraShopRuleService(ICeraShopDefinitionSource content,
         inPackage && expiration == 0 && item.Premium is { } premium && SellsPremium(premium.PremiumType)
             && premium.Duration > TimeSpan.Zero ? premium : null;
 
-    public bool SellsPremium(int premiumType) => premiumType is (int)PremiumServiceType.PrivateStoreLicense
-        or (int)PremiumServiceType.OverEquipmentContract
-        or (int)PremiumServiceType.ExpertSkillContract or (int)PremiumServiceType.AuctionCoupon
-        or (int)PremiumServiceType.GrowthContract or (int)PremiumServiceType.CrystalContract;
+    public bool SellsPremium(int premiumType) =>
+        premiumType is (int)PremiumServiceType.PrivateStoreLicense or (int)PremiumServiceType.AuctionCoupon
+        || contracts.ByExpiry.TryGetValue(premiumType, out var contract) && contract.SoldDirectly;
 
-    private static PremiumServiceType CharacterService(int slot) => slot switch
-    {
-        0 => PremiumServiceType.FreeGoldCard, 1 => PremiumServiceType.DoublePot,
-        2 => PremiumServiceType.QuestHelper, 3 => PremiumServiceType.DungeonBuff,
-        4 => PremiumServiceType.AutoHpMpRecovery, 5 => PremiumServiceType.FreeWeaknessRecovery,
-        6 => PremiumServiceType.AutoRepair, 7 => PremiumServiceType.FastPot,
-        _ => throw new ArgumentOutOfRangeException(nameof(slot)),
-    };
+    private PremiumServiceType CharacterService(int slot) => contracts.ForSlot(slot).Service;
 
     private static string Diagnostics(ImmutableArray<CeraShopDiagnostic> values) =>
         string.Join("; ", values.Select(value => $"{value.Code}: {value.Source}: {value.Detail}"));

@@ -1,3 +1,4 @@
+using Dfo.Server.Application.PremiumContracts;
 using Dfo.Server.Application.Activities;
 using Dfo.Server.Application.Pvp;
 using Dfo.Server.Application.ExpertJobs;
@@ -165,6 +166,7 @@ public sealed class ApplicationModule : IServerModule
         services.AddIllusionTower();
         services.AddDungeonDrops(configuration);
         services.AddCreatures();
+        services.AddPremiumContracts();
         services.AddAccounts();
         services.TryAddSingleton<Dfo.Server.Abstractions.Configuration.IDailyResetRuleService, DailyResetRuleService>();
         services.AddRental();

@@ -2,6 +2,7 @@ using Dfo.Server.Abstractions.Accounts;
 using Dfo.Server.Abstractions.Content;
 using Dfo.Server.Abstractions.Inventory;
 using Dfo.Server.Abstractions.Persistence;
+using Dfo.Server.Application.PremiumContracts.Features;
 using Dfo.Server.Data.Characters;
 using Dfo.Server.Data.Inventory;
 
@@ -48,10 +49,10 @@ internal sealed class EquipmentWearDomainService(ICharacterTable characters,
         if (required is null || standing is null) return false;
         if (standing.Level >= required.Value) return true;
         var kind = await placements.ClassifyAsync(itemId, cancellationToken).ConfigureAwait(false);
-        if (kind is not (ItemWorldClass.Equipment or ItemWorldClass.Avatar)) return false;
+        if (!OverEquipmentContract.AppliesTo(kind)) return false;
         var owner = await characters.FindOwnerAsync(characterId, cancellationToken).ConfigureAwait(false);
         return owner is { } account
-            && await premiums.For(account).HasBenefitAsync(PremiumBenefit.EquipItemsEarly, cancellationToken).ConfigureAwait(false)
-            && (long)standing.Level + premiumRules.LevelAllowance(PremiumBenefit.EquipItemsEarly) >= required.Value;
+            && await OverEquipmentContract.AllowsEarlyWearAsync(premiums.For(account), premiumRules,
+                standing.Level, required.Value, cancellationToken).ConfigureAwait(false);
     }
 }

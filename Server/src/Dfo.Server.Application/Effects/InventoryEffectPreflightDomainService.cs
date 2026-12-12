@@ -6,6 +6,7 @@ using Dfo.Server.Application.Inventory;
 using Dfo.Server.Data.Inventory;
 using Dfo.Server.Abstractions.Accounts;
 using Dfo.Server.Abstractions.Persistence;
+using Dfo.Server.Abstractions.PremiumContracts;
 
 namespace Dfo.Server.Application.Effects;
 
@@ -153,8 +154,8 @@ internal sealed class InventoryEffectPreflightDomainService(IBusinessInventorySl
         private readonly HashSet<BusinessInventorySpace> loaded = [];
         private readonly Dictionary<int, ItemSnapshot?> virtualItems = [];
         private readonly Dictionary<PremiumServiceType, long> expiries = [];
+        private readonly HashSet<ContractActionKey> previewedContractActions = [];
         private int? luck;
-        private DoublePotCounterState? doublePot;
         private int? gold;
         public int RewardEntries { get; private set; }
         public ItemSnapshot? At(BusinessSlot slot) => items.GetValueOrDefault(slot);
@@ -197,9 +198,15 @@ internal sealed class InventoryEffectPreflightDomainService(IBusinessInventorySl
             await accountTable.FindSeriaLuckAsync(context.AccountId, ct).ConfigureAwait(false)
             ?? throw new InventoryEffectException(InventoryEffectRejection.InvalidTarget);
         public void SetSeriaLuck(int value) => luck = value;
-        public async ValueTask<DoublePotCounterState> DoublePotCountersAsync(CancellationToken ct) => doublePot ??=
-            (await usage.DoublePotFactsAsync(context.AccountId, context.CharacterId, context.At, ct).ConfigureAwait(false)).Counters;
-        public void SetDoublePotCounters(DoublePotCounterState counters) => doublePot = counters;
+        public async ValueTask PreviewContractConsumptionAsync(ContractConsumption decision, CancellationToken ct)
+        {
+            if (!previewedContractActions.Add(decision.Action))
+                Refuse(InventoryEffectRejection.InvalidTarget);
+            var current = await usage.DecideAsync(new(context.AccountId, context.CharacterId), decision.Action, context.At, ct)
+                .ConfigureAwait(false);
+            if (current is null || !current.Debits.SequenceEqual(decision.Debits))
+                Refuse(InventoryEffectRejection.InvalidTarget);
+        }
         public ValueTask<int> OpenSlotCountAsync(BusinessInventorySpace space, CancellationToken ct) =>
             slots.Get(context.CharacterId, new(space, 0)).Container.OpenSlotCountAsync(ct);
         public void AddedRewardEntries(int count) => RewardEntries += count;

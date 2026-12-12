@@ -73,7 +73,7 @@ internal sealed class SelectedCharacterEntryBody(ManagedEventClientProjection ma
             var snapshot = entry.Snapshot;
             await frames.RegisterExplicitAsync(new GameExplicitMessageDelivery(
                     [new PremiumServiceStateMessage(snapshot.Account.Entitlements,
-                        snapshot.CharacterEntry.Progression.PremiumUsageSlots, snapshot.World.PreparedAt)], []),
+                        snapshot.CharacterEntry.Progression.PremiumUsageSlots, snapshot.World.PremiumPreparedAt)], []),
                 cancellationToken).ConfigureAwait(false);
             return;
         }

@@ -1,3 +1,4 @@
+using Dfo.Server.Application.PremiumContracts;
 using Dfo.Server.Abstractions.Accounts;
 using Dfo.Server.Abstractions.Configuration;
 using Dfo.Server.Abstractions.Persistence;
@@ -8,30 +9,19 @@ namespace Dfo.Server.Application.Accounts;
 
 internal sealed class PremiumServiceDomainService(IAccountPremiumTable table,
     IDomainTransactionAccessor transactions, TimeProvider clock, IPremiumServiceRuleService rules,
-    IServerConfigService settings) : IPremiumServiceDomainService
+    IServerConfigService settings, ContractRegistry contracts) : IPremiumServiceDomainService
 {
     private readonly bool blackDiamondEnabled = settings.GetConfig<bool>("Premium:BlackDiamondEnabled");
     private readonly ushort blackDiamondExtraFatigue = settings.GetConfig<ushort>("Premium:BlackDiamondExtraFatigue");
-    public async ValueTask<int> GetBossEquipmentDropBonusPercentAsync(IReadOnlyList<AccountId> participants,
-        CancellationToken cancellationToken)
-    {
-        if (participants.Count is < 1 or > 4) throw new ArgumentOutOfRangeException(nameof(participants));
-        var count = 0;
-        foreach (var account in participants)
-            if (await For(account).IsActiveAsync(PremiumServiceType.GrowthContract, cancellationToken).ConfigureAwait(false))
-                count++;
-        return rules.GrowthBossEquipmentBonusPercent(count);
-    }
-
     public IAccountPremiumServices For(AccountId accountId)
     {
         ArgumentOutOfRangeException.ThrowIfNegativeOrZero(accountId.Value);
-        return new AccountServices(accountId, table, transactions, clock, rules, blackDiamondEnabled, blackDiamondExtraFatigue);
+        return new AccountServices(accountId, table, transactions, clock, rules, blackDiamondEnabled, blackDiamondExtraFatigue, contracts);
     }
 
     private sealed class AccountServices(AccountId accountId, IAccountPremiumTable table,
         IDomainTransactionAccessor transactions, TimeProvider clock, IPremiumServiceRuleService rules,
-        bool blackDiamondEnabled, ushort blackDiamondExtraFatigue) : IAccountPremiumServices
+        bool blackDiamondEnabled, ushort blackDiamondExtraFatigue, ContractRegistry contracts) : IAccountPremiumServices
     {
         public ValueTask<AccountPremiumEntryState> AddDaysAsync(PremiumServiceType type, int days, CancellationToken cancellationToken)
         {
@@ -42,8 +32,8 @@ internal sealed class PremiumServiceDomainService(IAccountPremiumTable table,
         public async ValueTask SetExpiryAsync(PremiumServiceType type, long expectedExpiry, long nextExpiry,
             CancellationToken cancellationToken)
         {
-            if (transactions.Current is null || type == PremiumServiceType.BlackDiamond
-                || ((int)type is <= 0 or > 127) && !Enum.IsDefined(type) || expectedExpiry < 0 || nextExpiry < expectedExpiry)
+            if (transactions.Current is null || !ContractTermRuleService.CanExtend(type)
+                || expectedExpiry < 0 || nextExpiry < expectedExpiry)
                 throw new InvalidOperationException("Invalid decided premium change.");
             var current = (await table.ReadAsync(accountId, cancellationToken).ConfigureAwait(false))
                 .SingleOrDefault(row => row.PremiumType == (int)type)?.ExpiresAtUnixSeconds ?? 0;
@@ -71,31 +61,16 @@ internal sealed class PremiumServiceDomainService(IAccountPremiumTable table,
         public ValueTask<double> GetBlackDiamondExperienceBonusRateAsync(CancellationToken cancellationToken) =>
             ValueTask.FromResult(blackDiamondEnabled ? rules.BlackDiamondExperienceBonusRate : 0d);
 
-        public async ValueTask<double> GetExperienceBonusRateAsync(CancellationToken cancellationToken) =>
-            await IsActiveAsync(PremiumServiceType.GrowthContract, cancellationToken).ConfigureAwait(false)
-                ? rules.GrowthExperienceBonusRate : 0;
-
         public async ValueTask<bool> IsActiveAsync(PremiumServiceType type, CancellationToken cancellationToken)
         {
             if (type == PremiumServiceType.BlackDiamond) return blackDiamondEnabled;
             var rows = await ReadAsync(cancellationToken).ConfigureAwait(false);
-            var now = clock.GetUtcNow().ToUnixTimeSeconds();
-            return rows.Any(row => row.PremiumType == (int)type && row.ExpiresAtUnixSeconds > now);
+            var at = clock.GetUtcNow();
+            return ContractTermRuleService.IsActive(rows, type, at);
         }
 
         public ValueTask<bool> HasBenefitAsync(PremiumBenefit benefit, CancellationToken cancellationToken) =>
-            IsActiveAsync(benefit switch
-            {
-                PremiumBenefit.LearnSkillsEarly => PremiumServiceType.ExpertSkillContract,
-                PremiumBenefit.EquipItemsEarly => PremiumServiceType.OverEquipmentContract,
-                PremiumBenefit.FreeWeaknessRecovery => PremiumServiceType.FreeWeaknessRecovery,
-                PremiumBenefit.DoublePot => PremiumServiceType.DoublePot,
-                PremiumBenefit.FreeGoldCard => PremiumServiceType.FreeGoldCard,
-                PremiumBenefit.DungeonBuff => PremiumServiceType.DungeonBuff,
-                PremiumBenefit.AutoRepair => PremiumServiceType.AutoRepair,
-                PremiumBenefit.QuestItemDropBonus => PremiumServiceType.QuestHelper,
-                _ => throw new ArgumentOutOfRangeException(nameof(benefit)),
-            }, cancellationToken);
+            IsActiveAsync(contracts.ForBenefit(benefit), cancellationToken);
 
         public async ValueTask<AccountPremiumEntryState> ExtendAsync(PremiumServiceType type, TimeSpan duration,
             CancellationToken cancellationToken)
@@ -104,15 +79,14 @@ internal sealed class PremiumServiceDomainService(IAccountPremiumTable table,
                 throw new InvalidOperationException("Black diamond is controlled by server configuration, not purchases.");
             if (transactions.Current is null) throw new InvalidOperationException("Premium extension requires a transaction.");
             // Unknown legacy types remain round-trippable while their effects are migrated separately.
-            if (((int)type is <= 0 or > 127) && !Enum.IsDefined(type)) throw new ArgumentOutOfRangeException(nameof(type));
-            if (duration.Ticks <= 0 || duration.Ticks % TimeSpan.TicksPerSecond != 0)
-                throw new ArgumentOutOfRangeException(nameof(duration));
+            if (!ContractTermRuleService.CanExtend(type)) throw new ArgumentOutOfRangeException(nameof(type));
             var rows = await ReadAsync(cancellationToken).ConfigureAwait(false);
+            var at = clock.GetUtcNow();
             var old = rows.SingleOrDefault(row => row.PremiumType == (int)type)?.ExpiresAtUnixSeconds ?? 0;
-            var expiry = checked(Math.Max(clock.GetUtcNow().ToUnixTimeSeconds(), old)
-                + duration.Ticks / TimeSpan.TicksPerSecond);
-            await SetExpiryAsync(type, old, expiry, cancellationToken).ConfigureAwait(false);
-            return new((int)type, expiry);
+            var change = ContractTermRuleService.Decide(old, duration, at)
+                ?? throw new ArgumentOutOfRangeException(nameof(duration));
+            await SetExpiryAsync(type, change.Expected, change.Next, cancellationToken).ConfigureAwait(false);
+            return new((int)type, change.Next);
         }
     }
 }

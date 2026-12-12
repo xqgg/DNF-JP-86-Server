@@ -1,8 +1,8 @@
-using Dfo.Server.Abstractions.Accounts;
 using Dfo.Server.Abstractions.Content;
 using Dfo.Server.Abstractions.Quests;
 using Dfo.Server.Abstractions.World;
 using Dfo.Server.Application.Accounts;
+using Dfo.Server.Application.Benefits;
 using Dfo.Server.Application.Tests.Characters;
 using Dfo.Server.Application.World;
 using Dfo.Server.Data.Accounts;
@@ -40,7 +40,7 @@ public sealed class QuestHelperGroundBonusTests
         await storage.SeedAsync();
         var query = new Materials();
         var service = new QuestHelperGroundBonusDomainService(
-            TestGameplayBenefits.Query(new QuestHelperDropBenefits(storage.Services.GetRequiredService<IPremiumServiceDomainService>())),
+            storage.Services.GetRequiredService<GameplayBenefitsQuery<AccountId>>(),
             new PremiumServiceRuleService(new Definitions()), query);
         var context = Context();
         var original = Cell(context);
@@ -76,7 +76,7 @@ public sealed class QuestHelperGroundBonusTests
         storage.Sql("INSERT INTO account_premiums(account_id,premium_type,end_time) VALUES(1,582,4000000000)");
         var query = new Materials(empty: true);
         var service = new QuestHelperGroundBonusDomainService(
-            TestGameplayBenefits.Query(new QuestHelperDropBenefits(storage.Services.GetRequiredService<IPremiumServiceDomainService>())),
+            storage.Services.GetRequiredService<GameplayBenefitsQuery<AccountId>>(),
             new PremiumServiceRuleService(new Definitions()), query);
         var context = Context();
         var cell = Cell(context);

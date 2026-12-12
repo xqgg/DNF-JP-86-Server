@@ -151,9 +151,9 @@ internal sealed class AccountEntryStateDomainService(
 {
     public async ValueTask<AccountEntryState> LoadAsync(
         AccountId accountId,
-        CancellationToken cancellationToken)
+        CancellationToken cancellationToken, DateTimeOffset? premiumAt = null)
     {
-        var storage = await repository.LoadAsync(accountId, cancellationToken).ConfigureAwait(false);
+        var storage = await repository.LoadAsync(accountId, cancellationToken, premiumAt).ConfigureAwait(false);
         if (storage.AccountId != accountId)
             throw new InvalidDataException("Account entry storage returned a different owner.");
         var commerce = walletEntitlements.Build(storage.WalletEntitlements);
