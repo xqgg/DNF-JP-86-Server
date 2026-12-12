@@ -18,7 +18,7 @@ internal sealed partial class DungeonRunStore
 
         public bool? StageMoroLaboratoryDefense(MoroLaboratoryDefenseDeadline deadline, DateTimeOffset now)
         {
-            GameplayWriteAssertion.Writing(nameof(StageMoroLaboratoryDefense));
+            GameplayWriteAssertion.Writing(nameof(TimerService) + "." + nameof(StageMoroLaboratoryDefense));
             var transaction = transactions.Current is { IsReadOnly: false } active
                 ? active : throw new InvalidOperationException("Laboratory settlement requires a writable transaction.");
             lock (store.gate)
