@@ -109,6 +109,9 @@ BodyLength = 未知（字段集合已知不完整）
 
 ## A21 静态复核与主线投影
 
-**ClientStatic / Confirmed。** A21 b1 full 镜像基址 `0x00400000`，SHA-256 `E5A34BBFCF5F7DA99A71CBE6C4A7D10DD8ED700C68059F2C7DDAFA3F141C0EE8`。RVA `0x00D6263A / 0x00D62645 / 0x00D6264E` 依次读取 `u32 / u8 / u32`，在 `0x00D6266A` 交给 `0x00698EA0`，它在 `0x0069900F` 按第一项写入 [CMD 0x035D](../client-to-server/0x035D.md) 查询所用的缓存。第一项为序列 key。第二项是进度、第三项是路线掩码的解释来自同版参照。生成区的「恒为 0」对应旧参照发送器，`1870c8586` 查询应答已传状态的 `RouteMask` 并在无状态时写 0。A21 安徒恩路线位在什么状态下变化仍待实测。
+**ClientStatic / Confirmed。** A21 b1 full 镜像基址 `0x00400000`，SHA-256 `E5A34BBFCF5F7DA99A71CBE6C4A7D10DD8ED700C68059F2C7DDAFA3F141C0EE8`。RVA `0x00D6263A / 0x00D62645 / 0x00D6264E` 依次读取 `u32 sequenceKey / u8 progress / u32 routeMask`，在 `0x00D6266A` 交给 `VA 0x00A98EA0`：
+- `VA 0x00A9901B` 调 `VA 0x00A97590` 消费 `progress`：按 `[dungeon index check]` 顺序将 `0..progress` 项同时加入可见集（`+0x14`）与可进集（`+0x28`），将 `progress+1` 项和 `[always visible dungeon]` 加入可见集；
+- `VA 0x00A99027` 调 `VA 0x00A97900` 消费 `routeMask`：逐位测试 `bit i`（覆盖 `[dungeon index check]` 全部条目，不跳过 `[entrance except dungeon]`），置位项写入已完成集（`+0x3c`），由 `VA 0x00A971C0` / `VA 0x02626EAA` 驱动选图槽位的「完成 ✓」徽章；
+- `VA 0x00A97C10` 仅以内存集合（`+0x44`，重登清空）记录本次会话已播解锁动画的最高可进图，不读取 `routeMask` 也不落盘。
 
-**WireCaptured（选角） / CurrentImplementation。** [A21 选角帧清单](../../patterns/data/traces/a21-world-entry-20260823.log#L341) 有一条 9 字节 NOTI `0x025B`。[`ChampionBreakStateMessage`](../../../Server/src/Dfo.Server.Protocol/Game/StateSynchronization/StateSynchronizationMessages.cs) 在选角批次编码三个玩家存储字段；`SequentialDungeonInfoSlice` 与 `UsageQuotaProjection` 现已覆盖圆桌、三国以及安徒恩普通（`28`，`routeMask=0`）／觉醒（`41`，低四位对应 `243–246`）的按日进度查询、通关推进和跨 `06:00` 在线刷新。选角帧和 A12 的旧全零样本各自只证明对应场景，安徒恩 A21 实机表现待验收。
+**WireCaptured（选角） / CurrentImplementation。** [A21 选角帧清单](../../patterns/data/traces/a21-world-entry-20260823.log#L341) 有一条 9 字节 NOTI `0x025B`。[`ChampionBreakStateMessage`](../../../Server/src/Dfo.Server.Protocol/Game/StateSynchronization/StateSynchronizationMessages.cs) 在选角批次编码三个玩家存储字段；`SequentialDungeonInfoSlice` 与 `UsageQuotaProjection` 现已覆盖圆桌、三国以及安徒恩普通（`28`，`routeMask=0`）／觉醒（`41`，低五位依次对应 `243–247`）的按日进度查询、通关推进和跨 `06:00` 在线刷新。选角帧和 A12 的旧全零样本各自只证明对应场景，安徒恩 A21 实机表现待最终确认。

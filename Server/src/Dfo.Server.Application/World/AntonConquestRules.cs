@@ -38,14 +38,13 @@ internal static class AntonConquestRules
         uint routeMask = 0;
         if (sequence.ShowIndividualProcess)
         {
-            var bit = 0;
-            foreach (var dungeonId in sequence.DungeonIds)
+            // A21 ApplyRouteMask (VA 0x00A97900) tests bit i against [dungeon index check][i]
+            // for every stage in the sequence (including [entrance except dungeon] 247) to drive
+            // the per-slot completion badge rendered via IsCleared (VA 0x00A971C0 / 0x02626EAA).
+            for (var i = 0; i < sequence.DungeonIds.Length && i < 31; i++)
             {
-                if (sequence.EntranceExceptDungeonIds.Contains(dungeonId))
-                    continue;
-                if (bit < 31 && clearedDungeons.Contains(dungeonId))
-                    routeMask |= 1u << bit;
-                bit++;
+                if (clearedDungeons.Contains(sequence.DungeonIds[i]))
+                    routeMask |= 1u << i;
             }
         }
 

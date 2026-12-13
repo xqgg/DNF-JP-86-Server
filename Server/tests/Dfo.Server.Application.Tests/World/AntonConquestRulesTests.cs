@@ -84,22 +84,22 @@ public sealed class AntonConquestRulesTests
     }
 
     [Fact]
-    public void Awakening_sync_state_sets_route_mask_for_non_except_stages_only()
+    public void Awakening_sync_state_sets_route_mask_for_all_stages_in_order()
     {
         var afterOne = AntonConquestRules.BuildSyncState(AwakeningSequence, new HashSet<int> { 243 });
         Assert.Equal((byte)1, afterOne.Progress);
-        Assert.Equal(0b0001u, afterOne.RouteMask);
+        Assert.Equal(0b00001u, afterOne.RouteMask);
 
         var afterFour = AntonConquestRules.BuildSyncState(AwakeningSequence,
             new HashSet<int> { 243, 244, 245, 246 });
         Assert.Equal((byte)4, afterFour.Progress);
-        Assert.Equal(0b1111u, afterFour.RouteMask);
+        Assert.Equal(0b01111u, afterFour.RouteMask);
         Assert.Equal(new CharacterDungeonProgressState(247, 2), afterFour.Permissions.Last());
 
         var afterFive = AntonConquestRules.BuildSyncState(AwakeningSequence,
             new HashSet<int> { 243, 244, 245, 246, 247 });
         Assert.Equal((byte)5, afterFive.Progress);
-        Assert.Equal(0b1111u, afterFive.RouteMask);
+        Assert.Equal(0b11111u, afterFive.RouteMask);
         Assert.All(afterFive.Permissions, entry => Assert.Equal((byte)3, entry.State));
     }
 
