@@ -493,6 +493,7 @@ internal sealed class PvfCeraShopDefinitionSource(PvfArchiveProvider provider) :
                 IsNameTag = isEquipment && type == "[name tag]",
                 // As the content states it; whether a package may deliver it as a contract is the shop rule's call.
                 Premium = premiumTerms.TryGetValue(id, out var premium) ? new(premium.Type, premium.Duration) : null,
+                ExpandsAsBooster = !isEquipment && kind != CeraShopItemKind.Service && type == "[cera booster]",
                 GiftDisallowed = itemGiftDisallowed,
             };
     }

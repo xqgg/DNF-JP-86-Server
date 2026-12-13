@@ -158,7 +158,8 @@ public sealed class CeraShopRuleTests
             new Dfo.Server.Application.Accounts.AccountWalletRuleService(),
             expansionContent: TestRequired.Absent<IInventoryExpansionDefinitionSource>(), expirationRules: TestRequired.NoExpiration,
             services: TestRequired.Absent<IServiceItemRewardRuleService>(),
-            participants: CeraShopParticipants.Empty, contracts: PremiumContractsRegistration.BuiltIn);
+            participants: CeraShopParticipants.Empty, contracts: PremiumContractsRegistration.BuiltIn,
+            openingRules: TestRequired.Absent<IPackageOpeningRuleService>());
         var item = new CeraShopItemDefinition(3, "stackable/cash/river_lethe.stk", CeraShopItemKind.Stackable,
             0, false, null, [], [], null, null, []);
         var quote = new CeraShopQuote([110000], [new(110000, 0, 3600, CeraShopPaymentMode.Ordinary)],
