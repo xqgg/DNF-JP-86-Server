@@ -12,6 +12,7 @@
     <Project Path="src/Dfo.Server.Persistence/Dfo.Server.Persistence.csproj" />
     <Project Path="src/Dfo.Server.Networking/Dfo.Server.Networking.csproj" />
     <Project Path="src/Dfo.Server.Protocol/Dfo.Server.Protocol.csproj" />
+    <Project Path="src/Dfo.Server.Telemetry/Dfo.Server.Telemetry.csproj" />
     <Project Path="src/Dfo.Server.Utilities/Dfo.Server.Utilities.csproj" />
   </Folder>
   <Folder Name="/tools/">
@@ -27,5 +28,6 @@
     <Project Path="tests/Dfo.Server.Persistence.Tests/Dfo.Server.Persistence.Tests.csproj" />
     <Project Path="tests/Dfo.Server.Networking.Tests/Dfo.Server.Networking.Tests.csproj" />
     <Project Path="tests/Dfo.Server.Protocol.Tests/Dfo.Server.Protocol.Tests.csproj" />
+    <Project Path="tests/Dfo.Server.Telemetry.Tests/Dfo.Server.Telemetry.Tests.csproj" />
   </Folder>
 </Solution>

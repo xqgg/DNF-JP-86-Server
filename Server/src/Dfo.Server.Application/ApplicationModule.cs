@@ -207,6 +207,7 @@ public sealed class ApplicationModule : IServerModule
         services.AddHttpOperationCommands();
         services.AddNetworkMessageDispatching();
         services.AddNotificationDispatching();
+        services.TryAddSingleton<Dfo.Server.Abstractions.Telemetry.ITelemetrySessionContextResolver, Dfo.Server.Application.Telemetry.TelemetrySessionContextResolver>();
         AddContentWarmups(services);
     }
 

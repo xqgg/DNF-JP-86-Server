@@ -24,7 +24,7 @@ public sealed class RequiredDependencyArchitectureTests
     private static readonly HashSet<string> ServiceAssemblies = new(StringComparer.Ordinal)
     {
         "Dfo.Server.Abstractions", "Dfo.Server.Application", "Dfo.Server.Infrastructure", "Dfo.Server.Persistence",
-        "Dfo.Server.Networking", "Dfo.Server.Protocol", "Dfo.Server.HttpApi", "Dfo.Server.GmWeb", "Dfo.Server.GameServer",
+        "Dfo.Server.Networking", "Dfo.Server.Protocol", "Dfo.Server.Telemetry", "Dfo.Server.HttpApi", "Dfo.Server.GmWeb", "Dfo.Server.GameServer",
         "Dfo.Server.Host",
     };
 
@@ -77,7 +77,7 @@ public sealed class RequiredDependencyArchitectureTests
         using var composed = ProductionComposition.Build();
         var built = composed.Built().Select(x => x.Assembly.GetName().Name).ToHashSet();
         Assert.All(new[] { "Dfo.Server.Application", "Dfo.Server.Persistence", "Dfo.Server.Infrastructure", "Dfo.Server.Protocol",
-            "Dfo.Server.Networking", "Dfo.Server.HttpApi", "Dfo.Server.GmWeb", "Dfo.Server.GameServer" }, name => Assert.Contains(name, built));
+            "Dfo.Server.Telemetry", "Dfo.Server.Networking", "Dfo.Server.HttpApi", "Dfo.Server.GmWeb", "Dfo.Server.GameServer" }, name => Assert.Contains(name, built));
         // Registered only through a factory: found by building it, not by reading the descriptor.
         Assert.Contains(composed.Built(), x => x.Name == "SqliteItemDomainStore");
     }

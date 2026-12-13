@@ -64,14 +64,6 @@ internal static class GameProtocol
 
     public const ushort GetUserInfoType = 0x0008;
 
-    public const ushort ClientSpecStatisticType = 0x00AB;
-
-    public const ushort ClientHardwareDetailType = 0x01DD;
-
-    public const ushort ClientSpecProfileType = 0x00C2;
-
-    public const ushort SessionMetricsType = 0x00FA;
-
     public const ushort TaggedIdReportType = 0x008F;
 
     public const ushort RosterFollowUpType = 0x02A8;
@@ -116,8 +108,6 @@ internal static class GameProtocol
 
     public const ushort PartyRealtimeNotificationType = 0x0099;
 
-    public const ushort CeraQueryType = 0x003F;
-
     public const ushort SetUserPositionType = 0x0023;
 
     public const ushort SetUserAreaType = 0x0024;
@@ -130,8 +120,6 @@ internal static class GameProtocol
     public const ushort InformNoticeSecondType = 0x01F8;
 
     public const ushort SecurityStatusType = 0x0252;
-
-    public const ushort RuntimeTingStatisticType = 0x02B3;
 
     public const ushort EnterSelectDungeonType = 0x000F;
 
@@ -272,32 +260,12 @@ internal static class GameProtocol
     /// <summary>The tutorial's own level grant, asked and answered under one type.</summary>
     public const ushort TutorialLevelUpType = 0x01E4;
 
-    /// <summary>The types the reference server answers with nothing. See Game/UnansweredReports.</summary>
+    /// <summary>CMD 0x0026 <c>USE_SKILL</c>: handled by PvP daily mission and awakening challenge tracking.</summary>
     public const ushort UseSkillType = 0x0026;
-
-    public const ushort SyncItemSpaceType = 0x035C;
 
     public const ushort DecreaseDurabilityType = 0x0030;
 
-    public const ushort OverflowInfoType = 0x00D9;
-
-    public const ushort LogDomainConnectType = 0x04F1;
-
-    public const ushort LogConnectProcessType = 0x04D7;
-
-    public const ushort CharacterStatisticType = 0x007B;
-
     public const ushort FarmEventActionType = 0x02BE;
-
-    public const ushort PiType = 0x011B;
-
-    public const ushort RequestIgaVersionType = 0x039D;
-
-    public const ushort FpsPerformanceStatisticType = 0x02EF;
-
-    public const ushort FrameLagPerDungeonType = 0x045C;
-
-    public const ushort LagStatisticsType = 0x0117;
 
     /// <summary>Leaving the dungeon, asked and answered under one type.</summary>
     public const ushort GiveUpGameType = 0x002A;

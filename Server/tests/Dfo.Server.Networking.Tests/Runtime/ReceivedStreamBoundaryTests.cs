@@ -3,6 +3,7 @@ using System.Net;
 using System.Reflection;
 using Dfo.Server.Abstractions.Execution;
 using Dfo.Server.Abstractions.Networking;
+using Dfo.Server.Abstractions.Telemetry;
 using Dfo.Server.Application.Execution;
 using Dfo.Server.Data.Networking;
 using Dfo.Server.Networking.Framing;
@@ -29,7 +30,8 @@ public sealed class ReceivedStreamBoundaryTests
         var dispatcher = new RecordingDispatcher();
         var services = new ServiceCollection().AddSingleton<GameDecoder>().BuildServiceProvider();
         var plugin = new GameNetworkPlugin(connections, null!, dispatcher,
-            new GameMessageDecoderRegistry([new GameMessageDecoderRegistration(1, 0x0003, typeof(GameDecoder))], services),
+            new GameMessageDecoderRegistry([new GameMessageDecoderRegistration(1, 0x0003, typeof(GameDecoder))], [], services),
+            new NoOpGameTelemetryIngress(),
             NullLogger<GameNetworkPlugin>.Instance);
         var frame = new GameClientFrameRequestInfo();
         var header = new byte[GameClientFrameRequestInfo.HeaderLength];

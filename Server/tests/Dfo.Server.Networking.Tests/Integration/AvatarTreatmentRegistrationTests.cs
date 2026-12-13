@@ -21,7 +21,7 @@ public sealed class AvatarTreatmentRegistrationTests
         using var provider = services.BuildServiceProvider();
         var registrations = provider.GetServices<GameMessageDecoderRegistration>()
             .Where(registration => registration.Selector == 1 && registration.Type == type);
-        var decoder = new GameMessageDecoderRegistry(registrations, provider).Find(1, type);
+        var decoder = new GameMessageDecoderRegistry(registrations, [], provider).Find(1, type);
 
         Assert.NotNull(decoder);
         var message = decoder.Decode(GameMessageMetadata.Empty, Convert.FromHexString(hex));

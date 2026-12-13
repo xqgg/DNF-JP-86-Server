@@ -82,6 +82,8 @@ public sealed class CommandHandlerArchitectureTests
                 "仅登记公开强化房间与城镇受众的投影，状态推进与资产事务由所属领域和命令持有。",
             [typeof(IPartyService)] =
                 "队伍聚合的权威边界按领域语言明确命名为 PartyService；用户要求该名称不追加 Domain 后缀。",
+            [typeof(Dfo.Server.Abstractions.Telemetry.ITelemetryCollector)] =
+                "环境非阻塞遥测采集口：允许需发送协议回包的命令处理器（如 0x0252 SECURITY_STATUS）投递遥测样本，不涉及游戏状态、事务、发件箱或命令派发。",
         };
 
     private interface IPretendLifecycleDispatch;
@@ -235,6 +237,8 @@ public sealed class CommandHandlerArchitectureTests
     [InlineData(typeof(IEnumerable<Dfo.Server.Protocol.Game.UseStackable.IStackableUseOutcomeFrames>))]
     [InlineData(typeof(Dfo.Server.Protocol.Game.QuestClearCoupon.IQuestClearCouponAction))]
     [InlineData(typeof(IEnumerable<Dfo.Server.Protocol.Game.QuestClearCoupon.IQuestClearCouponAction>))]
+    [InlineData(typeof(Dfo.Server.Abstractions.Telemetry.IGameTelemetryIngress))]
+    [InlineData(typeof(Dfo.Server.Abstractions.Telemetry.ITelemetryQueryService))]
     public void ATypeOutsideTheVocabularyIsRefused(Type type) => Assert.False(IsPermitted(type));
 
     [Theory]
@@ -261,6 +265,7 @@ public sealed class CommandHandlerArchitectureTests
     [InlineData(typeof(Dfo.Server.Abstractions.DomainEvents.ICommandProjections))]
     [InlineData(typeof(Dfo.Server.Protocol.Game.IGameCommandOutbox))]
     [InlineData(typeof(Dfo.Server.Abstractions.Execution.IOutboundOrdering))]
+    [InlineData(typeof(Dfo.Server.Abstractions.Telemetry.ITelemetryCollector))]
     [InlineData(typeof(Microsoft.Extensions.Logging.ILogger<CommandHandlerArchitectureTests>))]
     public void ADomainShapeOrANamedExemptionIsPermitted(Type type) => Assert.True(IsPermitted(type));
 

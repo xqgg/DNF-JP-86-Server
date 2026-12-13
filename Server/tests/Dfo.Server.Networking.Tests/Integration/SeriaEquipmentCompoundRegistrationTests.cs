@@ -18,7 +18,7 @@ public sealed class SeriaEquipmentCompoundRegistrationTests
         new ProtocolModule().ConfigureServices(services, configuration);
         using var provider = services.BuildServiceProvider();
         var registrations = provider.GetServices<GameMessageDecoderRegistration>().Where(x => x.Selector == 1 && x.Type == 0x0197);
-        var decoder = new GameMessageDecoderRegistry(registrations, provider).Find(1, 0x0197);
+        var decoder = new GameMessageDecoderRegistry(registrations, [], provider).Find(1, 0x0197);
         Assert.NotNull(decoder);
         var message = decoder.Decode(GameMessageMetadata.Empty, Convert.FromHexString("090001000700"));
         Assert.NotNull(message);

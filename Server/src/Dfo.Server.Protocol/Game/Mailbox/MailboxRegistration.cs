@@ -5,7 +5,6 @@ using Dfo.Server.Application.Dispatching;
 using Dfo.Server.Application.Notifications;
 using Dfo.Server.Data.Networking;
 using Dfo.Server.Protocol.Game;
-using Dfo.Server.Protocol.Game.ClientHardwareDetail;
 using Dfo.Server.Protocol.Game.AvatarCompound;
 using Microsoft.Extensions.DependencyInjection;
 using Dfo.Server.Protocol.Game.SelectCharacter.Entry;

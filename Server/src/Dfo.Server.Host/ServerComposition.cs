@@ -5,6 +5,7 @@ using Dfo.Server.Host.Modules;
 using Dfo.Server.HttpApi;
 using Dfo.Server.Infrastructure;
 using Dfo.Server.Persistence;
+using Dfo.Server.Telemetry;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.Hosting;
 
@@ -24,7 +25,7 @@ internal static class ServerComposition
                 options.ValidateOnBuild = true;
                 options.ValidateScopes = true;
             })
-            .AddServerModules(new InfrastructureModule(), new PersistenceModule(), new ApplicationModule())
+            .AddServerModules(new InfrastructureModule(), new PersistenceModule(), new ApplicationModule(), new TelemetryModule())
             .ConfigureGameServer()
             .ConfigureHttpApi(configuration, new GmWebModule(configuration));
 }

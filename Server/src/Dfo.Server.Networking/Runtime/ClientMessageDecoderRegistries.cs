@@ -1,4 +1,5 @@
 using Dfo.Server.Abstractions.Networking;
+using Dfo.Server.Abstractions.Telemetry;
 using Microsoft.Extensions.DependencyInjection;
 
 namespace Dfo.Server.Networking.Runtime;
@@ -10,8 +11,8 @@ namespace Dfo.Server.Networking.Runtime;
 /// Unlike the message handler registry there is no completeness check to run here: the wire key
 /// space is open, because the client picks the bytes. An unregistered key is an ordinary fact
 /// about traffic, not a configuration error, so lookup reports a miss and the caller logs the
-/// frame and drops it. Duplicate registration is the only thing that can be wrong at startup,
-/// and it is.
+/// frame and drops it. Duplicate registration (or overlapping a standalone telemetry wire key) is
+/// the only thing that can be wrong at startup, and it is.
 /// </remarks>
 internal sealed class GameMessageDecoderRegistry
 {
@@ -19,9 +20,11 @@ internal sealed class GameMessageDecoderRegistry
 
     public GameMessageDecoderRegistry(
         IEnumerable<GameMessageDecoderRegistration> registrations,
+        IEnumerable<TelemetryRouteRegistration> telemetryRoutes,
         IServiceProvider provider)
     {
         ArgumentNullException.ThrowIfNull(registrations);
+        ArgumentNullException.ThrowIfNull(telemetryRoutes);
         ArgumentNullException.ThrowIfNull(provider);
         var registrationList = registrations.ToArray();
         var duplicate = registrationList
@@ -33,6 +36,17 @@ internal sealed class GameMessageDecoderRegistry
             throw new InvalidOperationException(
                 $"Game wire key 0x{duplicate.Key.Selector:X2}/0x{duplicate.Key.Type:X4} " +
                 "was registered more than once.");
+        }
+
+        var telemetryKeys = telemetryRoutes
+            .Select(route => (route.Selector, route.Type))
+            .ToHashSet();
+        var overlap = registrationList.FirstOrDefault(item => telemetryKeys.Contains((item.Selector, item.Type)));
+        if (overlap is not null)
+        {
+            throw new InvalidOperationException(
+                $"Game wire key 0x{overlap.Selector:X2}/0x{overlap.Type:X4} was registered in both " +
+                "the gameplay decoder registry and the telemetry route table.");
         }
 
         decoders = registrationList.ToDictionary(

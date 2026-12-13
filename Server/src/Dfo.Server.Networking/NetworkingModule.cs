@@ -2,6 +2,7 @@ using System.Net;
 using Dfo.Server.Abstractions;
 using Dfo.Server.Abstractions.Execution;
 using Dfo.Server.Abstractions.Networking;
+using Dfo.Server.Abstractions.Telemetry;
 using Dfo.Server.Networking.Configuration;
 using Dfo.Server.Networking.Framing;
 using Dfo.Server.Networking.Outbound;
@@ -63,6 +64,7 @@ public sealed class NetworkingModule : IServerModule
         services.TryAddSingleton<IOutboundTransport, TouchSocketOutboundTransport>();
         services.TryAddSingleton<IOutboundMessageEncoder, RegistryOutboundEncoder>();
         services.TryAddSingleton<IOutboundSender, OutboundSender>();
+        services.TryAddSingleton<IGameTelemetryIngress, NoOpGameTelemetryIngress>();
         services.TryAddSingleton<ChannelNetworkPlugin>();
         services.TryAddSingleton<GameNetworkPlugin>();
         services.TryAddSingleton<GameMessageDecoderRegistry>();

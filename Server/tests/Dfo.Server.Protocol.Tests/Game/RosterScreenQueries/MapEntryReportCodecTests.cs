@@ -5,7 +5,8 @@ using Dfo.Server.Protocol.Game.MapEntryReports;
 namespace Dfo.Server.Protocol.Tests.Game.RosterScreenQueries;
 
 /// <summary>
-/// The remaining map-entry reports, each pinned by the body the client actually sent on 2026-08-17.
+/// The map-entry reports that remain in the protocol slice, pinned by the 2026-08-17 captures.
+/// One-way CERA (0x003F) and STATICS_RUNTIME_TING (0x02B3) are covered in <c>Dfo.Server.Telemetry.Tests</c>.
 /// </summary>
 [Trait("Category", "Unit")]
 public sealed class MapEntryReportCodecTests
@@ -22,14 +23,6 @@ public sealed class MapEntryReportCodecTests
     }
 
     [Fact]
-    public void Cera_CarriesNoBody()
-    {
-        Assert.NotNull(new CeraQueryDecoder().Decode(GameMessageMetadata.Empty, []));
-        Assert.Throws<InvalidDataException>(
-            () => new CeraQueryDecoder().Decode(GameMessageMetadata.Empty, [0x00]));
-    }
-
-    [Fact]
     public void SecurityStatus_AcceptsEightBytesEvenThoughTheCensusSaysTwelve()
     {
         // The static census reports "at least 12" for this type; the capture is eight. A decoder
@@ -38,14 +31,5 @@ public sealed class MapEntryReportCodecTests
             .Decode(GameMessageMetadata.Empty, Hex("0F0000007F000001"))!;
 
         Assert.Equal(8, request.Body.Length);
-    }
-
-    [Fact]
-    public void RuntimeTingStatistic_ReadsItsSingleByte()
-    {
-        var request = (RuntimeTingStatisticReport)new RuntimeTingStatisticDecoder()
-            .Decode(GameMessageMetadata.Empty, [0x00])!;
-
-        Assert.Equal(0, request.Value);
     }
 }

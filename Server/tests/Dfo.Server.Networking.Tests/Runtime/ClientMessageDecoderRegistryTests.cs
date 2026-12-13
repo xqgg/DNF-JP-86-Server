@@ -1,5 +1,7 @@
 using Dfo.Server.Abstractions.Networking;
+using Dfo.Server.Abstractions.Telemetry;
 using Dfo.Server.Data.Networking;
+using Dfo.Server.Data.Telemetry;
 using Dfo.Server.Networking.Runtime;
 using Microsoft.Extensions.DependencyInjection;
 
@@ -40,6 +42,20 @@ public sealed class ClientMessageDecoderRegistryTests
         }));
 
         Assert.Contains("0x01/0x1234", exception.Message, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public void GameRegistry_RejectsAWireKeyRegisteredInBothDecodersAndTelemetryRoutes()
+    {
+        var exception = Assert.Throws<InvalidOperationException>(() => BuildGameRegistry(services =>
+        {
+            services.AddGameMessageDecoder<StubGameDecoder>(0x01, 0x00AB, ClientMessageType.GameClientSpecStatistic);
+            services.AddSingleton(TelemetryRouteRegistration.ForGameMessage(
+                ClientMessageType.GameClientSpecStatistic, TelemetryCategory.Hardware));
+        }));
+
+        Assert.Contains("0x01/0x00AB", exception.Message, StringComparison.Ordinal);
+        Assert.Contains("telemetry", exception.Message, StringComparison.OrdinalIgnoreCase);
     }
 
     [Fact]
