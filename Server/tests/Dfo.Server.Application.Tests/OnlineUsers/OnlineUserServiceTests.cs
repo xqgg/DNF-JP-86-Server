@@ -33,6 +33,35 @@ namespace Dfo.Server.Application.Tests.OnlineUsers;
 public sealed class UserServiceTests
 {
     [Fact]
+    public async Task Relay_grants_require_the_authenticated_game_session_listener_and_source()
+    {
+        await TestGameplay.RunAsync(async () =>
+        {
+            var service = CreateService(new AccountId(703));
+            var address = System.Net.IPAddress.Parse("203.0.113.9");
+            var connection = new NetworkConnectionContext(new("relay:reused"), NetworkEndpointKind.Game, 10011, address);
+            var user = service.RegisterConnection(connection);
+            var instance = Guid.NewGuid();
+            var state = service.State;
+            Assert.Null(state.IssueRelayIdentity(user.SessionIdentity, instance));
+            await service.AuthenticateForTestAsync(user.OnlineUserId);
+            var identity = Assert.IsType<int>(state.IssueRelayIdentity(user.SessionIdentity, instance));
+            Assert.Equal(identity, state.IssueRelayIdentity(user.SessionIdentity, instance));
+            Assert.Equal(user.SessionIdentity, state.ResolveRelayIdentity(identity, instance, address.MapToIPv6()));
+            Assert.Null(state.ResolveRelayIdentity(identity, instance, System.Net.IPAddress.Loopback));
+            Assert.Null(state.ResolveRelayIdentity(identity, Guid.NewGuid(), address));
+            Assert.True(service.TryDisconnectConnection(connection.ConnectionId));
+            var replacement = service.RegisterConnection(connection);
+            await service.AuthenticateForTestAsync(replacement.OnlineUserId);
+            Assert.Null(state.ResolveRelayIdentity(identity, instance, address));
+            Assert.Null(state.IssueRelayIdentity(user.SessionIdentity, instance));
+            var next = Assert.IsType<int>(state.IssueRelayIdentity(replacement.SessionIdentity, instance));
+            Assert.False(service.TryDisconnect(user.OnlineUserId, connection.ConnectionId, user.Generation));
+            Assert.Equal(replacement.SessionIdentity, state.ResolveRelayIdentity(next, instance, address));
+        });
+    }
+
+    [Fact]
     public async Task Reports_are_separate_from_the_peer_approved_for_publication()
     {
         await TestGameplay.RunAsync(async () =>

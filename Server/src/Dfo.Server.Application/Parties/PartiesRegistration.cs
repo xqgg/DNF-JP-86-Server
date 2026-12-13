@@ -1,5 +1,6 @@
 using Dfo.Server.Abstractions.Characters;
 using Dfo.Server.Abstractions.Parties;
+using Dfo.Server.Abstractions.Networking;
 using Dfo.Server.Abstractions.World;
 using Dfo.Server.Application.Characters;
 using Dfo.Server.Application.Commands;
@@ -22,6 +23,9 @@ internal static class PartiesRegistration
         services.TryAddSingleton<IPartyModeRuleService, PartyModeRuleService>();
         services.TryAddSingleton<IPartyMemberSessionEndpointSource,
             PartyMemberSessionEndpointSource>();
+        services.TryAddSingleton<PartyRelayAccess>();
+        services.TryAddSingleton<IPartyRelayAccess>(provider => provider.GetRequiredService<PartyRelayAccess>());
+        services.TryAddSingleton<IPartyRelayLoginDomainService>(provider => provider.GetRequiredService<PartyRelayAccess>());
         services.TryAddSingleton<PartyService>();
         services.TryAddSingleton<IPartyService>(provider =>
             provider.GetRequiredService<PartyService>());

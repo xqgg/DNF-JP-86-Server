@@ -89,7 +89,7 @@ updated: 2026-12-13
   - 进程内队伍聚合真源（`PartyService`）：稳定领域标识 `PartyKey`、物理槽位分配与空槽复用、队长权限与接任、30 秒成对邀请/申请状态、深渊/远古门关注度累计以及团本小队租约（`IPartyLeaseService`）。
   - 协议侧队伍投影与防乱序机制：`PartyClientIdRegistry`（线级 `PartyId` 分配与回收）、`PartyProjectionStreamRegistry`（按代际串行化的 revision/tombstone 投递门）、`PartyTownProjectionDelivery`（同城可见观察者的主目录派生投影）。
   - 光环组队传送（`AuraPartyTeleportDomainService`）的 10 秒全员确认窗口与发起人内存冷却管理。
-  - P2P 前置基础设施：`A21UdpDiscoveryService`（UDP `12311/12312` NAT 探测响应）、`0x0002` 端点采集与 `NOTI 0x000B` / `NOTI 0x001A` 端点与主机槽位发布。
+  - P2P 前置基础设施：`A21UdpDiscoveryService`（UDP `12311/12312` NAT 探测响应）、`0x0002` 端点采集与 `NOTI 0x000B` / `NOTI 0x001A` 端点与主机槽位发布，可选的原生 TCP 组队中继候选。
 - **不负责（相邻域边界）**：
   - 副本准入、迷宫构建、房间 Cell 运行时、清场结算与疲劳扣除归 [地下城与副本域](../dungeon/README.md)；副本仅绑定 `PartyKey` 与入场冻结名单，运行中队伍不增员。
   - 掉落池、地面物归属与翻牌奖励发放事务归 [掉落与翻牌域](../drops/README.md)；本域只提供成员槽位与参与名册。

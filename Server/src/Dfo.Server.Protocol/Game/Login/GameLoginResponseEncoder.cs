@@ -19,13 +19,13 @@ internal sealed class GameLoginResponseEncoder : GameCmdMessageEncoder<GameLogin
                 "The observed Game LOGIN protocol has no failure body yet.");
 
     /// <summary>
-    /// Five leading bytes, a raw 4-byte port, a length-prefixed host string, two u32, then a
+    /// Five leading bytes, a 4-byte relay identity or legacy value, a length-prefixed host string, two u32, then a
     /// twenty-four byte tail.
     /// </summary>
     /// <remarks>
     /// The A12 client took four leading bytes here, and a fifth pushed every later field along
     /// until it read the host length as 0x00000900 and configured no endpoint at all. A21 takes
-    /// five: its own server sends <c>01 14 00 01 00</c> before the port, and reports twenty where
+    /// five: its own server sends <c>01 14 00 01 00</c> before the identity, and reports twenty where
     /// A12 reported eighteen.
     ///
     /// This one is worth being explicit about: the A21 client <em>accepted</em> the four-byte
@@ -53,7 +53,7 @@ internal sealed class GameLoginResponseEncoder : GameCmdMessageEncoder<GameLogin
         body[2] = 0x00;
         body[3] = message.Environment;
         body[4] = 0x00;
-        BinaryPrimitives.WriteInt32LittleEndian(body.AsSpan(5, 4), message.ConnectionPort);
+        BinaryPrimitives.WriteInt32LittleEndian(body.AsSpan(5, 4), message.RelayIdentity ?? message.ConnectionPort);
         BinaryPrimitives.WriteInt32LittleEndian(body.AsSpan(9, 4), endpointHost.Length);
         endpointHost.CopyTo(body, 13);
         var offset = 13 + endpointHost.Length;

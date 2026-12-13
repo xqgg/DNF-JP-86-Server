@@ -10,6 +10,7 @@ using Dfo.Server.Networking.Runtime;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.DependencyInjection.Extensions;
+using Microsoft.Extensions.Logging;
 using TouchSocket.Core;
 using TouchSocket.Hosting;
 using TouchSocket.Sockets;
@@ -89,6 +90,14 @@ public sealed class NetworkingModule : IServerModule
             .SetListenIPHosts(options.GamePorts.Select(port => new IPHost(options.TcpBindAddress, port)).ToArray())
             .SetSingleStreamDataHandlingAdapter(() => new GameClientFrameDataHandlingAdapter())
             .ConfigurePlugins(plugins => plugins.Add<GameNetworkPlugin>())));
+
+        if (bool.TryParse(section["PartyRelayEnabled"], out var relayEnabled) && relayEnabled)
+        {
+            _ = int.TryParse(configuration["GameLogin:EndpointPortA"], out var relayPort);
+            services.AddHostedService(provider => new A21PartyRelayService(options.TcpBindAddress, relayPort,
+                provider.GetRequiredService<IPartyRelayAccess>(),
+                provider.GetRequiredService<ILogger<A21PartyRelayService>>()));
+        }
 
         if (options.UdpDiscoveryEnabled)
         {

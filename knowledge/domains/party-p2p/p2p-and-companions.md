@@ -5,6 +5,7 @@ layer: domain
 domain: party-p2p
 status: active
 protocols:
+  - CMD-0x0001
   - 0x0002
   - 0x000D
   - 0x0027
@@ -20,6 +21,10 @@ protocols:
 code_roots:
   - Server/src/Dfo.Server.Data/Networking/A21UdpDiscoveryProtocol.cs
   - Server/src/Dfo.Server.Networking/Runtime/A21UdpDiscoveryService.cs
+  - Server/src/Dfo.Server.Networking/Runtime/A21PartyRelayService.cs
+  - Server/src/Dfo.Server.Application/Users/SessionEndpointPolicy.cs
+  - Server/src/Dfo.Server.Application/Parties/PartyRelayAccess.cs
+  - Server/src/Dfo.Server.Protocol/Game/Login/GameLoginCommand.cs
   - Server/src/Dfo.Server.Application/Parties/PartyMemberSessionEndpointSource.cs
   - Server/src/Dfo.Server.Protocol/Game/Party/PartyProtocolCommands.cs
   - Server/src/Dfo.Server.Protocol/Game/Party/PartyCommandSlice.cs
@@ -27,6 +32,7 @@ code_roots:
   - Server/src/Dfo.Server.Application/Guilds/GuildVolunteerDomainService.cs
   - Server/src/Dfo.Server.Protocol/Game/GuildVolunteers
 evidence:
+  - Document/issue-673-p2p-static.md
   - eacd6d279731:Document/StoryPartyDungeon-20260914.md
   - Document/PartyStateAudit-20261016.md
   - E:/Project/DNF/Backups/docs-retired-202612/workspace-document-root/Document/A21-组队与P2P职责审计-20261130.md
@@ -59,7 +65,13 @@ updated: 2026-12-13
 - 原始报告、规范化 TCP 来源和允许发布的端点按 GameSessionIdentity 保存在同一条内存记录。未选角即可报告，退队保留，断线或顶号随在线身份移除。PartyService 只经当前在世界的会话查询发布值。决斗场和街头争霸共享同一读取边界。
 - 发布策略见 `SessionEndpointPolicy`。同机回环沿用非零动态端口、NAT 0 和 MTU 1500。其他连接要求端口非零、NAT 0–4 或 6、MTU 512/1024/1280/1472。默认仅允许与 TCP 来源相符的外网 IP，未获准的内网地址也填来源地址。精确匹配 `Networking:TrustedPeerRoutes` 的 TCP、内网、外网和端口才保留不同的候选。不同出口缺少授权、探测失败或参数无效时撤回旧发布值，沿用缺失占位。地址许可不证明 UDP 可达。
 - **端点变更补发**：当角色已在真实队伍中且收到新的 `0x0002` 导致端点变化时，服务端向全队补发一次 `NOTI 0x000B`，避免成员在进图前仍持有占位端点（客户端 `0x000B` 处理幂等，在 `addPeer` 建立 P2P 时生效）。
-- **跨网中继边界**：A21 登录应答可通告独立 UDP 中继地址（`setRelayServer`），但独立中继进程尚未实现（由 #298 跟踪）；当前仅同机直连经双端实机验证。
+
+### 1.3 原生路径 2 候选
+
+- [A21 登录与中继帧](../../../protocol/game/server-to-client/CMD-0x0001.md)记录字段证据和未验证部分。直连与中继均由客户端探测，建连期间可以尝试中继，较小编号的直连可优先。高延迟自动切中继仍无证据。
+- `A21PartyRelayService` 为 Game 组件内可独立配置的 TCP 服务，默认关闭。发现服务独立。中继不改写直连地址、不解析战斗业务。仅转发双方均在线、当前角色属于同一真实队伍的帧。每次发送前重查，退队不撤销仍然有效的 Game 端点。
+- `OnlineStateRegistry` 按登录会话和监听实例绑定临时标识，要求来源地址与 Game TCP 一致。身份撤销即不可路由，失效连接由网络层巡检回收。重启监听需要重新登录。没有数据库和历史统计。
+- [配置、脱敏关联和双端验收](../../../Document/tasks/p2p-endpoints-relay-673/acceptance.md)。既往同机直连实测不代表本次中继已通过 A21 验收。
 
 ---
 
