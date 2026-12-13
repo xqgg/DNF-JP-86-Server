@@ -581,7 +581,9 @@ public sealed class AntonConquestTests
             var session = store.SessionIn(accessor.Current!);
             var container = ContainerId.ForCharacter(characterId, InventoryContainerType.Main);
             var snapshot = ItemSnapshot.FromCore(StackableItemCore.Create(2, 3037, 1), true);
-            for (var slot = 9; slot <= 296; slot++)
+            // Fill QuickSlot (3..8) through AvatarEmblem (289..351) so equipment/material rewards
+            // that also allow quick-slot fallback deterministically overflow to mailbox.
+            for (var slot = 3; slot <= 351; slot++)
             {
                 if (await session.GetAsync(container, slot, default) is null)
                     await session.PutAsync(container, slot, await session.CreateAsync(snapshot, default), default);
