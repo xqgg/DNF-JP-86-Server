@@ -28,6 +28,8 @@ public sealed class TelemetryWireIsolationTests : IDisposable
         Path.GetTempPath(),
         "dfo-telemetry-wire-" + Guid.NewGuid().ToString("N"));
 
+    private readonly List<string> createdDatabases = [];
+
     public TelemetryWireIsolationTests()
     {
         Directory.CreateDirectory(tempDir);
@@ -35,7 +37,17 @@ public sealed class TelemetryWireIsolationTests : IDisposable
 
     public void Dispose()
     {
-        SqliteConnection.ClearAllPools();
+        foreach (var dbPath in createdDatabases)
+        {
+            using var conn = new SqliteConnection(new SqliteConnectionStringBuilder
+            {
+                DataSource = Path.GetFullPath(dbPath),
+                Mode = SqliteOpenMode.ReadWriteCreate,
+                Pooling = true,
+            }.ToString());
+            SqliteConnection.ClearPool(conn);
+        }
+
         try
         {
             if (Directory.Exists(tempDir))
@@ -49,10 +61,17 @@ public sealed class TelemetryWireIsolationTests : IDisposable
         }
     }
 
+    private string RegisterDb(string fileName)
+    {
+        var path = Path.Combine(tempDir, fileName);
+        createdDatabases.Add(path);
+        return path;
+    }
+
     [Fact]
     public async Task MalformedTelemetryFrame_BypassesGameplayAndDoesNotDropSession_WhileGameplayFramesStillDispatchWithPreservedOrdinal()
     {
-        var dbPath = Path.Combine(tempDir, "wire.db");
+        var dbPath = RegisterDb("wire.db");
         var options = new TelemetryOptions
         {
             DatabasePath = dbPath,
@@ -120,8 +139,12 @@ public sealed class TelemetryWireIsolationTests : IDisposable
 
         await worker.StopAsync(CancellationToken.None);
 
+        var health = query.GetHealth();
         var stored = await query.QueryEventsAsync(new TelemetryEventQuery { MessageTypeCode = 0x00C2 });
-        var failedEvent = Assert.Single(stored);
+        Assert.True(
+            stored.Count == 1,
+            $"Expected 1 persisted 0x00C2 event, got {stored.Count}. Health={health}");
+        var failedEvent = stored[0];
         Assert.Equal(TelemetryParseStatus.ParseFailed, failedEvent.ParseStatus);
         Assert.Equal("DEADBEEF", failedEvent.RawHex);
         Assert.Equal((ushort)10, failedEvent.Sequence);
@@ -130,7 +153,7 @@ public sealed class TelemetryWireIsolationTests : IDisposable
     [Fact]
     public async Task SecurityStatusHandler_StillSendsAckAndRecordsTelemetryIntoIsolatedDatabase()
     {
-        var dbPath = Path.Combine(tempDir, "security.db");
+        var dbPath = RegisterDb("security.db");
         var options = new TelemetryOptions
         {
             DatabasePath = dbPath,
@@ -182,8 +205,12 @@ public sealed class TelemetryWireIsolationTests : IDisposable
 
         await worker.StopAsync(CancellationToken.None);
 
+        var health = query.GetHealth();
         var stored = await query.QueryEventsAsync(new TelemetryEventQuery { MessageTypeCode = 0x0252 });
-        var secEvent = Assert.Single(stored);
+        Assert.True(
+            stored.Count == 1,
+            $"Expected 1 persisted 0x0252 event, got {stored.Count}. Health={health}");
+        var secEvent = stored[0];
         Assert.Equal(TelemetryParseStatus.Parsed, secEvent.ParseStatus);
         Assert.Equal("protocol:security-status", secEvent.SourceTag);
         Assert.Contains("ip=10.0.0.5", secEvent.Summary);

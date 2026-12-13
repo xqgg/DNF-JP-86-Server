@@ -65,10 +65,19 @@ internal static class TelemetryDatabaseSchema
     {
         using var pragma = connection.CreateCommand();
         pragma.CommandText = """
-            PRAGMA journal_mode = WAL;
-            PRAGMA synchronous = NORMAL;
             PRAGMA busy_timeout = 5000;
+            PRAGMA synchronous = NORMAL;
             PRAGMA temp_store = MEMORY;
+            """;
+        pragma.ExecuteNonQuery();
+    }
+
+    public static void EnableWalMode(SqliteConnection connection)
+    {
+        using var pragma = connection.CreateCommand();
+        pragma.CommandText = """
+            PRAGMA busy_timeout = 5000;
+            PRAGMA journal_mode = WAL;
             """;
         pragma.ExecuteNonQuery();
     }
@@ -95,6 +104,7 @@ internal static class TelemetryDatabaseSchema
             vacuum.ExecuteNonQuery();
         }
 
+        EnableWalMode(connection);
         ConfigureConnectionPragmas(connection);
 
         using var tx = connection.BeginTransaction();

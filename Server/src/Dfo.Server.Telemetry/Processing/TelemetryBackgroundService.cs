@@ -102,7 +102,9 @@ internal sealed class TelemetryBackgroundService : BackgroundService
 
                     if (batch.Count > 0)
                     {
-                        await ProcessAndPersistBatchAsync(batch, stoppingToken).ConfigureAwait(false);
+                        using var writeCts = new CancellationTokenSource(
+                            TimeSpan.FromMilliseconds(options.ShutdownDrainTimeoutMs));
+                        await ProcessAndPersistBatchAsync(batch, writeCts.Token).ConfigureAwait(false);
                         batch.Clear();
                     }
 

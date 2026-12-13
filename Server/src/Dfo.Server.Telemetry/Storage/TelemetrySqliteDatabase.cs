@@ -184,6 +184,7 @@ internal sealed class TelemetrySqliteDatabase
             var version = TelemetryDatabaseSchema.ReadUserVersion(connection);
             if (version == TelemetryDatabaseSchema.CurrentVersion)
             {
+                TelemetryDatabaseSchema.EnableWalMode(connection);
                 TelemetryDatabaseSchema.ConfigureConnectionPragmas(connection);
                 return;
             }

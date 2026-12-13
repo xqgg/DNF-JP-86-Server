@@ -25,6 +25,8 @@ public sealed class TelemetrySqliteStoreAndWorkerTests : IDisposable
         NetworkEndpointKind.Game,
         10011);
 
+    private readonly List<string> createdDatabases = [];
+
     public TelemetrySqliteStoreAndWorkerTests()
     {
         Directory.CreateDirectory(tempDir);
@@ -32,7 +34,11 @@ public sealed class TelemetrySqliteStoreAndWorkerTests : IDisposable
 
     public void Dispose()
     {
-        SqliteConnection.ClearAllPools();
+        foreach (var dbPath in createdDatabases)
+        {
+            ClearPoolFor(dbPath);
+        }
+
         try
         {
             if (Directory.Exists(tempDir))
@@ -46,10 +52,28 @@ public sealed class TelemetrySqliteStoreAndWorkerTests : IDisposable
         }
     }
 
+    private static void ClearPoolFor(string dbPath)
+    {
+        using var conn = new SqliteConnection(new SqliteConnectionStringBuilder
+        {
+            DataSource = Path.GetFullPath(dbPath),
+            Mode = SqliteOpenMode.ReadWriteCreate,
+            Pooling = true,
+        }.ToString());
+        SqliteConnection.ClearPool(conn);
+    }
+
+    private string RegisterDb(string fileName)
+    {
+        var path = Path.Combine(tempDir, fileName);
+        createdDatabases.Add(path);
+        return path;
+    }
+
     [Fact]
     public async Task Worker_PersistsParsedUnparsedParseFailedTruncatedAndRollups()
     {
-        var dbPath = Path.Combine(tempDir, "dfo-telemetry.db");
+        var dbPath = RegisterDb("dfo-telemetry.db");
         var fixedNow = new DateTimeOffset(2026, 8, 27, 14, 25, 0, TimeSpan.Zero);
         var clock = new FixedTimeProvider(fixedNow);
         var options = new TelemetryOptions
@@ -113,8 +137,11 @@ public sealed class TelemetrySqliteStoreAndWorkerTests : IDisposable
 
         Assert.True(File.Exists(dbPath));
 
+        var health = query.GetHealth();
         var allEvents = await query.QueryEventsAsync(new TelemetryEventQuery { Limit = 50 });
-        Assert.Equal(6, allEvents.Count); // 7 accepted minus 1 AggregateOnly
+        Assert.True(
+            allEvents.Count == 6,
+            $"Expected 6 persisted telemetry events, got {allEvents.Count}. Health={health}");
 
         var tingEvents = await query.QueryEventsAsync(new TelemetryEventQuery
         {
@@ -167,7 +194,6 @@ public sealed class TelemetrySqliteStoreAndWorkerTests : IDisposable
         });
         Assert.Equal(1, Assert.Single(ceraRollups).SampleCount);
 
-        var health = query.GetHealth();
         Assert.True(health.StorageAvailable);
         Assert.Equal(7, health.TotalAccepted);
         Assert.Equal(7, health.TotalProcessed);
@@ -182,7 +208,7 @@ public sealed class TelemetrySqliteStoreAndWorkerTests : IDisposable
     [Fact]
     public async Task Store_TtlCleanupDeletesOnlyExpiredRowsAndRollups()
     {
-        var dbPath = Path.Combine(tempDir, "ttl.db");
+        var dbPath = RegisterDb("ttl.db");
         var now = new DateTimeOffset(2026, 8, 27, 12, 0, 0, TimeSpan.Zero);
         var options = new TelemetryOptions { DatabasePath = dbPath };
         var database = new TelemetrySqliteDatabase(options, new FixedTimeProvider(now), NullLogger<TelemetrySqliteDatabase>.Instance);
@@ -231,15 +257,15 @@ public sealed class TelemetrySqliteStoreAndWorkerTests : IDisposable
     [Fact]
     public void Database_ArchivesAndRecreatesOnSchemaMismatchOrCorruption_AndDegradesWhenDisabled()
     {
-        var mismatchPath = Path.Combine(tempDir, "mismatch.db");
+        var mismatchPath = RegisterDb("mismatch.db");
         using (var conn = new SqliteConnection($"Data Source={mismatchPath}"))
         {
             conn.Open();
             using var cmd = conn.CreateCommand();
             cmd.CommandText = "CREATE TABLE legacy(x INT); PRAGMA user_version = 99;";
             cmd.ExecuteNonQuery();
+            SqliteConnection.ClearPool(conn);
         }
-        SqliteConnection.ClearAllPools();
 
         var clock = new FixedTimeProvider(new DateTimeOffset(2026, 8, 27, 10, 0, 0, TimeSpan.Zero));
         var noResetDb = new TelemetrySqliteDatabase(
@@ -259,7 +285,7 @@ public sealed class TelemetrySqliteStoreAndWorkerTests : IDisposable
         Assert.NotEmpty(Directory.GetFiles(tempDir, "mismatch.db.bak.*"));
 
         // Corrupt non-SQLite file recovery.
-        var corruptPath = Path.Combine(tempDir, "corrupt.db");
+        var corruptPath = RegisterDb("corrupt.db");
         File.WriteAllText(corruptPath, "definitely not a sqlite database header");
         var corruptDb = new TelemetrySqliteDatabase(
             new TelemetryOptions { DatabasePath = corruptPath, ResetOnSchemaMismatch = true },
