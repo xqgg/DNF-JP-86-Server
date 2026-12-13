@@ -315,6 +315,16 @@ public interface IDungeonStructureRuleService
     ValueTask<DungeonLayout> PrepareLayoutAsync(DungeonLayout layout, CancellationToken cancellationToken) =>
         ValueTask.FromResult(layout);
 
+    /// <summary>Resolve a run layout along with a structured refusal reason when no maze can be selected.</summary>
+    async ValueTask<DungeonLayoutResolution> ResolveWithReasonAsync(
+        int dungeonId, DungeonEntryFacts facts, int seed, CancellationToken cancellationToken)
+    {
+        var layout = await ResolveAsync(dungeonId, facts, seed, cancellationToken).ConfigureAwait(false);
+        return layout is not null
+            ? DungeonLayoutResolution.Resolved(layout)
+            : DungeonLayoutResolution.Refused(DungeonLayoutResolutionFailure.NotFound);
+    }
+
     /// <summary>Choose on first entry only. The domain instance retains the selected map on revisit.</summary>
     ValueTask<DungeonMapSelection> SelectMapAsync(
         DungeonLayout layout, MazeCell? from, MazeCell target, CancellationToken cancellationToken);
@@ -340,4 +350,12 @@ public readonly record struct DungeonMapSelection(int? MapId, DungeonMapSelectio
 {
     public static DungeonMapSelection Selected(int mapId) => new(mapId, null);
     public static DungeonMapSelection Refused(DungeonMapSelectionFailure failure) => new(null, failure);
+}
+
+public enum DungeonLayoutResolutionFailure { NotFound, SoloQuestRequired }
+
+public readonly record struct DungeonLayoutResolution(DungeonLayout? Layout, DungeonLayoutResolutionFailure? Failure)
+{
+    public static DungeonLayoutResolution Resolved(DungeonLayout layout) => new(layout, null);
+    public static DungeonLayoutResolution Refused(DungeonLayoutResolutionFailure failure) => new(null, failure);
 }

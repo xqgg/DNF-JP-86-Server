@@ -1,4 +1,5 @@
 using System.Collections.Immutable;
+using System.Globalization;
 using Dfo.Server.Abstractions.Activities;
 using Dfo.Server.Abstractions.Characters;
 using Dfo.Server.Abstractions.Content;
@@ -44,8 +45,10 @@ internal sealed class DungeonAdmissionDomainService(ICharacterDungeonDifficultyD
         }
         catch (InvalidDataException error) { return new(null, DungeonEntryAttempt.Refused(DungeonEntryFailure.ConfigurationInvalid, error.Message)); }
         if (options.RequireMinimumLevel && definition is null) return Refuse(DungeonEntryFailure.DungeonNotFound);
-        if (definition?.PartyLimit is { } partyLimit && context.Participants.Count > partyLimit
-            || definition?.ProhibitsPractice == true && (context.PracticeMode != 0 || context.Facts.IsPractice))
+        if (definition?.PartyLimit is { } partyLimit && context.Participants.Count > partyLimit)
+            return new(null, DungeonEntryAttempt.Refused(DungeonEntryFailure.PartyLimitExceeded,
+                partyLimit.ToString(CultureInfo.InvariantCulture)));
+        if (definition?.ProhibitsPractice == true && (context.PracticeMode != 0 || context.Facts.IsPractice))
             return Refuse(DungeonEntryFailure.MissingPrerequisite);
         var permits = ImmutableArray.CreateBuilder<IDungeonAdmissionPermit>();
         var eligible = new List<(DungeonRunParticipant Member, SelectedSessionIdentity? Selected)>();

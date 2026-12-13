@@ -78,11 +78,16 @@ internal sealed class DungeonVisitDomainService(
         };
         return await admission.ExecuteAsync(new(dungeonId, facts, 0, 0, participants), options, async (receipt, ct) =>
         {
-            DungeonLayout? layout;
-            try { layout = await layouts.ResolveAsync(dungeonId, facts, Random.Shared.Next(), ct).ConfigureAwait(false); }
+            DungeonLayoutResolution resolution;
+            try { resolution = await layouts.ResolveWithReasonAsync(dungeonId, facts, Random.Shared.Next(), ct).ConfigureAwait(false); }
             catch (InvalidDataException error) { return DungeonEntryAttempt.Refused(DungeonEntryFailure.ConfigurationInvalid, error.Message); }
-            if (layout is null)
-                return DungeonEntryAttempt.Refused(DungeonEntryFailure.DungeonNotFound);
+            if (resolution.Layout is not { } layout)
+            {
+                return DungeonEntryAttempt.Refused(
+                    resolution.Failure == DungeonLayoutResolutionFailure.SoloQuestRequired
+                        ? DungeonEntryFailure.SoloQuestRequired
+                        : DungeonEntryFailure.DungeonNotFound);
+            }
             (layout, var encounterParty) = await ancientGate.TrySelectVariantAsync(layout, facts, participants, Random.Shared.Next(), ct).ConfigureAwait(false);
             var attempt = await EnterGrantedPartyAsync(participants, layout, facts, receipt, ct).ConfigureAwait(false);
             if (encounterParty is { } expectedParty && attempt.Entry?.Change is { } change)

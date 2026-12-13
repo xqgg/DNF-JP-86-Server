@@ -7,6 +7,9 @@ internal static class GameServerNoticeModes
 {
     /// <summary>An A21 chat-box system line (category 0x1E).</summary>
     public const byte ChatLine = 2;
+
+    /// <summary>An A21 floating warning toast (handler 0x00D839F2 -> 0x00A486E0).</summary>
+    public const byte FloatingToast = 3;
 }
 
 internal sealed record GameServerNoticeMessage(string Text, byte Mode = 0) : IGameNotiMessage

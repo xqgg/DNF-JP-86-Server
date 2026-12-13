@@ -168,7 +168,8 @@ public sealed class DungeonVisitDomainServiceTests
             var result = await admission.PrepareAsync(new(3200,
                 DungeonEntryFacts.None with { Difficulty = DungeonDifficulty.Adventure }, 0, practice, members), new(), default);
             Assert.Null(result.Batch);
-            Assert.Equal(DungeonEntryFailure.MissingPrerequisite, result.Refusal!.Failure);
+            Assert.Equal(count > 3 ? DungeonEntryFailure.PartyLimitExceeded : DungeonEntryFailure.MissingPrerequisite,
+                result.Refusal!.Failure);
             Assert.Empty(fatigue.Spent);
         });
     }
@@ -793,6 +794,61 @@ public sealed class DungeonVisitDomainServiceTests
                 Assert.Equal(0, cells.CallCount);
                 Assert.Empty(fatigue.Spent);
             }
+        });
+    }
+
+    [SkippableFact]
+    public async Task Actual_fairy_forest_516_admits_quest_2359_through_both_directed_and_interactive_entry()
+    {
+        await TestGameplay.RunAsync(async () =>
+        {
+            Skip.IfNot(ContentArchive.Available, ContentArchive.SkipReason);
+            using var content = ContentArchive.CreateContentProvider();
+            const int dungeonId = 516;
+            var admissions = content.GetRequiredService<IDungeonAdmissionDefinitionSource>();
+            var questContent = new QuestContentRuleService(content.GetRequiredService<IQuestDefinitionSource>(),
+                content.GetRequiredService<IQuestParameterSource>());
+            var admissionRules = new DungeonAdmissionRuleService(admissions, questContent);
+            var definition = Assert.IsType<DungeonAdmissionDefinition>(await admissionRules.GetAsync(dungeonId, default));
+            Assert.Contains(2359, await admissionRules.OrdinaryOpeningQuestsAsync(definition, default));
+
+            DungeonRunParticipant[] solo = [new(new(41), new(49), 0, true)];
+            var runs = TestParties.Runs();
+            TestParties.EnsureEntryParty(runs, solo);
+            var cells = new RecordingCellFactory();
+            var fatigue = new TestFatigue();
+            var logs = new RecordingQuestLogs();
+            logs.Carried[49] = [new(0, 2359, 0)];
+            logs.Cleared[49] = [new(2358, 1)];
+            var character = new CurrentCharacterStub { Id = solo[0].CharacterId, Progress = new(70, 0) };
+            var characters = new CharacterDomainStub(_ => character);
+            var structures = new DungeonStructureRuleService(content.GetRequiredService<IDungeonDefinitionSource>(),
+                content.GetRequiredService<IDungeonMapDefinitionSource>(), content.GetRequiredService<IQuestDefinitionSource>());
+            var visits = DungeonVisitTestFactory.Create(structures, runs, new ImmediateSelection(), cells,
+                new MaximumDifficulty(DungeonDifficulty.Normal),
+                new DungeonDifficultyRuleService(admissions), fatigue, characters: characters,
+                admissionRules: admissionRules, quests: logs);
+
+            foreach (var intent in new[] { DungeonEntryIntent.Directed(dungeonId), DungeonEntryIntent.Interactive })
+            {
+                var facts = new DungeonEntryFacts(DungeonDifficulty.Normal, [2359], [2358], intent);
+                var attempt = await visits.TryEnterPartyAsync(solo, dungeonId, facts, default);
+                Assert.Null(attempt.Failure);
+                var entry = Assert.IsType<DungeonPartyEntry>(attempt.Entry);
+                Assert.Equal(0, entry.Layout.MazeIndex);
+                Assert.Equal(15335, entry.Layout.StartRoomMapId);
+                Assert.Equal(DungeonRunPurpose.Ordinary, entry.Layout.Purpose);
+                await runs.EndRunAsync(entry.Visits[solo[0].CharacterId].Run.RunId);
+            }
+
+            DungeonRunParticipant[] duo = [new(new(41), new(49), 0, true), new(new(42), new(50), 1, false)];
+            TestParties.EnsureEntryParty(runs, duo);
+            var duoRefusal = await visits.TryEnterPartyAsync(duo, 515,
+                new DungeonEntryFacts(DungeonDifficulty.Normal, [2356], [2350], DungeonEntryIntent.Directed(515))
+                { PartyMemberCount = 2 }, default);
+            Assert.Null(duoRefusal.Entry);
+            Assert.Equal(DungeonEntryFailure.PartyLimitExceeded, duoRefusal.Failure);
+            Assert.Equal("1", duoRefusal.Detail);
         });
     }
 

@@ -13,17 +13,19 @@ public sealed record DungeonAdmissionDefinition(int DungeonId, string ArchivePat
         d.MinimumRequiredLevel, d.ConsumesFatigue, d.SupportedDifficulties, d.HasStoryMode,
         d.RequiredItems, d.EventRequiredItems, d.ProhibitsPractice, d.PartyLimit)
     {
-        StoryMazeQuestIds = ReadStoryMazeQuestIds(d.HasStoryMode, d.QuestConnection, d.Mazes),
+        StoryMazeQuestIds = ReadStoryMazeQuestIds(d.HasStoryMode, d.QuestConnection, d.Mazes, d.StoryModeQuestIds),
     };
 
     private static IReadOnlyList<int> ReadStoryMazeQuestIds(bool hasStoryMode,
-        DungeonQuestConnection? dungeonConnection, IReadOnlyList<MazeDefinition> mazes)
+        DungeonQuestConnection? dungeonConnection, IReadOnlyList<MazeDefinition> mazes,
+        IReadOnlyList<int> storyModeQuestIds)
     {
         if (!hasStoryMode || dungeonConnection is not null || !mazes.Any(maze => maze.QuestConnection is null))
             return [];
 
         return mazes.Select(maze => maze.QuestConnection).OfType<DungeonQuestConnection>()
             .Select(connection => connection.QuestId)
+            .Concat(storyModeQuestIds)
             .Distinct().Order().ToArray();
     }
 }

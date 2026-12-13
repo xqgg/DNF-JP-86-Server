@@ -50,6 +50,8 @@ internal sealed class PvfDungeonDefinitionSource : IDungeonDefinitionSource, IDu
         internal static readonly PvfField<IReadOnlyList<int>> DesignatedDifficultyField = PvfField.Int32List("[designate dungeon difficulty]", optional: true);
         internal static readonly PvfField<int> DifficultyField = PvfField.Int32("[difficulty]", optional: true);
         internal static readonly PvfField<IReadOnlyList<PvfToken>> StoryModeField = PvfField.Tokens("[story mode]", optional: true);
+        internal static readonly PvfField<IReadOnlyList<PvfToken>> CloseStoryModeField = PvfField.Tokens("[/story mode]", optional: true);
+        internal static readonly PvfField<IReadOnlyList<PvfToken>> StoryModeQuestListField = PvfField.Tokens("[quest list]", optional: true);
         internal static readonly PvfField<IReadOnlyList<int>> RequiredItemsField = PvfField.Int32List("[required item]", optional: true);
         internal static readonly PvfField<IReadOnlyList<int>> EventRequiredItemsField = PvfField.Int32List("[event required item]", optional: true);
         internal static readonly PvfField<bool> SpiciesField = PvfField.Marker("[spicies dungeon]", optional: true);
@@ -162,6 +164,8 @@ internal sealed class PvfDungeonDefinitionSource : IDungeonDefinitionSource, IDu
         int? partyLimit = null;
         var prohibitsPractice = false;
         var hasStoryMode = false;
+        var inStoryMode = false;
+        var storyModeQuestIds = new List<int>();
         var namedMonsterCodes = ImmutableHashSet.CreateBuilder<int>();
         IReadOnlyList<int> championRates = [];
         IReadOnlyList<GiantDragonCard> giantDragonCards = [];
@@ -346,6 +350,19 @@ internal sealed class PvfDungeonDefinitionSource : IDungeonDefinitionSource, IDu
             else if (Fields.StoryModeField.Matches(section.Name))
             {
                 hasStoryMode = true;
+                inStoryMode = true;
+            }
+            else if (Fields.CloseStoryModeField.Matches(section.Name))
+            {
+                inStoryMode = false;
+            }
+            else if (inStoryMode && Fields.StoryModeQuestListField.Matches(section.Name))
+            {
+                foreach (var token in section.Values)
+                {
+                    if (token.Kind == PvfTokenKind.Int32 && token.Value > 0)
+                        storyModeQuestIds.Add(token.Value);
+                }
             }
             else if (Fields.RequiredItemsField.Matches(section.Name) || Fields.EventRequiredItemsField.Matches(section.Name))
             {
@@ -503,7 +520,7 @@ internal sealed class PvfDungeonDefinitionSource : IDungeonDefinitionSource, IDu
             supportedDifficulties, entryMode)
         { RecommendedLevels = document.Read(PvfField.Int32List("[recommended level]", optional: true)) ?? [], RequiredItems = requiredItems,
             EventRequiredItems = eventRequiredItems, IsSpiciesDungeon = isSpicies, PartyLimit = partyLimit, ProhibitsPractice = prohibitsPractice,
-            HasStoryMode = hasStoryMode, NoGiveupPenalty = noGiveupPenalty, NamedMonsterCodes = namedMonsterCodes.ToImmutable(),
+            HasStoryMode = hasStoryMode, StoryModeQuestIds = storyModeQuestIds.Distinct().Order().ToArray(), NoGiveupPenalty = noGiveupPenalty, NamedMonsterCodes = namedMonsterCodes.ToImmutable(),
             LinkedDungeon = PvfLinkedDungeonParser.Parse(document.Sections, archivePath), EntryOnlyFatigue = entryOnlyFatigue,
             GiantDragonClearCards = giantDragonCards,
             ChampionRates = championRates, IgnoresDefaultClear = ignoresDefaultClear,
