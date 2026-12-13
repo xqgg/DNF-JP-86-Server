@@ -1,5 +1,6 @@
 using Dfo.Server.Data.World;
 using Dfo.Server.Abstractions.Content;
+using Dfo.Server.Abstractions.Quests;
 using Dfo.Server.Data.Characters;
 
 namespace Dfo.Server.Abstractions.World;
@@ -30,6 +31,13 @@ public sealed record DungeonRoomVisit(
 /// <summary>A dungeon entered: the layout it was given, and its first room.</summary>
 public sealed record DungeonEntry(DungeonLayout Layout, DungeonRoomVisit Visit);
 
+/// <summary>A quest accepted for a participant during dungeon entry that must be acknowledged to the client.</summary>
+public sealed record DungeonEntryAcceptedQuest(
+    CharacterId CharacterId,
+    ushort QuestId,
+    uint InitialTrigger,
+    QuestProgressSnapshot? QuestProgress = null);
+
 /// <summary>One resolved layout and the participant-specific views of its shared first room.</summary>
 public sealed record DungeonPartyEntry(
     DungeonLayout Layout,
@@ -37,6 +45,7 @@ public sealed record DungeonPartyEntry(
     DungeonEntryChange? Change = null)
 {
     public IReadOnlyList<DungeonEntryInventoryChange> InventoryChanges { get; init; } = [];
+    public IReadOnlyList<DungeonEntryAcceptedQuest> AcceptedQuests { get; init; } = [];
 }
 
 public enum DungeonEntryFailure { DungeonNotFound, DifficultyNotUnlocked, InsufficientFatigue, AlreadyInDungeon,

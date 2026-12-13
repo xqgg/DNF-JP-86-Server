@@ -15,6 +15,7 @@ using Dfo.Server.Data.Parties;
 using Dfo.Server.Data.World;
 using Dfo.Server.Protocol.Game.DungeonSelection;
 using Dfo.Server.Protocol.Game.Dungeons;
+using Dfo.Server.Protocol.Game.QuestAcceptance;
 using Dfo.Server.Protocol.Game.StateSynchronization;
 using Dfo.Server.Protocol.Game.TownProjection;
 using Microsoft.Extensions.Logging;
@@ -211,6 +212,29 @@ internal sealed partial class DungeonEntryCoordinator
                     .ThenBy(value => value.Slot)
                     .ToArray();
                 var frames = new List<IGameServerMessage>();
+                foreach (var acceptedQuest in entered.AcceptedQuests.Where(x => x.CharacterId == receiver.Session.CharacterId))
+                {
+                    frames.Add(new AcceptQuestAcknowledgement(
+                        true,
+                        acceptedQuest.QuestId,
+                        acceptedQuest.InitialTrigger,
+                        [],
+                        0));
+                    if (acceptedQuest.QuestProgress is { } questProgress)
+                    {
+                        frames.Add(new AcceptedQuestProgressMessage(
+                            [.. questProgress.Quests.OrderBy(quest => quest.Slot)
+                                .Select(quest => new AcceptedQuestProgressState(
+                                    checked((ushort)quest.QuestId), unchecked((uint)quest.TriggerValue)))]));
+                    }
+                    logger.LogInformation(
+                        "Select dungeon {ConnectionId}: projecting party cycle quest acceptance character={CharacterId} quest={QuestId} initialTrigger={InitialTrigger} hasProgressSnapshot={HasProgress}",
+                        receiver.Session.ConnectionId,
+                        receiver.Session.CharacterId,
+                        acceptedQuest.QuestId,
+                        acceptedQuest.InitialTrigger,
+                        acceptedQuest.QuestProgress is not null);
+                }
                 // A21 projects the receiver first, then peers in stable party-slot order. Only
                 // peer USERINFO bodies receive the routing uid at +3; the self body keeps zero.
                 foreach (var source in receiverFirst)

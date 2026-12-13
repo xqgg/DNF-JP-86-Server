@@ -71,3 +71,15 @@
 4. 资格不符、满任务栏或疲劳不足时应拒绝整队入场，不丢失原任务，不留下本次失败补接的任务。
 
 已有其他循环任务时，需要先完成或自行放弃；自动替换不同循环任务及全部再次挑战行为不属于这次已验证范围。当前新增行为的完整 A21 双端验收仍待用户测试，自动化和静态分析不能替代这一结论。
+
+## 2026-12-13 修订（Issue #296：队员入场同步下发 `CMD 0x001F` 绑定循环看板）
+
+2026-10-18 的第 6 条仅向队员异步发送 `NOTI 0x023F` 导致实机中队员无循环任务看板、通关不主动发 `CMD 0x0022`、离场时又被客户端直接清理放弃（Issue #296）。
+
+- **ClientStatic / High**（同一 b1 镜像 `CA7ECA4E...`，ImageBase `0x00400000`）：
+  - `CMD 0x001F` 响应的 Circle 分支（RVA `0x00D387D0..0x00D3885B`）先调用 `CycleBoard_Bind`（RVA `0x0032FA50` / VA `0x0072FA50`，内部先清空旧绑定再写入新 `questId`），随后在 RVA `0x00D38844` 调用 `0x015E7810 -> 0x015E7500` 判断当前角色是否为队长；**非队长返回 0 并跳过 `Send0010`（RVA `0x02314860`）**，因此向队员下发 `CMD 0x001F` 成功应答不会触发二次入场。
+  - `0x00D38860` 的 `[esi+0x564] == 2` 为独立任务属性分支，与 Circle 分支无关；且 `CMD 0x001F` 对已持有同一 `questId` 会因 `QuestManager::AddQuest`（RVA `0x00A75E20`）返回空指针而在 `0x00D3865B` 崩溃。
+- **CurrentImplementation**：
+  - `CycleDungeonEntryDomainService.EnterAsync` 取消异步入队 `QuestProgressChanged`，改为仅对本次新补接成功的队员在 `DungeonPartyEntry.AcceptedQuests` 中返回 `DungeonEntryAcceptedQuest`（若任务含 `SeekingItems` 则在同事务内同步计算背包已有材料进度并附带 `QuestProgress` 快照）。
+  - `DungeonEntryCoordinator.EnterOrdinaryAsync` 在入场发包批次最前端（早于 `USERINFO`、`CMD 0x000F`、`NOTI 0x001C`/`0x001D`）为对应队员写入 `CMD 0x001F` 成功 ACK，有快照时紧随写入 `NOTI 0x023F`；已持有该任务的队员不重发 `CMD 0x001F`。
+- **RuntimeLog + ClientVerified（2026-12-13）**：双开 A21（队长 `Cycle296A` + 队员 `Cycle296B`）连续验证 3 轮组队循环（地下城 `193`/任务 `15090` 通关、地下城 `193`/任务 `15093` 连续再进通关、地下城 `191`/任务 `15086` 中途退图放弃）及 1 轮离队后单人循环。队员端在收到入场 `CMD 0x001F` 后 6–10ms 即上报 `0x01FB` 绑定对应任务 ID，无崩溃、无二次 `0x0010`；两轮通关均双端触发 `CMD 0x0022` 完成发奖（`exp=896643 items=1`），中途退图双端均干净触发 `CMD 0x0020` 放弃并解绑看板。

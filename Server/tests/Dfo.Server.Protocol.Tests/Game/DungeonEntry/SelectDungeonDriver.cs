@@ -39,8 +39,8 @@ internal static class SelectDungeonDriver
     IIllusionTowerDomainService? illusionTower = null,
     IllusionTowerProjectionDriver? illusionTowerProjection = null, ISaoTowerDomainService? sao = null,
     Dfo.Server.Abstractions.World.BossTower.IBossTowerDomainService? bossTower = null, BossTowerProjectionDriver? bossProjection = null,
-    IWeaknessDomainService? weakness = null) => new(characters,currentState,selectedSessions,currentViews,parties,runs,deliveryRegistry,entryIntents,visits,questLogs,fatigue,sender,connectionCloser,townAreaProjection,
-        entryProjection?.Commands, illusionTower,bossTower,sao,entryProjection?.Ordering,onlineUsers:entryProjection?.OnlineUsers, weakness:weakness);
+    IWeaknessDomainService? weakness = null, ICycleDungeonEntryDomainService? cycle = null) => new(characters,currentState,selectedSessions,currentViews,parties,runs,deliveryRegistry,entryIntents,visits,questLogs,fatigue,sender,connectionCloser,townAreaProjection,
+        entryProjection?.Commands, illusionTower,bossTower,sao,entryProjection?.Ordering,onlineUsers:entryProjection?.OnlineUsers, weakness:weakness, cycle:cycle);
 }
 internal sealed class EntryProjectionOptions
 {
