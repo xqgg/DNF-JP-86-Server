@@ -20,11 +20,12 @@ workspace:
 ## Success Condition Progress
 | SC | Requirement | Progress | Evidence | Remaining gap | Constraint |
 |---|---|---|---|---|---|
-| SC-1 至 SC-3 | 会话与发布 | in_progress | 单元与协议测试 | 隔离验收 | aligned |
-| SC-4 至 SC-6 | 中继 | not_started | 静态调查 | 实现与双端验收 | aligned |
+| SC-1 至 SC-3 | 会话与发布 | satisfied | [端点隔离结果](attempts/spec-001-session-endpoints/result.md) | A21 属于 SC-4/5 | aligned |
+| SC-4 至 SC-6 | 中继 | in_progress | 静态调查 | 实现与双端验收 | aligned |
 | SC-7、SC-8 | 关联和验收 | in_progress | 任务契约 | 验收说明及结果 | aligned |
 
 ## Spec Attempts
 | # | Attempt | TaskContract | Outcome | Affects | Result | Git result |
 |---:|---|---|---|---|---|---|
-| 1 | session-endpoints | [端点](attempts/spec-001-session-endpoints/TaskContract.md) | active | SC-1 至 SC-3、SC-7、SC-8 | | |
+| 1 | session-endpoints | [端点](attempts/spec-001-session-endpoints/TaskContract.md) | candidate | SC-1 至 SC-3、SC-7、SC-8 | [结果](attempts/spec-001-session-endpoints/result.md) | 51cf29f34 |
+| 2 | native-relay | [原生中继](attempts/spec-002-native-relay/TaskContract.md) | active | SC-4 至 SC-8 | | |
