@@ -24,6 +24,28 @@ internal sealed class DungeonStructureRuleService(IDungeonDefinitionSource dunge
     public ValueTask<DungeonDefinition?> GetDefinitionAsync(int dungeonId, CancellationToken cancellationToken) =>
         dungeons.GetAsync(dungeonId, cancellationToken);
 
+    public async ValueTask<bool> IsBlockedBySoloQuestAsync(int dungeonId, DungeonEntryFacts facts,
+        CancellationToken cancellationToken)
+    {
+        ArgumentNullException.ThrowIfNull(facts);
+        if (facts.PartyMemberCount <= 1 || facts.RequiredMazeIndex is not null
+            || facts.Intent.Kind != DungeonEntryIntentKind.Directed || facts.Intent.DirectedDungeonId != dungeonId)
+            return false;
+        var definition = await dungeons.GetAsync(dungeonId, cancellationToken).ConfigureAwait(false);
+        if (definition is null || definition.EntryMode != DungeonEntryMode.Maze)
+            return false;
+        var matched = definition.Mazes
+            .Select(maze => (Maze: maze, Connection: maze.QuestConnection ?? definition.QuestConnection))
+            .Where(candidate => candidate.Connection is not null && IsEligible(candidate.Connection, facts))
+            .ToArray();
+        if (matched.Length == 0)
+            return false;
+        if (matched.Any(candidate => candidate.Connection!.State == DungeonQuestConnectionState.Active))
+            matched = matched.Where(candidate => candidate.Connection!.State == DungeonQuestConnectionState.Active).ToArray();
+        var soloQuests = await SoloQuestsAsync(definition, facts, cancellationToken).ConfigureAwait(false);
+        return matched.All(candidate => soloQuests.Contains(candidate.Connection!.QuestId));
+    }
+
     public async ValueTask<DungeonMapSelection> SelectMapAsync(
         DungeonLayout layout, MazeCell? from, MazeCell target, CancellationToken cancellationToken) =>
         (await SelectMapCoreAsync(layout, from, target, cancellationToken).ConfigureAwait(false)).Selection;
@@ -367,12 +389,25 @@ internal sealed class DungeonStructureRuleService(IDungeonDefinitionSource dunge
 
         // 70 GetAppropriateMaze @ 0x082FF128 looks for an in-progress quest's maze first and only
         // then for a cleared quest's, so a quest being done is never pre-empted by an older one.
-        var eligible = connected
-            .Where(candidate => IsEligible(candidate.Connection!, facts)
-                && !soloQuests.Contains(candidate.Connection!.QuestId))
+        var matched = connected
+            .Where(candidate => IsEligible(candidate.Connection!, facts))
             .ToArray();
-        if (eligible.Any(candidate => candidate.Connection!.State == DungeonQuestConnectionState.Active))
-            eligible = eligible.Where(candidate => candidate.Connection!.State == DungeonQuestConnectionState.Active).ToArray();
+        if (matched.Any(candidate => candidate.Connection!.State == DungeonQuestConnectionState.Active))
+            matched = matched.Where(candidate => candidate.Connection!.State == DungeonQuestConnectionState.Active).ToArray();
+        if (matched.Length == 0)
+        {
+            // Story dungeons such as DGN 516 (quest 2359), DGN 501, DGN 1001, and DGN 1006 omit
+            // [quest connection] for quests that intentionally run on the ordinary maze (maze 0).
+            // Match 70 GetAppropriateMaze by falling back to ordinary mazes when no quest maze matches.
+            var ordinary = definition.Mazes
+                .Where(maze => maze.QuestConnection is null && definition.QuestConnection is null)
+                .ToArray();
+            return ChooseMaze(ordinary, seed, DungeonRunPurpose.Ordinary);
+        }
+
+        var eligible = matched
+            .Where(candidate => !soloQuests.Contains(candidate.Connection!.QuestId))
+            .ToArray();
         if (eligible.Length == 0)
             return null;
 

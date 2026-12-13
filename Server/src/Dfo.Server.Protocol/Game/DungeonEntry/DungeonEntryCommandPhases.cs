@@ -1,5 +1,6 @@
 using Dfo.Server.Abstractions.Execution;
 using System.Collections.Immutable;
+using System.Globalization;
 using System.Text;
 using Dfo.Server.Abstractions.Characters;
 using Dfo.Server.Abstractions.Inventory;
@@ -78,20 +79,24 @@ internal sealed partial class DungeonEntryCoordinator
             {
                 var error = mirror ? DungeonEntryRefusalCodes.ForMirror(attempt.Failure.Value)
                     : DungeonEntryRefusalCodes.For(attempt.Failure.Value, message.RequestMode == 1);
-                logger.Log(attempt.Failure is DungeonEntryFailure.ConfigurationInvalid or DungeonEntryFailure.HellConfigurationInvalid
-                        ? LogLevel.Warning : LogLevel.Debug, "Dungeon {DungeonId} entry refused: {Failure}, code=0x{ErrorCode:X2}, memberSlot={BlockedSlot}, requestedDifficulty={RequestedDifficulty}, detail={Detail}",
-                    message.DungeonId, attempt.Failure, error, attempt.BlockedSlot ?? 0, message.Difficulty, attempt.Detail);
-                if (!mirror && attempt.Failure == DungeonEntryFailure.MissingOrdinaryMapOpening
-                    && attachments.Members.Count > 1 && attempt.BlockedSlot is { } slot
-                    && attachments.Members.FirstOrDefault(member => member.Slot == slot).Runtime is { } blocked)
+                var refusalLevel = attempt.Failure switch
                 {
-                    var name = Encoding.UTF8.GetString(blocked.Character.Identity.Name);
-                    var notice = new GameServerNoticeMessage(
-                        $"队员[{name}]尚未解锁该地下城，无法进入。", GameServerNoticeModes.ChatLine);
+                    DungeonEntryFailure.ConfigurationInvalid or DungeonEntryFailure.HellConfigurationInvalid => LogLevel.Warning,
+                    DungeonEntryFailure.DungeonNotFound or DungeonEntryFailure.DifficultyNotUnlocked
+                        or DungeonEntryFailure.PartyLimitExceeded or DungeonEntryFailure.SoloQuestRequired => LogLevel.Information,
+                    _ => LogLevel.Debug,
+                };
+                logger.Log(refusalLevel, "Dungeon {DungeonId} entry refused: {Failure}, code=0x{ErrorCode:X2}, memberSlot={BlockedSlot}, requestedDifficulty={RequestedDifficulty}, detail={Detail}",
+                    message.DungeonId, attempt.Failure, error, attempt.BlockedSlot ?? 0, message.Difficulty, attempt.Detail);
+                var refusalNotices = mirror ? [] : BuildRefusalNotices(attempt, attachments);
+                if (refusalNotices.Length > 0)
+                {
+                    var slot = attempt.BlockedSlot ?? 0;
+                    IGameServerMessage[] requesterFrames = [new SelectDungeonRefusal(error, slot), .. refusalNotices];
                     var peers = attachments.Members.Where(member => member.Session != requester)
-                        .Select(member => GameExplicitMessageTarget.ForSession(member.Session, [notice])).ToArray();
+                        .Select(member => GameExplicitMessageTarget.ForSession(member.Session, refusalNotices)).ToArray();
                     await outbox.RegisterExplicitAsync(requesterConnection,
-                        new GameExplicitMessageDelivery([new SelectDungeonRefusal(error, slot), notice], peers),
+                        new GameExplicitMessageDelivery(requesterFrames, peers),
                         cancellationToken).ConfigureAwait(false);
                 }
                 else
@@ -569,6 +574,40 @@ internal sealed partial class DungeonEntryCoordinator
         sessions.IsInWorld(requester)
             ? RefuseAsync(connectionId, SelectDungeonRefusal.SelectionCohortUnavailable, 0, cancellationToken)
             : ValueTask.CompletedTask;
+
+    private static IGameServerMessage[] BuildRefusalNotices(DungeonEntryAttempt attempt, EntryAttachments attachments)
+    {
+        if (attempt.Failure == DungeonEntryFailure.MissingOrdinaryMapOpening
+            && attachments.Members.Count > 1 && attempt.BlockedSlot is { } slot
+            && attachments.Members.FirstOrDefault(member => member.Slot == slot).Runtime is { } blocked)
+        {
+            var name = Encoding.UTF8.GetString(blocked.Character.Identity.Name);
+            return [new GameServerNoticeMessage($"队员[{name}]尚未解锁该地下城，无法进入。", GameServerNoticeModes.ChatLine)];
+        }
+        if (attempt.Failure == DungeonEntryFailure.SoloQuestRequired)
+        {
+            const string text = "当前剧情任务仅允许单人完成，请先退出队伍。";
+            return
+            [
+                new GameServerNoticeMessage(text, GameServerNoticeModes.FloatingToast),
+                new GameServerNoticeMessage(text, GameServerNoticeModes.ChatLine),
+            ];
+        }
+        if (attempt.Failure == DungeonEntryFailure.PartyLimitExceeded)
+        {
+            var limit = int.TryParse(attempt.Detail, NumberStyles.Integer, CultureInfo.InvariantCulture, out var parsed)
+                && parsed > 0 ? parsed : 1;
+            var text = limit == 1
+                ? "当前地下城仅允许单人进入，请先退出队伍。"
+                : $"当前地下城最多允许{limit}人组队进入。";
+            return
+            [
+                new GameServerNoticeMessage(text, GameServerNoticeModes.FloatingToast),
+                new GameServerNoticeMessage(text, GameServerNoticeModes.ChatLine),
+            ];
+        }
+        return [];
+    }
 
     private ValueTask RefuseAsync(
         NetworkConnectionId connectionId,

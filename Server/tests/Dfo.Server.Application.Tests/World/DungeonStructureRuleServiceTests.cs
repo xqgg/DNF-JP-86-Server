@@ -53,8 +53,12 @@ public sealed class DungeonStructureRuleServiceTests
         Assert.Equal(original.MazeIndex, retried.MazeIndex);
         Assert.Equal(original.StartRoomMapId, retried.StartRoomMapId);
         Assert.Equal(DungeonRunPurpose.Ordinary, retried.Purpose);
-        Assert.Null(await rules.ResolveAsync(92,
-            facts with { Intent = DungeonEntryIntent.Directed(92) }, 3, default));
+        var directedFallback = await rules.ResolveAsync(92,
+            facts with { Intent = DungeonEntryIntent.Directed(92) }, 3, default);
+        Assert.NotNull(directedFallback);
+        Assert.Equal(original.MazeIndex, directedFallback.MazeIndex);
+        Assert.Equal(original.StartRoomMapId, directedFallback.StartRoomMapId);
+        Assert.Equal(DungeonRunPurpose.Ordinary, directedFallback.Purpose);
     }
 
     [SkippableFact]
@@ -461,7 +465,8 @@ public sealed class DungeonStructureRuleServiceTests
     }
 
     [Fact]
-    public async Task ADirectedEntryWithConnectionsButNoEligibleQuestIsRefused()
+    [Trait("Category", "Unit")]
+    public async Task ADirectedEntryWithNoMatchingQuestFallsBackToOrdinaryMaze()
     {
         var service = Service(MixedQuestMazes());
         var facts = new DungeonEntryFacts(
@@ -470,7 +475,44 @@ public sealed class DungeonStructureRuleServiceTests
             [],
             DungeonEntryIntent.Directed(144));
 
+        var layout = await service.ResolveAsync(144, facts, seed: 1, default);
+
+        Assert.NotNull(layout);
+        Assert.Equal(0, layout.MazeIndex);
+        Assert.Equal(DungeonRunPurpose.Ordinary, layout.Purpose);
+    }
+
+    [Fact]
+    [Trait("Category", "Unit")]
+    public async Task ADirectedEntryWithNoMatchingQuestAndNoOrdinaryMazeIsRefused()
+    {
+        var questOnly = MixedQuestMazes() with
+        {
+            Mazes = MixedQuestMazes().Mazes.Where(maze => maze.QuestConnection is not null).ToArray(),
+        };
+        var service = Service(questOnly);
+        var facts = new DungeonEntryFacts(
+            0,
+            [],
+            [],
+            DungeonEntryIntent.Directed(144));
+
         Assert.Null(await service.ResolveAsync(144, facts, seed: 1, default));
+    }
+
+    [Fact]
+    [Trait("Category", "Unit")]
+    public void Admission_story_maze_quests_include_story_mode_quest_list_without_duplicates()
+    {
+        var definition = MixedQuestMazes() with
+        {
+            HasStoryMode = true,
+            StoryModeQuestIds = [2359, 1776, 2360],
+        };
+
+        var admission = DungeonAdmissionDefinition.From(definition);
+
+        Assert.Equal([1776, 2359, 2360], admission.StoryMazeQuestIds);
     }
 
     [Fact]
@@ -510,7 +552,11 @@ public sealed class DungeonStructureRuleServiceTests
             new SoloQuests(1776));
         var alone = new DungeonEntryFacts(0, [1776], [], DungeonEntryIntent.Directed(144));
         Assert.Equal(1, (await service.ResolveAsync(144, alone, 0, default))!.MazeIndex);
-        Assert.Null(await service.ResolveAsync(144, alone with { PartyMemberCount = 2 }, 0, default));
+        Assert.False(await service.IsBlockedBySoloQuestAsync(144, alone, default));
+        var party = alone with { PartyMemberCount = 2 };
+        Assert.Null(await service.ResolveAsync(144, party, 0, default));
+        Assert.True(await service.IsBlockedBySoloQuestAsync(144, party, default));
+        Assert.False(await service.IsBlockedBySoloQuestAsync(144, party with { ActiveQuestIds = [] }, default));
     }
 
     private sealed class SoloQuests(int questId) : IQuestDefinitionSource
@@ -666,6 +712,44 @@ public sealed class DungeonStructureRuleServiceTests
         Assert.False(ordinary.NoGiveupPenalty);
         Assert.True(ordinary.AppliesFailureWeakness);
         Assert.False((ordinary with { IsPractice = true }).AppliesFailureWeakness);
+    }
+
+    [SkippableFact]
+    public async Task Actual_timegate_story_dungeon_516_quest_2359_and_peer_story_dungeons_fall_back_to_ordinary_maze()
+    {
+        Skip.IfNot(ContentArchive.Available, ContentArchive.SkipReason);
+        using var provider = ContentArchive.CreateContentProvider();
+        var dungeons = provider.GetRequiredService<IDungeonDefinitionSource>();
+        var rules = new DungeonStructureRuleService(dungeons,
+            provider.GetRequiredService<IDungeonMapDefinitionSource>(),
+            provider.GetRequiredService<IQuestDefinitionSource>());
+
+        var fairyForest = Assert.IsType<DungeonDefinition>(await dungeons.GetAsync(516, default));
+        Assert.Contains(2359, fairyForest.StoryModeQuestIds);
+        Assert.Contains(2359, DungeonAdmissionDefinition.From(fairyForest).StoryMazeQuestIds);
+
+        var quest2359 = await rules.ResolveAsync(516,
+            new DungeonEntryFacts(DungeonDifficulty.Normal, [2359], [2350, 2356, 2357, 2358], DungeonEntryIntent.Directed(516)),
+            seed: 1, default);
+        Assert.NotNull(quest2359);
+        Assert.Equal(0, quest2359.MazeIndex);
+        Assert.Equal(15335, quest2359.StartRoomMapId);
+        Assert.Equal(DungeonRunPurpose.Ordinary, quest2359.Purpose);
+
+        var quest2360 = await rules.ResolveAsync(516,
+            new DungeonEntryFacts(DungeonDifficulty.Normal, [2360], [2359], DungeonEntryIntent.Directed(516)),
+            seed: 1, default);
+        Assert.NotNull(quest2360);
+        Assert.Equal(DungeonRunPurpose.QuestLinked(2360, DungeonQuestConnectionState.Active), quest2360.Purpose);
+
+        foreach (var (dungeonId, questId) in new[] { (501, 2260), (1001, 12626), (1006, 2494) })
+        {
+            var fallback = await rules.ResolveAsync(dungeonId,
+                new DungeonEntryFacts(DungeonDifficulty.Normal, [questId], [], DungeonEntryIntent.Directed(dungeonId)),
+                seed: 1, default);
+            Assert.NotNull(fallback);
+            Assert.Equal(DungeonRunPurpose.Ordinary, fallback.Purpose);
+        }
     }
 
     private sealed class MultiDungeonSource(params DungeonDefinition[] definitions) : IDungeonDefinitionSource

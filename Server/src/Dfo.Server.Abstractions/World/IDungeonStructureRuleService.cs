@@ -315,6 +315,10 @@ public interface IDungeonStructureRuleService
     ValueTask<DungeonLayout> PrepareLayoutAsync(DungeonLayout layout, CancellationToken cancellationToken) =>
         ValueTask.FromResult(layout);
 
+    /// <summary>Whether a directed party entry failed solely because its matched quest mazes are restricted to solo play.</summary>
+    ValueTask<bool> IsBlockedBySoloQuestAsync(int dungeonId, DungeonEntryFacts facts,
+        CancellationToken cancellationToken) => ValueTask.FromResult(false);
+
     /// <summary>Choose on first entry only. The domain instance retains the selected map on revisit.</summary>
     ValueTask<DungeonMapSelection> SelectMapAsync(
         DungeonLayout layout, MazeCell? from, MazeCell target, CancellationToken cancellationToken);

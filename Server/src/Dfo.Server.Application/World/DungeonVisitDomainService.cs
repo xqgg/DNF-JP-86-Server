@@ -82,7 +82,12 @@ internal sealed class DungeonVisitDomainService(
             try { layout = await layouts.ResolveAsync(dungeonId, facts, Random.Shared.Next(), ct).ConfigureAwait(false); }
             catch (InvalidDataException error) { return DungeonEntryAttempt.Refused(DungeonEntryFailure.ConfigurationInvalid, error.Message); }
             if (layout is null)
-                return DungeonEntryAttempt.Refused(DungeonEntryFailure.DungeonNotFound);
+            {
+                var blockedBySoloQuest = facts.PartyMemberCount > 1
+                    && await layouts.IsBlockedBySoloQuestAsync(dungeonId, facts, ct).ConfigureAwait(false);
+                return DungeonEntryAttempt.Refused(
+                    blockedBySoloQuest ? DungeonEntryFailure.SoloQuestRequired : DungeonEntryFailure.DungeonNotFound);
+            }
             (layout, var encounterParty) = await ancientGate.TrySelectVariantAsync(layout, facts, participants, Random.Shared.Next(), ct).ConfigureAwait(false);
             var attempt = await EnterGrantedPartyAsync(participants, layout, facts, receipt, ct).ConfigureAwait(false);
             if (encounterParty is { } expectedParty && attempt.Entry?.Change is { } change)

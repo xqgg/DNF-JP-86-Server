@@ -465,6 +465,38 @@ public sealed class PartySelectDungeonHandlerTests
         });
     }
 
+    [Theory]
+    [Trait("Category", "Unit")]
+    [InlineData(DungeonEntryFailure.PartyLimitExceeded, "1", "当前地下城仅允许单人进入，请先退出队伍。")]
+    [InlineData(DungeonEntryFailure.PartyLimitExceeded, "3", "当前地下城最多允许3人组队进入。")]
+    [InlineData(DungeonEntryFailure.SoloQuestRequired, null, "当前剧情任务仅允许单人完成，请先退出队伍。")]
+    public async Task Party_limit_and_solo_quest_refusals_warn_all_party_members_with_toast_and_chat_line(
+        DungeonEntryFailure failure, string? detail, string expectedText)
+    {
+        await TestGameplay.RunAsync(async () =>
+        {
+            var world = World(departureObserver: Bystander,
+                entryRefusal: new(null, failure, null, detail), roster: Snapshot());
+            world.Intents.Record(Leader, DungeonEntryIntent.Directed(DungeonId));
+
+            var before = world.Sender.Messages(Leader.ConnectionId).Count;
+            await world.Handler.HandleAsync(Dispatch(Leader), Request(), CancellationToken.None);
+            var leaderFrames = world.Sender.Messages(Leader.ConnectionId).Skip(before).ToArray();
+
+            var expectedToast = new GameServerNoticeMessage(expectedText, GameServerNoticeModes.FloatingToast);
+            var expectedChat = new GameServerNoticeMessage(expectedText, GameServerNoticeModes.ChatLine);
+
+            Assert.Equal(3, leaderFrames.Length);
+            var refusal = Assert.IsType<SelectDungeonRefusal>(leaderFrames[0]);
+            Assert.Equal(SelectDungeonRefusal.MissingPrerequisite, refusal.ErrorCode);
+            Assert.Equal(0, refusal.Context);
+            Assert.Equal(expectedToast, Assert.IsType<GameServerNoticeMessage>(leaderFrames[1]));
+            Assert.Equal(expectedChat, Assert.IsType<GameServerNoticeMessage>(leaderFrames[2]));
+            Assert.Equal<IGameServerMessage>([expectedToast, expectedChat], world.Sender.Messages(Member.ConnectionId));
+            Assert.Empty(world.Sender.Messages(Bystander.ConnectionId));
+        });
+    }
+
     [Fact]
     public async Task The_leader_enters_every_frozen_member_and_supplies_a_missing_selection_prelude()
     {
