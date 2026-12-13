@@ -7,7 +7,7 @@ decision: manual_required
 
 验证对象为 `codex/darkelf-ruins-75`，基线 `main@e5569dcf`；版本声明沿用主干。
 共享入场、运行种类、能力表和清场钩子已接入；复活计数与传送检查位于当前副本运行分部，遗迹仅依赖战斗窄接口。
-已取得下述核心路径的用户实机确认；未覆盖的功能边界仍按 [实机步骤](user-test.md) 明列。
+已取得下述核心路径的用户实机确认；未覆盖的功能边界仍按 [实机步骤](https://github.com/Gloria-GK-406/DNF-JP-86-Server/blob/eacd6d2797318ef9acf926cf1ac6019a2e47a135/Document/tasks/darkelf-ruins/user-test.md) 明列。
 
 ## 用户实机确认
 
@@ -70,7 +70,7 @@ GM源码在本次两个主干基点之间没有变化。协议入场测试夹具
 新包部署记录位于 `artifacts/darkelf-rebase-20261029/deployment/`。
 切换前重新核实进程EXE、创建时间、默认端口归属、有效配置及环境覆盖。
 使用 SQLite backup API 备份活动玩家库；先以副本库和独立端口验证迁移、健康及GM页面，再停止原服务并生成最终一致备份。
-默认端口与原玩家库路径见 [实机测试流程](user-test.md)。不对玩家库运行测试夹具或重置资料。
+默认端口与原玩家库路径见 [实机测试流程](https://github.com/Gloria-GK-406/DNF-JP-86-Server/blob/eacd6d2797318ef9acf926cf1ac6019a2e47a135/Document/tasks/darkelf-ruins/user-test.md)。不对玩家库运行测试夹具或重置资料。
 `prior-process.json`、`prior-appsettings.json` 和 `prior-runtime.json` 保留实际原服务恢复依据；
 `final-backup-manifest.json`、`probe-result.json`、`live-result.json` 保存备份、迁移与启动结果。
 已发布并启动 `0.2.11+9df5ffe3`，默认端口由同一新进程持有；启动器 ready，GM 页面200。

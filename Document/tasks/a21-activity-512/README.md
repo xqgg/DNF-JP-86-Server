@@ -34,7 +34,7 @@
 
 ### 入口梅林显隐
 
-入口梅林 `20158` 由 PVF 在暗黑城赛丽亚房 `2:0` 放置，朝左，坐标 `582,160`。配套 PVF 恢复 NPC 索引并保留 `[open visible event] 10001`。服务端在活动开放时下发 `0x006C` 的活动 `10001` 条目，圆桌采用这一条静态放置路径。曾在同一 PVF 叠加动态放置时实机出现两只梅林。单用原生放置时在线启停对实体和菜单的影响待复测。研究所梅林 `20159` 保留返程菜单，入场与兑换继续由服务端校验。[城镇活动 NPC 显隐规范](../../TownEventNpcVisibility.md) · [NOTI 0x027F 实机记录](../../../protocol/game/server-to-client/NOTI-0x027F.md)
+入口梅林 `20158` 由 PVF 在暗黑城赛丽亚房 `2:0` 放置，朝左，坐标 `582,160`。配套 PVF 恢复 NPC 索引并保留 `[open visible event] 10001`。服务端在活动开放时下发 `0x006C` 的活动 `10001` 条目，圆桌采用这一条静态放置路径。曾在同一 PVF 叠加动态放置时实机出现两只梅林。单用原生放置时在线启停对实体和菜单的影响待复测。研究所梅林 `20159` 保留返程菜单，入场与兑换继续由服务端校验。[城镇活动 NPC 显隐规范](https://github.com/Gloria-GK-406/DNF-JP-86-Server/blob/eacd6d2797318ef9acf926cf1ac6019a2e47a135/Document/TownEventNpcVisibility.md) · [NOTI 0x027F 实机记录](../../../protocol/game/server-to-client/NOTI-0x027F.md)
 
 **隔离动态候选。** 静态版实机在活动停用时仍能看到入口梅林并点传送，服务端拒绝进入研究所。要验证在线撤下，用 `PvfRoundTableNpcPatch <已补任务的PVF> <新PVF> --dynamic-entrance` 删除 `map/common/(r)gate_seria.map` 中唯一的 `20158` 放置。NPC 索引、任务、传送菜单和研究所返程均保留。客户端和 Host 都使用新 PVF，Host 显式启用 `RoundTable__EnableTownNpc=true`，由活动 `10001` 控制 `2:0` 的动态点位。若区域或任一赛丽亚房地图变体仍声明静态梅林，服务端跳过动态投影。
 
@@ -85,7 +85,7 @@ dotnet run --project Tool/PvfRoundTableNpcPatch -c Release -- <源PVF> <新PVF>
 
 显隐与任务一起测试时，使用 `--quests` 生成候选 PVF，在隔离 Host 和客户端使用同一份内容。以 `Round512A` 进入暗黑城赛丽亚房，分别在关闭、开启、再次关闭和重开时核对梅林实体数量及菜单。若需要切区或重登才能刷新，记录触发点。开启时完成引导并走到研究所，停用后验证仍可返程，再确认新入口被拒。副本验收也可从下列研究所落点开始。
 
-1. 用本分支构建隔离 Host，配置绝对测试库路径和 dev PVF。按 [隔离网络配置](../a21-issue-102/manual-verification.md#启动与就绪检查) 单独分配 Gate、GM、Channel、Game 端口。使用 ClientStore 创建两个 `trace` 客户端，核对两端的 `DNF.exe` 和 PVF 哈希以及 Gate 地址。首次准备演练可选新测试库。若复用角色，使用另行授权的 SQLite backup API 快照。
+1. 用本分支构建隔离 Host，配置绝对测试库路径和 dev PVF。按 [隔离网络配置](https://github.com/Gloria-GK-406/DNF-JP-86-Server/blob/eacd6d2797318ef9acf926cf1ac6019a2e47a135/Document/tasks/a21-issue-102/manual-verification.md#启动与就绪检查) 单独分配 Gate、GM、Channel、Game 端口。使用 ClientStore 创建两个 `trace` 客户端，核对两端的 `DNF.exe` 和 PVF 哈希以及 Gate 地址。首次准备演练可选新测试库。若复用角色，使用另行授权的 SQLite backup API 快照。
 2. 单人可在隔离 Host 设置 `ChannelEntry__DefaultTownId=103`，用 GM「初始化」配置 50 级以上的新角色和装备，没有已保存落点的角色登录后到研究所 `103:0`。双人先用隔离库内已准备的同公会角色，或先在普通城镇创建两个角色、完成教程并组进同一公会。两人退出后，仅在停机的隔离测试库给这两个角色设置 `last_inn_town_id=103`。重新启动并在同一个普通频道登录，从研究所走到圆桌大厅，向下打开选图。活动关闭时尝试开启副本，再在 GM 配置有效期并启用。记录选图界面、徽记切换和双方的 `0x0024`、`0x000F`、`0x035D`、`0x025B`。
 3. 普通线先尝试圣城，确认被前置拦住。进入竞技场并击败兰斯洛特，回大厅后进圣城。每次入场应扣 8 点、后续房间免扣。两次通关各领 2 枚印章，用其中 1 枚向亚瑟王换一份绯红生命药剂，核对背包变化并尝试重复领取。
 4. 公会线依次用单人、两名不同公会成员、两名同公会成员开图。前两种应拒绝且次数、疲劳不变。两名同公会成员按竞技场、圣城、卡姆兰顺序推进。卡姆兰先尝试北门，再分别打掉东西翼的堕天使佣兵，返回中厅走北门完成终战。两人分别核对 4、4、6 枚印章邮件。

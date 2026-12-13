@@ -24,4 +24,4 @@ terminal_stage: verification
 
 ## Artifacts
 
-- [实机准备说明](../../../Document/CeraShop-PhysicalPurchase-20260909.md)。
+- [实机准备说明](https://github.com/Gloria-GK-406/DNF-JP-86-Server/blob/eacd6d2797318ef9acf926cf1ac6019a2e47a135/Document/CeraShop-PhysicalPurchase-20260909.md)。

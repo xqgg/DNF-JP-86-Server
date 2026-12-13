@@ -11,7 +11,7 @@
 
 - 本轮读取的 dev 内容为 `content:0.3.3-dev.1`，PVF SHA-256 为 `A97132DDA0970B3E0CE7C3DE8052ACF0BE2664F52E26C819B1D8CB6D427CFCD2`。`etc/expandexpgage.etc` 定义阈值 `11,691,495`、溢出经验转换率 `100%`、奖励 `10147584 × 1`。`stackable/10147584.stk` 为账号绑定的成长胶囊，物品自身声明 Lv.50–85 使用并获得 1,000,000 经验。本轮验收领取到账，物品使用遵循已有规则。
 - dev 同时含 `event/growthcapsule.evt`，旧活动表是 10%、100,000、物品 2749909。台服 70 `Script.20130704.pvf` 的同路径是 10%、200,000、物品 8480，该档案无现代 `etc/expandexpgage.etc`。所查 70 参照代码未定位到对应现代路由。地区脚本 `chn_creaturecapsule` 和婚房 `couplegrowthcapsule` 各有独立对象。现代规则由 A21 现代栏位及当前 dev 规则表支持。
-- S4A21 `5ea893b605` 用账号进度、满级资格和库存事务处理领取。成功后的库存和经验同步顺序供服务端投影参考。回执信封以 [A21 原生接收路径](../../../protocol/game/client-to-server/0x025B.md) 裁定。主线 `57b1d91ef` 和 `602cffd08` 分别合入冒险团与荣誉品级。既有验收见 [#320 冒险团实机记录](../adventure-group/用户测试流程.md) 和 [#388 荣誉实机记录](../honor-level/live-acceptance.md) 验证基础入口和账号共享行为。两份记录的范围分别为冒险团与荣誉。
+- S4A21 `5ea893b605` 用账号进度、满级资格和库存事务处理领取。成功后的库存和经验同步顺序供服务端投影参考。回执信封以 [A21 原生接收路径](../../../protocol/game/client-to-server/0x025B.md) 裁定。主线 `57b1d91ef` 和 `602cffd08` 分别合入冒险团与荣誉品级。既有验收见 [#320 冒险团实机记录](https://github.com/Gloria-GK-406/DNF-JP-86-Server/blob/eacd6d2797318ef9acf926cf1ac6019a2e47a135/Document/tasks/adventure-group/用户测试流程.md) 和 [#388 荣誉实机记录](../honor-level/live-acceptance.md) 验证基础入口和账号共享行为。两份记录的范围分别为冒险团与荣誉。
 
 ## 自动验证
 

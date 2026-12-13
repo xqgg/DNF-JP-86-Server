@@ -21,4 +21,4 @@ terminal_stage: verification
 
 ## Artifacts
 - [TaskContract](TaskContract.md)
-- [验收步骤](../../../Document/转职任务验收.md)
+- [验收步骤](https://github.com/Gloria-GK-406/DNF-JP-86-Server/blob/eacd6d2797318ef9acf926cf1ac6019a2e47a135/Document/转职任务验收.md)

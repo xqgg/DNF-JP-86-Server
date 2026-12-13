@@ -67,7 +67,7 @@ A21 已登记镜像的入口回调检查内部牧场对象 key `0x32`，随后�
 
 ## 70 服务端、上游和本仓
 
-- **70Reference。** 读取 `Research/1995chen-dnf/other/等级补丁/70/df_game_r`（SHA-256 `CF45F4E8514C3BF560DD322C146F8441249F6C28246EC8566DCF9EBC4E1B2EB7`）。检查 ELF `.symtab` 及二进制字符串，匹配 `farmevent`、`farm_event`、`farm` 搭配 `plant/harvest/upgrade/info`、`crop_harvest`，均无命中。在该 70 服务端样本没有找到农场分派、状态、扣料或发奖实现。个人房屋／养树属于另一套身份，详见[70 房屋参考](../../outputs/marriage-housing-20261018/reference/reference.md#5-70-版-df_game_r-与其数据库模板)。
+- **70Reference。** 读取 `Research/1995chen-dnf/other/等级补丁/70/df_game_r`（SHA-256 `CF45F4E8514C3BF560DD322C146F8441249F6C28246EC8566DCF9EBC4E1B2EB7`）。检查 ELF `.symtab` 及二进制字符串，匹配 `farmevent`、`farm_event`、`farm` 搭配 `plant/harvest/upgrade/info`、`crop_harvest`，均无命中。在该 70 服务端样本没有找到农场分派、状态、扣料或发奖实现。个人房屋／养树属于另一套身份，详见[70 房屋参考](https://github.com/Gloria-GK-406/DNF-JP-86-Server/blob/eacd6d2797318ef9acf926cf1ac6019a2e47a135/Document/outputs/marriage-housing-20261018/reference/reference.md#5-70-版-df_game_r-与其数据库模板)。
 - **UpstreamReference。** `ServerS4A21@5ea893b6056426d3e0167963d229a2a7efb7376c` 的追踪源码、SQL／配置、工具和文档按名称、数值及农场关键字检索。结果只有 `PacketTypes.cs`、`PacketTypesA21.cs` 的农场两条枚举，与其他消息族的同号项。未见农场处理器、活动声明、状态存储或奖励代码。另查该参照服调试目录 `packet_log*.txt`，仅找到 `CMD 0x02BE 00`，参照原始样本身份见协议页。`ClientEvidence/traces/` 和 A21 NUT 的主题检索未发现可对应农场玩家操作的证据。
 - **CurrentImplementation。** 主线在 [UnansweredReports 注册](../../../Server/src/Dfo.Server.Protocol/Game/UnansweredReports/UnansweredReportsRegistration.cs) 下接收并只记录 `0x02BE`。候选在任务分支接通原生动作 CMD 和状态 NOTI。开放和参数沿用 [PR #553](https://github.com/Gloria-GK-406/DNF-JP-86-Server/pull/553) 的托管活动能力。原生牧场 NPC、面板、状态投影和该期奖表仍待真实客户端验证。
 

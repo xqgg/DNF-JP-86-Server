@@ -14,8 +14,7 @@ DNF 日服 Act.86 客户端的服务端仿真，使用 .NET 10。
 | `Web/gm-admin/` | GM 管理页面源码 |
 | `protocol/` | 协议逆向结论与证据的权威知识库 |
 | `Tool/` | PVF 探针、打线工具、CRAP 采集及发布工具 |
-| `Document/` | 按主题维护的开发指南、设计约束、专项说明与验收资料 |
-| `Docs/` | 设计、研究与参照资料；标注 ServerS4A21 的文件描述参照服务端，不是本仓实现 |
+| `knowledge/` | **常青资料库（SSOT）**：业务领域规格（`domains/`）、架构与工程规范（`architecture/`）、自动索引（`INDEX.md`、`protocol-map.md`）与迁移台账 |
 
 请求主线：薄消息 handler → 协议 CMD → 领域服务 → 规则／存储；
 CMD 在唯一玩法执行器中划分事务并登记投影，作业结束后由发送端交付。
@@ -27,43 +26,40 @@ CMD 在唯一玩法执行器中划分事务并登记投影，作业结束后由�
 
 | 任务 | 阅读入口 |
 |---|---|
-| 开发新功能、准备用户测试与功能 PR | [新功能开发流程](Document/FeatureDevelopment.md) |
-| 新建模块、调整职责／依赖／接口 | [架构与分层](Document/Architecture.md) |
-| 判断补丁还是重构、消除重复事实或判定 | [重构判断](Document/RefactorPreferences.md) |
-| 新增或修改协议、handler、CMD | [协议 CMD 开发指南](Document/ProtocolCommands.md)、[协议知识库规则](protocol/README.md) |
-| 修改执行器、事务、调度、发件箱、发送或关闭 | [玩法执行与事务](Document/GameplayExecution.md) |
-| 修改角色、会话、当前状态、疲劳或设置 | [角色与会话状态](Document/CurrentCharacterFacts.md) |
-| 修改物品、容器、移动或生命周期 | [物品与容器](Document/ItemContainers.md) |
-| 新增或修改特殊地下城玩法、塔与活动副本 | [地下城玩法种类](Document/DungeonRunKinds.md) |
-| 修改地面掉落抽取或掉落倍率 | [掉落抽取倍率](Document/掉落抽取倍率.md) |
-| 修改决斗场（房间、对局、结算、离场、决斗大厅） | [决斗场](Document/PvpDuel.md) |
-| 新增或修改托管活动（运营活动开关、GM 活动页面） | [托管活动](Document/ManagedEvents.md) |
-| 新增或调整城镇活动 NPC 的放置与显隐 | [城镇活动 NPC 显隐规范](Document/TownEventNpcVisibility.md) |
-| 修改领域事件、通知或多人投影 | [事件与通知](Document/EventsAndNotifications.md) |
-| 修改宿主、组件开关或启动顺序 | [组件组合](Document/host-component-composition.md) |
-| 修改网关／启动器 HTTP 接口、gate token 或其部署配置 | [gate 接口](Document/GateApi.md) |
-| 修改数据库表结构、迁移旧库或部署升级 | [数据库结构版本与迁移](Document/DatabaseSchemaMigration.md) |
-| 构建、运行、测试与失败排查 | [构建与测试](Document/BuildAndTest.md) |
-| 提交、创建 PR、分支收尾或发布 | [开发与发布约定](Document/server-ci-release.md) |
-| 编写或整理文档、注释、证据 | [文档维护规范](Document/DocumentationGuidelines.md) |
+| 检索全部业务域或按协议号反查域 | [资料库总地图](knowledge/INDEX.md)、[协议反查表](knowledge/protocol-map.md) |
+| 开发新功能、新建模块、调整职责／依赖／接口或重构判断 | [分层架构、领域建模与新功能接入规范](knowledge/architecture/layering-and-feature-guide.md) |
+| 新增或修改协议、handler、CMD | [传输帧、协议切片与失谐边界规范](knowledge/architecture/networking-and-protocol-slices.md)、[协议知识库规则](protocol/README.md) |
+| 修改执行器、事务、调度、发件箱、时钟、宿主组件或领域事件 | [宿主运行时、执行器、时钟与周期规范](knowledge/architecture/runtime-and-clock.md) |
+| 修改角色、会话、当前状态、经验、技能或外貌 | [角色域总览](knowledge/domains/character/README.md) |
+| 修改物品、容器、移动、装备、分解或副职业 | [背包与物品总览](knowledge/domains/inventory/README.md)、[新版背包底座与统一资产赋予](knowledge/architecture/inventory-and-asset-core.md) |
+| 新增或修改地下城、特殊副本、塔、深渊、虚弱或复活币 | [地下城与副本总览](knowledge/domains/dungeon/README.md) |
+| 修改地面掉落抽取、掉落倍率、翻牌或袖珍罐 | [掉落、翻牌与开罐总览](knowledge/domains/drops/README.md) |
+| 修改契约（黑钻、达人、霸王、成长、晶之、遗忘、魔王） | [契约系统总览与插件开发](knowledge/domains/contracts/README.md) |
+| 修改商城、NPC 商店、礼包或秘密商店 | [商城系统总览](knowledge/domains/shop/README.md) |
+| 新增或修改托管活动、限时玩法或城镇活动 NPC | [活动系统总览](knowledge/domains/activities/README.md)、[重点托管活动专题](knowledge/domains/activities/featured-events.md) |
+| 修改决斗场（房间、对局、结算、离场、决斗大厅） | [决斗场与 PVP 总览](knowledge/domains/pvp/README.md) |
+| 修改组队、匹配大厅、P2P、任务、邮箱、宠物、拍卖行、公会或结婚婚房 | [业务领域注册表](knowledge/domains/index.md) |
+| 修改数据库表结构、迁移旧库、Gate API、GM/玩家工具链 | [分层与 Schema 迁移](knowledge/architecture/layering-and-feature-guide.md)、[Gate 接口](Document/GateApi.md)、[PVF 索引与 GM/玩家工具链](knowledge/architecture/pvf-and-gm-tooling.md) |
+| 构建、运行、测试、提交 PR、分支收尾或发布 | [构建、测试、运维与发布索引](knowledge/architecture/ops-and-release-pointers.md) |
+| 编写或整理文档、注释、证据与退役旧文档 | [资料库规范](knowledge/README.md)、[历史资料定位](knowledge/migration/README.md)（仅溯源时读取） |
 
 ## 功能开发、审核与版本号
 
-- 新功能必须按 [新功能开发流程](Document/FeatureDevelopment.md) 执行：新建独立工作区，收集
+- 新功能必须按 [分层架构、领域建模与新功能接入规范](knowledge/architecture/layering-and-feature-guide.md) 执行：新建独立工作区，收集
   客户端探查、70 服务端及上游参考资料，阅读审核规范并确定方案，再实现与验证。
   使用当前主干实际使用的数据库准备用户测试，明确功能测试步骤及顺序；用户测试通过后才创建 PR。
 - 创建 PR 前先拉取主干，有更新则先把任务分支变基到最新主干、处理冲突，再提 PR
-  （见 [创建 PR 前同步主干](Document/server-ci-release.md#创建-pr-前同步主干)）。
-- 所有 PR 都要完成 [Codex 审核闭环](Document/server-ci-release.md#codex-审核闭环)：等待审核结果，
+  （见 [构建、测试、运维与发布索引](knowledge/architecture/ops-and-release-pointers.md)）。
+- 所有 PR 都要完成 Codex 审核闭环：等待审核结果，
   逐条修复或回复理由后留言纯文本 `@codex review` 复审，直到当前提交通过；再等当前提交 CI 通过后合并，
-  并按 [合并与清理](Document/server-ci-release.md#合并与清理) 删除远端、本地任务分支及任务工作区。
+  并删除远端、本地任务分支及任务工作区（见 [构建、测试、运维与发布索引](knowledge/architecture/ops-and-release-pointers.md)）。
 - 版本号只由用户授权后在主干上修改，任何开发分支和 PR 都不改
-  （见 [版本规则](Document/server-ci-release.md#版本规则)）。
+  （见 [构建、测试、运维与发布索引](knowledge/architecture/ops-and-release-pointers.md)）。
 
 ## Code Review Rules
 
 - PR 审核只评估架构漂移，不重复功能正确性或实机验收。审核前必须读取
-  [架构漂移审核规范](Document/ArchitectureReview.md)，并按变更范围读取相关专项约束。
+  [分层架构、领域建模与新功能接入规范](knowledge/architecture/layering-and-feature-guide.md)，并按变更范围读取相关专项约束。
 - 先检查职责归属、既有能力复用和周边同类实现，再区分实现错位与架构本身的限制。
 - 严重结构信号或明确放错的实现不通过，轻微错位只作建议；当前架构完整承接则通过；
   范围小且孤立的架构例外可通过但须说明；

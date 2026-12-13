@@ -11,7 +11,7 @@
 - 修复前六档真实PVF购买测试均失败：五档没有普通魔锤，5个装被旧特殊分支拒绝。
 - 修复后六档均通过，分别连续购买两次，核对扣款、持久化数量、库存增量与旧展示物品不入包。
 - 背包仅容纳一种奖励时，两种都不发且不扣款。异常PVF声明拒绝测试覆盖缺项、不闭合、重复奖励、随机权重、不等量、非正数量及错误token类型。
-- 全解决方案Debug，提供真实A21 PVF：逐条TRX核对2680通过、0失败、2项缺失档案场景条件跳过。[原始结果](Verification/CeraShop-Hammer-20260909/verification-summary.json)
+- 全解决方案Debug，提供真实A21 PVF：逐条TRX核对2680通过、0失败、2项缺失档案场景条件跳过。[原始结果](https://github.com/Gloria-GK-406/DNF-JP-86-Server/blob/eacd6d2797318ef9acf926cf1ac6019a2e47a135/Document/Verification/CeraShop-Hammer-20260909/verification-summary.json)
 
 本次修复后的实机购买仍待复测；开盒玩法不属于本次改动。
 

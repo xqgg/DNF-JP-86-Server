@@ -18,7 +18,7 @@
 查看角色和外观通知都重新取当前物品；不会把登录时的旧耐久再灌回客户端。
 不得增加入场物品副本、脏标记或退场整份回写链路。
 当前库存投影由入场读取链路组装，物品修改通过引用、取出记录与生命周期服务完成；
-见 [物品与容器](ItemContainers.md)。
+见 [物品与容器](https://github.com/Gloria-GK-406/DNF-JP-86-Server/blob/eacd6d2797318ef9acf926cf1ac6019a2e47a135/Document/ItemContainers.md)。
 
 位置、队伍血量百分比、物品冷却与灵药加成都经 `IOnlineCharacterRuntimeDomainService` 读写，
 记录属于开始它的会话代数，其中位置与城镇区域成员是位置服务里的同一条记录；旧连接的迟到写入与清理不能改到或移除新连接的记录。

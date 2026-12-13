@@ -5,7 +5,7 @@
 ## 镜像、地址和验证口径
 
 - 客户端 `DNFClient-A21-debug/DNF.exe` SHA-256：`1F8244D3F7309BBE2FDE4299E1863A894F6B28D5707BF01732980585B20B00DD`；`dstr.dat` SHA-256：`60E9857773831B341BAE0D490FCAEAF0AF184B9776717E2FCF293E1BC7F92F10`。反汇编输入为 `dumps/dnf-dump-20260922-194214-883-23144/DNF-memory-rva.bin`，SHA-256 `AAAE24216E0E260AFA528445775E767D104F658FD68FDAD21EC7BB601B9C8A3D`，dump 日志记 `bytes=122085376 holes=0 failed_blocks=0`。
-- 下文汇编地址均为 **VA**，ImageBase `0x00400000`，RVA = VA − `0x00400000`。主 handler `VA 0x01178CD0` = `RVA 0x00D78CD0`。`noti0025-disasm.py` 按此换算从内存镜像逐字节取样，Capstone x86-32 从函数入口 `55 8B EC` 连续解码，保存完整有关窗口到 [noti0025-handler.asm.txt](noti0025-handler.asm.txt)。`0x027C5230/52A0/5310` 的指令分别将流游标推进 1/2/4 字节；特殊 helper `0x00EE48E0` 自己在 `0x00EE48E8` 调用 4 字节读取器。这是确认 `+0x37` 与其后所有字段指令边界的关键，不能只按 handler 内的直接读取调用计数。
+- 下文汇编地址均为 **VA**，ImageBase `0x00400000`，RVA = VA − `0x00400000`。主 handler `VA 0x01178CD0` = `RVA 0x00D78CD0`。`noti0025-disasm.py` 按此换算从内存镜像逐字节取样，Capstone x86-32 从函数入口 `55 8B EC` 连续解码，保存完整有关窗口到 [noti0025-handler.asm.txt](https://github.com/Gloria-GK-406/DNF-JP-86-Server/blob/eacd6d2797318ef9acf926cf1ac6019a2e47a135/Document/outputs/experience-client-mapping-20260928/noti0025-handler.asm.txt)。`0x027C5230/52A0/5310` 的指令分别将流游标推进 1/2/4 字节；特殊 helper `0x00EE48E0` 自己在 `0x00EE48E8` 调用 4 字节读取器。这是确认 `+0x37` 与其后所有字段指令边界的关键，不能只按 handler 内的直接读取调用计数。
 - 现有本仓编码器 `Server/src/Dfo.Server.Protocol/Game/MonsterDeath/MonsterDeathSlice.cs` 的 `EncodeExperience` 发送 N=0 的 83B；已有 `protocol/patterns/data/traces/a21-room-clear-20260826.md` 记录客户端接受过 83B。该抓帧不能自行证明非零加成含义。以下 UI 名称另由 `Docs/ExperienceNoticeSlots.md` 两轮带唯一值的实机探针支持。
 
 ## A21 主表

@@ -26,4 +26,4 @@ terminal_stage: verification
 ## Artifacts
 
 - [一期说明](../../../Document/SaoTowerCore-20261015.md)
-- [内容审计与同步](../../../Document/SaoTowerContent-20261015.md)
+- [内容审计与同步](https://github.com/Gloria-GK-406/DNF-JP-86-Server/blob/eacd6d2797318ef9acf926cf1ac6019a2e47a135/Document/SaoTowerContent-20261015.md)

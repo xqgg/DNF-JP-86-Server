@@ -5,7 +5,7 @@
 使用`E:/Project/DNF/DNFClient-A21-protocol2/Dfo.Launcher.exe`登录原账号，当前只显示本轮频道。
 登录器指向默认18080，公开频道与监听均为7001，GM18081；频道列表直接读取主干etc，不写独立频道表。
 当前用原生配置过滤竞技频道，正常目录16条；选普通11频道（游戏10011）进行祭坛测试。
-完整PVF、脚本、备份和数据库身份见[部署记录](deployment.md)。
+完整PVF、脚本、备份和数据库身份见[部署记录](https://github.com/Gloria-GK-406/DNF-JP-86-Server/blob/eacd6d2797318ef9acf926cf1ac6019a2e47a135/Document/tasks/guardian-altar/deployment.md)。
 
 使用现有玩家库中的50级以上角色。先记录金币、疲劳、背包空位与祭坛次数；
 同一轮测试不要同时运行其他功能候选写这份库。主流程使用正常角色进度，不暗中改玩家星数或解锁。

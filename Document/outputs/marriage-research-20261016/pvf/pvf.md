@@ -41,11 +41,11 @@
 - `map/church/church.map`
 - `town/town.lst`
 
-完整矩阵见 [pvf-resource-equivalence.tsv](evidence/pvf-resource-equivalence.tsv)。这证明这些静态内容同时存在于客户端与服务端归档；它不证明客户端 UI 已开放或协议闭环可用。
+完整矩阵见 [pvf-resource-equivalence.tsv](https://github.com/Gloria-GK-406/DNF-JP-86-Server/blob/eacd6d2797318ef9acf926cf1ac6019a2e47a135/Document/outputs/marriage-research-20261016/pvf/evidence/pvf-resource-equivalence.tsv)。这证明这些静态内容同时存在于客户端与服务端归档；它不证明客户端 UI 已开放或协议闭环可用。
 
 ## 3. 婚姻主规则
 
-`etc/weddingsystem.etc` 的原始解码见 [weddingsystem.txt](evidence/weddingsystem.txt)。
+`etc/weddingsystem.etc` 的原始解码见 [weddingsystem.txt](https://github.com/Gloria-GK-406/DNF-JP-86-Server/blob/eacd6d2797318ef9acf926cf1ac6019a2e47a135/Document/outputs/marriage-research-20261016/pvf/evidence/weddingsystem.txt)。
 
 ### 3.1 资格与任务
 
@@ -53,7 +53,7 @@
 - `[quest] 20737 20738`。
 - 两个任务均声明 `[job] [all]`，职业不受限。
 - 本次检查的主规则、任务和婚礼物品没有性别限制字段。该缺失只能说明静态 PVF 未声明性别门槛；运行时或客户端 UI 是否限制性别仍为 Unknown。
-- `weddingsystemavatar.etc` 为 job ID `0..8、11、12、13` 的普通/高级/豪华三档各声明 11 个婚礼 avatar ID，原始表见 [weddingsystemavatar.txt](evidence/weddingsystemavatar.txt)。它是外观映射，不是求婚资格规则。
+- `weddingsystemavatar.etc` 为 job ID `0..8、11、12、13` 的普通/高级/豪华三档各声明 11 个婚礼 avatar ID，原始表见 [weddingsystemavatar.txt](https://github.com/Gloria-GK-406/DNF-JP-86-Server/blob/eacd6d2797318ef9acf926cf1ac6019a2e47a135/Document/outputs/marriage-research-20261016/pvf/evidence/weddingsystemavatar.txt)。它是外观映射，不是求婚资格规则。
 
 ### 3.2 婚礼档次、费用与时长
 
@@ -99,7 +99,7 @@
 
 券描述明确“一方升级成功，另一方戒指也自动升级”。`weddingsystem.etc` 还声明了 ring name-tag action 和等级 `0..5` 的属性表。这里更像双方共享的婚姻状态等级；本次名称扫描没有找到与这六级名称一一对应的普通装备实体，因此一期模型不应先假定它是两件独立背包装备。
 
-物品原始证据见 [items.txt](evidence/items.txt)。除 `10002627/10002628` 的说明文字声明“次日 06:00 删除”外，婚礼礼包和 avatar 包本身未见静态 `[expiration date]`；运行时创建实例是否附带期限为 Unknown。
+物品原始证据见 [items.txt](https://github.com/Gloria-GK-406/DNF-JP-86-Server/blob/eacd6d2797318ef9acf926cf1ac6019a2e47a135/Document/outputs/marriage-research-20261016/pvf/evidence/items.txt)。除 `10002627/10002628` 的说明文字声明“次日 06:00 删除”外，婚礼礼包和 avatar 包本身未见静态 `[expiration date]`；运行时创建实例是否附带期限为 Unknown。
 
 ## 4. 任务链精确更正
 
@@ -116,7 +116,7 @@
 
 ### 4.2 `20737` 原文与投影
 
-原始完整 dump 见 [quest-20737.txt](evidence/quest-20737.txt)：
+原始完整 dump 见 [quest-20737.txt](https://github.com/Gloria-GK-406/DNF-JP-86-Server/blob/eacd6d2797318ef9acf926cf1ac6019a2e47a135/Document/outputs/marriage-research-20261016/pvf/evidence/quest-20737.txt)：
 
 - 名称：`准备结婚吧！ (1/2)`。
 - Wedding grade，NPC/完成 NPC 均为 `20013`，对 NPC 可见。
@@ -134,7 +134,7 @@
 
 ### 4.3 `20738` 原文与投影
 
-原始完整 dump 见 [quest-20738.txt](evidence/quest-20738.txt)：
+原始完整 dump 见 [quest-20738.txt](https://github.com/Gloria-GK-406/DNF-JP-86-Server/blob/eacd6d2797318ef9acf926cf1ac6019a2e47a135/Document/outputs/marriage-research-20261016/pvf/evidence/quest-20738.txt)：
 
 - 名称：`准备结婚吧！ (2/2)`。
 - Wedding grade，NPC/完成 NPC 均为 `20013`，对 NPC 可见。
@@ -149,7 +149,7 @@
 
 ### 4.4 现有普通引导任务
 
-`20743` `爱情的升华` 也存在，完整 dump 见 [quest-20743.txt](evidence/quest-20743.txt)：
+`20743` `爱情的升华` 也存在，完整 dump 见 [quest-20743.txt](https://github.com/Gloria-GK-406/DNF-JP-86-Server/blob/eacd6d2797318ef9acf926cf1ac6019a2e47a135/Document/outputs/marriage-research-20261016/pvf/evidence/quest-20743.txt)：
 
 - grade 为 `common unique`，NPC `2`，完成 NPC `20013`，等级 `29..99`。
 - 目标是拜访大司祭 `20013`。
@@ -172,7 +172,7 @@
 3. `AcceptQuestCommand.cs:112-137` 读取任意 quest definition；只对 `Crack` 和 `Circle` 有专门门控，然后调用 `log.AcceptAsync`。Wedding 走普通路径。
 4. `QuestLog.cs:85-129` 检查 Title/Crack、kill objective 可支持性、重复携带、是否已经完成、槽位；它不检查 `RequiredLevel`、`CompletedQuestPrerequisiteGroups`、职业或 NPC 可见性。
 
-因此，**只要某个客户端或手工协议调用对 `20737/20738` 发出通用 `0x001F`，当前服务端会绕过等级和前置资格受理**。这是一条代码路径结论。原生 A21 婚姻 UI 是否会发这种通用任务请求仍是 Unknown，不能把“可手工触发”写成“玩家原生流程可用”。精确代码摘录保存在 [current-code-references.txt](evidence/current-code-references.txt)。
+因此，**只要某个客户端或手工协议调用对 `20737/20738` 发出通用 `0x001F`，当前服务端会绕过等级和前置资格受理**。这是一条代码路径结论。原生 A21 婚姻 UI 是否会发这种通用任务请求仍是 Unknown，不能把“可手工触发”写成“玩家原生流程可用”。精确代码摘录保存在 [current-code-references.txt](https://github.com/Gloria-GK-406/DNF-JP-86-Server/blob/eacd6d2797318ef9acf926cf1ac6019a2e47a135/Document/outputs/marriage-research-20261016/pvf/evidence/current-code-references.txt)。
 
 一期实施不能通过预先把 `20737/20738` 标记完成来绕过。可选策略是：
 
@@ -194,7 +194,7 @@
 
 ## 6. NPC、城镇与教堂的可达性
 
-当前 `PvfTownDefinitionSource.cs:39` 从 `town/town.lst` 建目录，`:95-107` 只加载该列表的 town 文件。原始列表见 [town-list.txt](evidence/town-list.txt)。
+当前 `PvfTownDefinitionSource.cs:39` 从 `town/town.lst` 建目录，`:95-107` 只加载该列表的 town 文件。原始列表见 [town-list.txt](https://github.com/Gloria-GK-406/DNF-JP-86-Server/blob/eacd6d2797318ef9acf926cf1ac6019a2e47a135/Document/outputs/marriage-research-20261016/pvf/evidence/town-list.txt)。
 
 ### 6.1 当前 WestCoast
 
@@ -221,7 +221,7 @@
 - `etc/popupmenu.etc`包含`1013 申请订婚 npc 10`；另一个`26 求婚 event 0`条目不能直接当作始终可见的玩家右键菜单。
 - protocol2客户端与服务端该地图的规范化dump逐行一致。此结论为ContentStatic/Confirmed，未证明NPC可见、菜单显隐或求婚已实机成功。
 
-证据：[Underfoot town](../../marriage-proposal-20261016/town-underfoot.txt)、[广场map](../../marriage-proposal-20261016/map-underfoot-event.txt)、[大司祭NPC](../../marriage-proposal-20261016/npc-father.txt)。此前“当前town graph中找不到大司祭”的整体结论撤回；第6.1/6.2仅证明各自地图的局部情况。
+证据：[Underfoot town](https://github.com/Gloria-GK-406/DNF-JP-86-Server/blob/eacd6d2797318ef9acf926cf1ac6019a2e47a135/Document/outputs/marriage-proposal-20261016/town-underfoot.txt)、[广场map](https://github.com/Gloria-GK-406/DNF-JP-86-Server/blob/eacd6d2797318ef9acf926cf1ac6019a2e47a135/Document/outputs/marriage-proposal-20261016/map-underfoot-event.txt)、[大司祭NPC](https://github.com/Gloria-GK-406/DNF-JP-86-Server/blob/eacd6d2797318ef9acf926cf1ac6019a2e47a135/Document/outputs/marriage-proposal-20261016/npc-father.txt)。此前“当前town graph中找不到大司祭”的整体结论撤回；第6.1/6.2仅证明各自地图的局部情况。
 
 历史操作参考：2015-02-05[游民转载官网指引](https://ol.gamersky.com/z/dnf/201502/520041.shtml)描述点击大司祭申请订婚，再输入名字或点选对象；2016-06-01[17173同期文章](https://dnf.17173.com/content/06012016/095012719_all.shtml)注明暗黑城广场。两者属于国服历史玩法参考，不升级为日服A21实机证据。
 
@@ -251,7 +251,7 @@ Dungeon `3541` `爱之摩伽陀` 在 `dungeon/dungeon.lst` 中存在，静态规
                            已婚双方 + 邀请函 -> 3541 爱之摩伽陀
 ```
 
-`3541` 是婚后下游玩法，不参与完成婚前任务，不存在“必须先结婚才能打 3541，同时必须先打 3541 才能结婚”的环。完整副本 dump 见 [dungeon-3541.txt](evidence/dungeon-3541.txt)。
+`3541` 是婚后下游玩法，不参与完成婚前任务，不存在“必须先结婚才能打 3541，同时必须先打 3541 才能结婚”的环。完整副本 dump 见 [dungeon-3541.txt](https://github.com/Gloria-GK-406/DNF-JP-86-Server/blob/eacd6d2797318ef9acf926cf1ac6019a2e47a135/Document/outputs/marriage-research-20261016/pvf/evidence/dungeon-3541.txt)。
 
 ## 8. 未闭合问题
 
@@ -343,13 +343,13 @@ foreach ($archive in $pvfs) {
 
 ## 10. 证据文件
 
-- 全量关键词/数值扫描：[marriage-scan.tsv](marriage-scan.tsv)
-- 扫描器源码：[scanner/Program.cs](scanner/Program.cs) 与 [scanner/PvfMarriageScanner.csproj](scanner/PvfMarriageScanner.csproj)
-- 20737 原文：[evidence/quest-20737.txt](evidence/quest-20737.txt)
-- 20738 原文：[evidence/quest-20738.txt](evidence/quest-20738.txt)
-- 婚姻主表：[evidence/weddingsystem.txt](evidence/weddingsystem.txt)
-- 物品定义：[evidence/items.txt](evidence/items.txt)
-- 爱之摩伽陀定义：[evidence/dungeon-3541.txt](evidence/dungeon-3541.txt)
-- 城镇图原文：[evidence/town-list.txt](evidence/town-list.txt)、[evidence/town-westcoast.txt](evidence/town-westcoast.txt)、[evidence/town-hendonmyre-unlisted.txt](evidence/town-hendonmyre-unlisted.txt)
-- 代码精确引用：[evidence/current-code-references.txt](evidence/current-code-references.txt)
-- 客户端 PVF 对照：[evidence/pvf-resource-equivalence.tsv](evidence/pvf-resource-equivalence.tsv)
+- 全量关键词/数值扫描：[marriage-scan.tsv](https://github.com/Gloria-GK-406/DNF-JP-86-Server/blob/eacd6d2797318ef9acf926cf1ac6019a2e47a135/Document/outputs/marriage-research-20261016/pvf/marriage-scan.tsv)
+- 扫描器源码：[scanner/Program.cs](https://github.com/Gloria-GK-406/DNF-JP-86-Server/blob/eacd6d2797318ef9acf926cf1ac6019a2e47a135/Document/outputs/marriage-research-20261016/pvf/scanner/Program.cs) 与 [scanner/PvfMarriageScanner.csproj](https://github.com/Gloria-GK-406/DNF-JP-86-Server/blob/eacd6d2797318ef9acf926cf1ac6019a2e47a135/Document/outputs/marriage-research-20261016/pvf/scanner/PvfMarriageScanner.csproj)
+- 20737 原文：[evidence/quest-20737.txt](https://github.com/Gloria-GK-406/DNF-JP-86-Server/blob/eacd6d2797318ef9acf926cf1ac6019a2e47a135/Document/outputs/marriage-research-20261016/pvf/evidence/quest-20737.txt)
+- 20738 原文：[evidence/quest-20738.txt](https://github.com/Gloria-GK-406/DNF-JP-86-Server/blob/eacd6d2797318ef9acf926cf1ac6019a2e47a135/Document/outputs/marriage-research-20261016/pvf/evidence/quest-20738.txt)
+- 婚姻主表：[evidence/weddingsystem.txt](https://github.com/Gloria-GK-406/DNF-JP-86-Server/blob/eacd6d2797318ef9acf926cf1ac6019a2e47a135/Document/outputs/marriage-research-20261016/pvf/evidence/weddingsystem.txt)
+- 物品定义：[evidence/items.txt](https://github.com/Gloria-GK-406/DNF-JP-86-Server/blob/eacd6d2797318ef9acf926cf1ac6019a2e47a135/Document/outputs/marriage-research-20261016/pvf/evidence/items.txt)
+- 爱之摩伽陀定义：[evidence/dungeon-3541.txt](https://github.com/Gloria-GK-406/DNF-JP-86-Server/blob/eacd6d2797318ef9acf926cf1ac6019a2e47a135/Document/outputs/marriage-research-20261016/pvf/evidence/dungeon-3541.txt)
+- 城镇图原文：[evidence/town-list.txt](https://github.com/Gloria-GK-406/DNF-JP-86-Server/blob/eacd6d2797318ef9acf926cf1ac6019a2e47a135/Document/outputs/marriage-research-20261016/pvf/evidence/town-list.txt)、[evidence/town-westcoast.txt](https://github.com/Gloria-GK-406/DNF-JP-86-Server/blob/eacd6d2797318ef9acf926cf1ac6019a2e47a135/Document/outputs/marriage-research-20261016/pvf/evidence/town-westcoast.txt)、[evidence/town-hendonmyre-unlisted.txt](https://github.com/Gloria-GK-406/DNF-JP-86-Server/blob/eacd6d2797318ef9acf926cf1ac6019a2e47a135/Document/outputs/marriage-research-20261016/pvf/evidence/town-hendonmyre-unlisted.txt)
+- 代码精确引用：[evidence/current-code-references.txt](https://github.com/Gloria-GK-406/DNF-JP-86-Server/blob/eacd6d2797318ef9acf926cf1ac6019a2e47a135/Document/outputs/marriage-research-20261016/pvf/evidence/current-code-references.txt)
+- 客户端 PVF 对照：[evidence/pvf-resource-equivalence.tsv](https://github.com/Gloria-GK-406/DNF-JP-86-Server/blob/eacd6d2797318ef9acf926cf1ac6019a2e47a135/Document/outputs/marriage-research-20261016/pvf/evidence/pvf-resource-equivalence.tsv)

@@ -24,7 +24,7 @@
 ## 0. 先看结论
 
 1. **上游所有团本入口只在团本频道生效。** 判定条件是监听端口属于频道类型 `0x17`（团本频道号 200、端口 10200）。普通频道发来的团本请求一律回失败或不处理。`UpstreamStatic`：`U/Network/Core/GameNetworkConfig.cs:12,21,26,191-193`、`U/Network/Handlers/RaidHandler.cs:105-112`。JP86 已经认识这个频道类型：`ChannelScript.cs:78` 要求 `[raid]` 行必须是 type 23，团本城镇 19 见 `IChannelSources.cs:37`。
-2. **招募期没有实际小队。** `RAID_MANAGER_WORK` op0 只改团员的 `PartyIndex` 标签。实际普通队在两个时机才出现：一是开团准备期，由客户端走普通组队协议自建；二是攻坚中和阶段间歇，由服务端替换队伍。`UpstreamStatic`。JP86 的 [租借设计](../../../AntonRaidDesign.md) 可在建团时先建空容器。A21 实际组队请求见 [准备通知](../../../../protocol/game/server-to-client/NOTI-0x0253.md)。
+2. **招募期没有实际小队。** `RAID_MANAGER_WORK` op0 只改团员的 `PartyIndex` 标签。实际普通队在两个时机才出现：一是开团准备期，由客户端走普通组队协议自建；二是攻坚中和阶段间歇，由服务端替换队伍。`UpstreamStatic`。JP86 的 [租借设计](https://github.com/Gloria-GK-406/DNF-JP-86-Server/blob/eacd6d2797318ef9acf926cf1ac6019a2e47a135/Document/AntonRaidDesign.md) 可在建团时先建空容器。A21 实际组队请求见 [准备通知](../../../../protocol/game/server-to-client/NOTI-0x0253.md)。
 3. **团长离团或掉线就解散整团，没有自动移交。** 只能用 `RAID_MANAGER_WORK` op1 主动移交。`UpstreamStatic`：`U/Game/Raid/RaidManager.cs:1293-1310`。
 4. **上游的断线就是离团。** 第三方商业端改成保留 300 秒，期间显示离线，到期后才离团。`UpstreamStatic` 与 `ThirdPartyStatic`。
 5. **JP86 有四个协议页的机器区「可能含义」引用的是旧版上游**，与 `1870c85` 不符：0x024C、0x024E、0x029E，以及 NOTI 0x0007 漏了 type 10。见 §1.4。

@@ -32,4 +32,4 @@
 - 用户确认 `GoldMail418` 的邮件领取边界符合预期。服务端日志记录了领取拒绝和成功应答，测试库余额从 499,999,999 变为 500,000,000，1 金币附件已领，2 金币附件仍未领。
 - 原生入口和界面行为为 ClientVerified。服务端发送日志与 SQLite 保存结果支持上述行为。原生双向请求正文和原服专用失败字段仍待独立取证。
 
-关联 [契约](TaskContract.md)、[升档协议](../../../protocol/game/client-to-server/0x03BA.md) 与 [档位证据](../../../protocol/game/server-to-client/NOTI-0x039B.md)。
+关联 [契约](https://github.com/Gloria-GK-406/DNF-JP-86-Server/blob/eacd6d2797318ef9acf926cf1ac6019a2e47a135/Document/tasks/a21-issue-418/TaskContract.md)、[升档协议](../../../protocol/game/client-to-server/0x03BA.md) 与 [档位证据](../../../protocol/game/server-to-client/NOTI-0x039B.md)。

@@ -16,7 +16,7 @@
 | 抗魔不足削属性 | ClientObserved：用户观察为客户端处理。本期不重复实现服务端削属性；准确公式、特殊例外和多人交互未静态闭合。 |
 | 专属机关与组队 | 继续核查；基础可玩接受不代表所有机关阶段、全部教学变体与多人同步通过。 |
 
-用户未要求模拟原服概率；当前参数是按70生成风格制定的本服策略，具体见 [掉落策略](DimensionDungeonDropPolicy-20261010.md)。70原表调查保留为 [历史研究](outputs/tw70-chronicle-drop-research-20261010/findings.md)，其中“当前实现”指该报告的a472a70f调查基准，不能当作fa7acdee现状。
+用户未要求模拟原服概率；当前参数是按70生成风格制定的本服策略，具体见 [掉落策略](DimensionDungeonDropPolicy-20261010.md)。70原表调查保留为 [历史研究](https://github.com/Gloria-GK-406/DNF-JP-86-Server/blob/eacd6d2797318ef9acf926cf1ac6019a2e47a135/Document/outputs/tw70-chronicle-drop-research-20261010/findings.md)，其中“当前实现”指该报告的a472a70f调查基准，不能当作fa7acdee现状。
 
 ## 已验收部署身份
 

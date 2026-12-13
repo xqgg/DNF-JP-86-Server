@@ -18,11 +18,11 @@
 
 - 2015 年国服同期的体验服截图与正式期报道都支持「每日开塔、推荐地下城第 5 和第 10 次额外获票」。正式期报道还记录了限账号一名角色的收集任务和隐藏怪的 15 个碎片。 [新浪体验服截图及说明](https://dj.sina.com.cn/article/fxmazmz8942184.shtml) · [同期正式期玩法报道](https://www.chinaz.com/game/dnf/2015/1204/479261.shtml)
 - **ContentStatic / Confirmed**。dev PVF `a97132dda09…` 中有 `ui/event/chn_event_2015/everyday_boss_tower/everyday_boss_tower.xui`。DGN3505 声明八层、最低 60 级和 `2749110 ×1`，碎片 `2749094` 与已有塔商店兑换相符。**ClientStatic / Confirmed**。A21 的 NOTI `0x0434` 识别事件 `2295` 并设置面板次数与两档领取位，CMD `0x04AE` 的动作 0 和 1 对应两档按钮。用户提供的 A21 面板截图显示两档各有一个「领取」按钮。 [状态协议](../../../protocol/game/server-to-client/NOTI-0x0434.md) · [领取协议](../../../protocol/game/client-to-server/0x04AE.md)
-- **70Reference**。参考独立领主塔的逐层推进、每人准入和终局结算语义。**UpstreamReference**。ServerS4A21 仅发现 `EVERYDAY_BOSS_TOWER` 枚举和旧选角 `0x021F` 塔占位，无可复用的活动处理逻辑。**CurrentImplementation**。主线已有 3505 的完整运行时和常规入口的实机通过记录。 [70 与上游调查](../../LordTower-Research-20261019.md) · [常规塔验收](../../LordTower-Acceptance-20261019.md) · [上游枚举](https://gitgud.io/rewio/ServerS4A21/-/blob/1870c85860375f7232a022b6b1b98e78cf840e4f/Server/DfoServer/Network/Core/PacketTypesA21.cs#L2429)
+- **70Reference**。参考独立领主塔的逐层推进、每人准入和终局结算语义。**UpstreamReference**。ServerS4A21 仅发现 `EVERYDAY_BOSS_TOWER` 枚举和旧选角 `0x021F` 塔占位，无可复用的活动处理逻辑。**CurrentImplementation**。主线已有 3505 的完整运行时和常规入口的实机通过记录。 [70 与上游调查](https://github.com/Gloria-GK-406/DNF-JP-86-Server/blob/eacd6d2797318ef9acf926cf1ac6019a2e47a135/Document/LordTower-Research-20261019.md) · [常规塔验收](https://github.com/Gloria-GK-406/DNF-JP-86-Server/blob/eacd6d2797318ef9acf926cf1ac6019a2e47a135/Document/LordTower-Acceptance-20261019.md) · [上游枚举](https://gitgud.io/rewio/ServerS4A21/-/blob/1870c85860375f7232a022b6b1b98e78cf840e4f/Server/DfoServer/Network/Core/PacketTypesA21.cs#L2429)
 
 ## 克雷娅显隐
 
-**ContentStatic / Confirmed**。dev PVF 将活动克雷娅 `20117` 登记到 `npc/Nea_event.npc`，资源声明 `[open visible event] 2295`。亡者峡谷 `2:9` 的地图未静态放置她。启用 `DailyBossTower__EnableTownNpc=true` 后，服务端在该区域按活动 `2295` 投影 `0x006C` 和 `0x027F`。坐标 `530,182` 是候选点位。活动开启时先撤后摆，关闭只撤；目标区域已有同 NPC 静态点位时跳过动态放置。塔内商人 ID 为 `1010`。 [城镇活动 NPC 显隐规范](../../TownEventNpcVisibility.md)
+**ContentStatic / Confirmed**。dev PVF 将活动克雷娅 `20117` 登记到 `npc/Nea_event.npc`，资源声明 `[open visible event] 2295`。亡者峡谷 `2:9` 的地图未静态放置她。启用 `DailyBossTower__EnableTownNpc=true` 后，服务端在该区域按活动 `2295` 投影 `0x006C` 和 `0x027F`。坐标 `530,182` 是候选点位。活动开启时先撤后摆，关闭只撤；目标区域已有同 NPC 静态点位时跳过动态放置。塔内商人 ID 为 `1010`。 [城镇活动 NPC 显隐规范](https://github.com/Gloria-GK-406/DNF-JP-86-Server/blob/eacd6d2797318ef9acf926cf1ac6019a2e47a135/Document/TownEventNpcVisibility.md)
 
 活动 NPC 资源没有商店或传送角色。玩家沿原有塔入口挑战，在「领主之塔天天闯」面板领取邀请函。用户实机确认了活动 NPC 可见和活动面板可打开。TCP 回归用真实 dev PVF 核对了 `2:9` 首次进入、原地启停和切区返回的帧序。
 

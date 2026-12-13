@@ -1,6 +1,6 @@
 # #408 A21 黑暗武士实机验收
 
-[任务契约](TaskContract.md) · [议题](https://github.com/Gloria-GK-406/DNF-JP-86-Server/issues/408)
+[任务契约](https://github.com/Gloria-GK-406/DNF-JP-86-Server/blob/eacd6d2797318ef9acf926cf1ac6019a2e47a135/Document/tasks/a21-issue-408/TaskContract.md) · [议题](https://github.com/Gloria-GK-406/DNF-JP-86-Server/issues/408)
 
 ## 准备
 

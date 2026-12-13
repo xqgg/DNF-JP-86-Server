@@ -23,7 +23,7 @@
 
 客户端 Release 构建通过，Ctest 15/15。新增实际 x86 stub 测试覆盖关闭/待开/拒绝时不命中、打开时地板壁纸不命中、普通家具仍可命中、非 hover 布局调用不变，以及返回地址与 callee-pop；窗口/布局为 stub，不替代真实客户端验收。
 
-完整协议回归 1543 通过、60 按条件跳过。回归包含静默恢复戒指真实偏移、升级本人不重复通知、配偶一次通知；应用回归结果与部署身份见同名 artifacts 目录收据。服务端测试日志 `artifacts/wedding-six-fix-20261017/housing-interaction-{app,protocol}.log`。独立审核结果见 [review.md](outputs/housing-interaction-fix-20261018/review.md)。
+完整协议回归 1543 通过、60 按条件跳过。回归包含静默恢复戒指真实偏移、升级本人不重复通知、配偶一次通知；应用回归结果与部署身份见同名 artifacts 目录收据。服务端测试日志 `artifacts/wedding-six-fix-20261017/housing-interaction-{app,protocol}.log`。独立审核结果见 [review.md](https://github.com/Gloria-GK-406/DNF-JP-86-Server/blob/eacd6d2797318ef9acf926cf1ac6019a2e47a135/Document/outputs/housing-interaction-fix-20261018/review.md)。
 
 ## 重测顺序
 

@@ -26,6 +26,6 @@ C01用户观察到剩余23小时22分钟，C02与S01已通过。S02修复后用�
 | S02a | 连续转换数次；每次点击后同时比较转换窗口和背包tooltip，记录最后一次名称／档位 | 两处当场一致，不显示上一次结果；金币每次仅扣一次 | 通过（用户最终确认） |
 | S02b | 记录最后结果，关闭转换窗口，再打开；然后正常重登再次查看 | 三次查看的名称、档位与数值相同；不额外扣费或再次抽取 | 通过（用户最终确认） |
 
-具体排查与自动回归见[词条刷新顺序修复](../../Verification/magic-seal-order-fix-20261001.md)。
+具体排查与自动回归见[词条刷新顺序修复](https://github.com/Gloria-GK-406/DNF-JP-86-Server/blob/eacd6d2797318ef9acf926cf1ac6019a2e47a135/Document/Verification/magic-seal-order-fix-20261001.md)。
 
 最终范围与后续Issue见[0.2.0收口](../../releases/0.2.0.md)。

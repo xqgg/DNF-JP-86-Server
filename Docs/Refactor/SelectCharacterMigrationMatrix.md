@@ -13,9 +13,9 @@ candidate and those frames were never sent. G7 now uses Protocol-handler coordin
 sequential top-level commands for X-07, X-09–X-14 and X-17–X-18 plus L-01–L-10. The former
 SelectCharacter projection stream/composer and transport exception have been removed.
 Exact current structure, sources/codecs and lifecycle ownership are recorded in
-[`SelectCharacterStateSynchronizationRefactor.md`](SelectCharacterStateSynchronizationRefactor.md),
-[`SelectCharacterG6Coverage.md`](SelectCharacterG6Coverage.md) and
-[`SelectCharacterG7Coverage.md`](SelectCharacterG7Coverage.md).
+[`SelectCharacterStateSynchronizationRefactor.md`](https://github.com/Gloria-GK-406/DNF-JP-86-Server/blob/eacd6d2797318ef9acf926cf1ac6019a2e47a135/Docs/Refactor/SelectCharacterStateSynchronizationRefactor.md),
+[`SelectCharacterG6Coverage.md`](https://github.com/Gloria-GK-406/DNF-JP-86-Server/blob/eacd6d2797318ef9acf926cf1ac6019a2e47a135/Docs/Refactor/SelectCharacterG6Coverage.md) and
+[`SelectCharacterG7Coverage.md`](https://github.com/Gloria-GK-406/DNF-JP-86-Server/blob/eacd6d2797318ef9acf926cf1ac6019a2e47a135/Docs/Refactor/SelectCharacterG7Coverage.md).
 
 This status does not change the confidence labels below: all protocol statements
 remain code-reversed and unconfirmed by packet capture. Implementation completeness

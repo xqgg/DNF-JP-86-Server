@@ -61,7 +61,7 @@
 - **攻坚的跨频道入战和目录差量**。现有副本组队与同频道攻坚各有运行入口。以各行列出的原生交互和双端帧判断跨频道阶段是否进入常驻范围。
 - **活动及跨区协议**。保留逐条身份及已找到的触发条件，例如领地战 [#80](https://github.com/Gloria-GK-406/DNF-JP-86-Server/issues/80) 与马戏团续关 [#166](https://github.com/Gloria-GK-406/DNF-JP-86-Server/issues/166)。基础开发清单按目前目标范围列项。
 
-[逐号台账与统计](README.md) · [GitHub 校准记录](issue-updates.md)
+[逐号台账与统计](README.md) · [GitHub 校准记录](https://github.com/Gloria-GK-406/DNF-JP-86-Server/blob/eacd6d2797318ef9acf926cf1ac6019a2e47a135/Document/tasks/a21-protocol-backlog/issue-updates.md)
 
 ## 静态复核确认的功能缺口
 

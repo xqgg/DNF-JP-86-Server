@@ -66,7 +66,7 @@ depends_on: []
 
 ## Constraints
 
-- 现行仓库规则遵循 [文档维护规范](../../../../../Document/DocumentationGuidelines.md) 与 [架构漂移审核规范](../../../../../Document/ArchitectureReview.md)。区分当前实现、自动测试、A21 实机证据和历史设计；基线的结构意图以已接受决策为准。
+- 现行仓库规则遵循 [文档维护规范](https://github.com/Gloria-GK-406/DNF-JP-86-Server/blob/eacd6d2797318ef9acf926cf1ac6019a2e47a135/Document/DocumentationGuidelines.md) 与 [架构漂移审核规范](https://github.com/Gloria-GK-406/DNF-JP-86-Server/blob/eacd6d2797318ef9acf926cf1ac6019a2e47a135/Document/ArchitectureReview.md)。区分当前实现、自动测试、A21 实机证据和历史设计；基线的结构意图以已接受决策为准。
 - 保留前序封存的事务、资产、帧序、受众、必达性与拒绝结果。结构违规显式上抛属于既定参与者契约的执行；若局部修整会改变正常逻辑、扩大影响或造成持久化风险，记录遗留并交根控制器裁定。
 - 当前建模只写本子目录，不提交 Git 或操作分支、远端及父控制表。
 
@@ -90,4 +90,4 @@ depends_on: []
 
 - [根任务合同第 2 版](../../TaskContract.md)、[父控制表](../../multi-spec-map.md) — SC-9～SC-12 及前七项封存结果入口。
 - [重构方案](../../refactoring-plan.md) — 阶段 7、Baseline Map Update、After Execution；[原偏离报告](../../deviation-report.md) — D-02、D-06、D-07 和 12 处 Baseline Issues。
-- [当前架构基线](../../../../../Document/ArchitectureBaseline.md) — D1～D12；[结果不明与代次裁定](../spec-007-ghost-session-discovery/controller-ruling.md) — 现行失败与身份边界。
+- [当前架构基线](https://github.com/Gloria-GK-406/DNF-JP-86-Server/blob/eacd6d2797318ef9acf926cf1ac6019a2e47a135/Document/ArchitectureBaseline.md) — D1～D12；[结果不明与代次裁定](../spec-007-ghost-session-discovery/controller-ruling.md) — 现行失败与身份边界。

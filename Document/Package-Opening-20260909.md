@@ -22,7 +22,7 @@
 | 完整服务端解决方案 | 2730 通过，0 失败，2 跳过 |
 | Release 构建 | 0 警告，0 错误 |
 
-两项跳过均是“无 PVF 时应报错”的基础设施用例，因为本轮确实配置了可访问档案。按每条 `UnitTestResult` 统计，非仅引用聚合 Counters；明细见 [results-summary.json](Verification/Package-Opening-20260909/results-summary.json) 和 [完整最终 TRX](Verification/Package-Opening-20260909/full-final)。
+两项跳过均是“无 PVF 时应报错”的基础设施用例，因为本轮确实配置了可访问档案。按每条 `UnitTestResult` 统计，非仅引用聚合 Counters；明细见 [results-summary.json](https://github.com/Gloria-GK-406/DNF-JP-86-Server/blob/eacd6d2797318ef9acf926cf1ac6019a2e47a135/Document/Verification/Package-Opening-20260909/results-summary.json) 和 [完整最终 TRX](https://github.com/Gloria-GK-406/DNF-JP-86-Server/tree/eacd6d2797318ef9acf926cf1ac6019a2e47a135/Document/Verification/Package-Opening-20260909/full-final)。
 
 覆盖：真实第一层魔盒 60 次（120 传送药剂、60 赛丽亚魔盒）、真实赛丽亚池所有奖励的创建定义/期限检查及确定种子 60 次结算、0/7/8 幸运边界、钥匙不匹配/不足、满包、错误选项、过期或缺失子奖励、真实装扮/普通随机宠物礼包、装备/装扮/宠物实例、虚拟复活币、期限续期、使用规则/冷却、持久化失败后的整体回滚、并发不足来源单赢家、旧会话通知过滤与 CMD 在 NOTI 前。
 
@@ -44,13 +44,13 @@ dotnet build Server/86JP.Server.slnx -c Release --no-restore -v q
 
 ## 本地运行状态
 
-更新前确认 DNF 客户端已退出，用 SQLite backup API 备份数据库，随后停止旧 Host、构建 Release 并后台启动新版。实际数据库仍为 `Server/src/Dfo.Server.Host/bin/Debug/net10.0/Data/dfo-server.db`；备份路径在 [runtime-before.json](Verification/Package-Opening-20260909/runtime-before.json)。
+更新前确认 DNF 客户端已退出，用 SQLite backup API 备份数据库，随后停止旧 Host、构建 Release 并后台启动新版。实际数据库仍为 `Server/src/Dfo.Server.Host/bin/Debug/net10.0/Data/dfo-server.db`；备份路径在 [runtime-before.json](https://github.com/Gloria-GK-406/DNF-JP-86-Server/blob/eacd6d2797318ef9acf926cf1ac6019a2e47a135/Document/Verification/Package-Opening-20260909/runtime-before.json)。
 
 仓库持久化服务为惰性实例化，Host 仅启动监听并不触发表迁移；通过现有 `PersistenceModule` 的 `IAccountTable.FindSeriaLuckAsync` 读取完成实际库初始化。新增 `seria_luck_value INTEGER NOT NULL DEFAULT 0`，账户 1 为 0。
 
-新版 Host PID `35512`，端口 7001、10010、10011；两个 Game 端口实际接收未选角色的 0450 请求并返回 `00 02`。这只证明部署和拒绝路径，不证明成功开箱 UI。启动参数/日志位置见 [runtime-host.json](Verification/Package-Opening-20260909/runtime-host.json)。
+新版 Host PID `35512`，端口 7001、10010、10011；两个 Game 端口实际接收未选角色的 0450 请求并返回 `00 02`。这只证明部署和拒绝路径，不证明成功开箱 UI。启动参数/日志位置见 [runtime-host.json](https://github.com/Gloria-GK-406/DNF-JP-86-Server/blob/eacd6d2797318ef9acf926cf1ac6019a2e47a135/Document/Verification/Package-Opening-20260909/runtime-host.json)。
 
-初始化后比对 `items`、`item_slots`、`account_premiums` 全表摘要与钱包，均未改变：[runtime-after.json](Verification/Package-Opening-20260909/runtime-after.json)。账户点券仍为 44310；角色 1 的 slot 65 保留 `10007476 ×1`，slot 66 为 `10007368 ×60`，slot 122 为 `10007367 ×60`。
+初始化后比对 `items`、`item_slots`、`account_premiums` 全表摘要与钱包，均未改变：[runtime-after.json](https://github.com/Gloria-GK-406/DNF-JP-86-Server/blob/eacd6d2797318ef9acf926cf1ac6019a2e47a135/Document/Verification/Package-Opening-20260909/runtime-after.json)。账户点券仍为 44310；角色 1 的 slot 65 保留 `10007476 ×1`，slot 66 为 `10007368 ×60`，slot 122 为 `10007367 ×60`。
 
 本节记录的是部署完成当刻的状态：当时仍需用户实机打开现有魔盒、赛丽亚魔盒和装扮礼包，确认弹窗、幸运效果、属性/期限与重登状态；此前不标记 ClientVerified。
 

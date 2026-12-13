@@ -27,7 +27,7 @@
 |---|---|
 | ClientStatic / Confirmed | [查询与名单](../../../protocol/game/client-to-server/0x01BA.md)、[派遣](../../../protocol/game/client-to-server/0x01BB.md)、[召回与领取](../../../protocol/game/client-to-server/0x01B9.md) |
 | WireCaptured | [参照入场帧 #112、#124–125、#147–148](../../../protocol/patterns/data/traces/a21-reference-entry-bytes-20260825.md)，以及[本仓入场帧 #21–22、#89、#101–102](../../../protocol/patterns/data/traces/a21-live-entry-20260825.md)。已查阅仓库和 ClientEvidence 抓包归档，未找到非空名单、远征派遣或召回样本。 |
-| ClientVerified | [冒险团实机记录](../adventure-group/)确认选人和城镇的冒险团投影，远征全过程待验。 |
+| ClientVerified | [冒险团实机记录](https://github.com/Gloria-GK-406/DNF-JP-86-Server/tree/eacd6d2797318ef9acf926cf1ac6019a2e47a135/Document/tasks/adventure-group)确认选人和城镇的冒险团投影，远征全过程待验。 |
 | CurrentImplementation | `34f7a5b6a` 已让 [查询 CMD](../../../Server/src/Dfo.Server.Protocol/Game/MercenaryInfo/GameMercenaryInfoCommand.cs) 按登录账号取值。查询和 [选角入场](../../../Server/src/Dfo.Server.Protocol/Game/SelectCharacter/SelectedCharacterStateMessageFactory.cs) 复用同一个空名单编码。主线尚无远征状态、派遣／召回注册或奖励入账。 |
 
 客户端证据来自原版 A21 `DNF.exe`（SHA-256 `1F8244D3F7309BBE2FDE4299E1863A894F6B28D5707BF01732980585B20B00DD`）的两份

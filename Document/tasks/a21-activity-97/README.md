@@ -17,7 +17,7 @@
 
 金币通过 `IItemDeliveryDomainService.GrantByMailAsync` 交付，确认收到一封邮件的回执后与棋盘状态在同一玩法写事务提交。历史 28 格资源、格增益、原生棋盘窗口及 Dragon Road 多人玩法保留在取证范围。
 
-dev PVF `npc/npc.lst` 的 NPC 205 对应 `npc/bluemarble_dice.npc`，声明 `[blue marble]` 和商店 57，属于多人版入口候选。单人棋盘从活动栏图标打开窗口，启停时不投影该 NPC 的 `0x027F`。若后续接入多人活动，应先按[城镇活动 NPC 显隐规范](../../TownEventNpcVisibility.md)核对点位及原生菜单，再接该活动的显隐。
+dev PVF `npc/npc.lst` 的 NPC 205 对应 `npc/bluemarble_dice.npc`，声明 `[blue marble]` 和商店 57，属于多人版入口候选。单人棋盘从活动栏图标打开窗口，启停时不投影该 NPC 的 `0x027F`。若后续接入多人活动，应先按[城镇活动 NPC 显隐规范](https://github.com/Gloria-GK-406/DNF-JP-86-Server/blob/eacd6d2797318ef9acf926cf1ac6019a2e47a135/Document/TownEventNpcVisibility.md)核对点位及原生菜单，再接该活动的显隐。
 
 ## 玩家流程与期次
 

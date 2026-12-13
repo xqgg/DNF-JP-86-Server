@@ -20,7 +20,7 @@ NOTI03E9发送两个u32：本期映射业务轮次和下一层。客户端静态
 
 ## 内容
 
-客户端与服务器分别从自己的档案生成SAO历史期限补丁；开发目录为DNFClient、A21-debug、A21-protocol、A21-protocol2。保留A21-upstream对照和OneKey发行包。详细条目、备份和哈希见[SaoTowerContent-20261015.md](SaoTowerContent-20261015.md)及artifacts/sao-core-content-20261015同步清单。
+客户端与服务器分别从自己的档案生成SAO历史期限补丁；开发目录为DNFClient、A21-debug、A21-protocol、A21-protocol2。保留A21-upstream对照和OneKey发行包。详细条目、备份和哈希见[SaoTowerContent-20261015.md](https://github.com/Gloria-GK-406/DNF-JP-86-Server/blob/eacd6d2797318ef9acf926cf1ac6019a2e47a135/Document/SaoTowerContent-20261015.md)及artifacts/sao-core-content-20261015同步清单。
 
 全100层组装检查发现25层size4,1和55层size2,1都只有一格BB，start/boss都是0,0；相关MAP各只有一个。明确修复这两DGN的宽度为1，不放宽解析器。
 

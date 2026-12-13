@@ -24,7 +24,7 @@
 
 - [PVF 规则、任务和入口](outputs/marriage-research-20261016/pvf/pvf.md)
 - [A21 客户端静态取证](outputs/marriage-research-20261016/a21/a21.md)
-- [参考实现与服务端接缝](outputs/marriage-research-20261016/reference/reference.md)
+- [参考实现与服务端接缝](https://github.com/Gloria-GK-406/DNF-JP-86-Server/blob/eacd6d2797318ef9acf926cf1ac6019a2e47a135/Document/outputs/marriage-research-20261016/reference/reference.md)
 
 | 对象 | 身份或边界 |
 |---|---|
@@ -35,7 +35,7 @@
 | 旧单体参考源码 | `25e6f0af600b32e550a9126fff5758b602f42ce4`；仅本地 checkout，本地落后 remote 231 commit |
 | 70 二进制 | `Research/1995chen-dnf/other/等级补丁/70/df_game_r`；SHA-256 `CF45F4E8514C3BF560DD322C146F8441249F6C28246EC8566DCF9EBC4E1B2EB7` |
 
-[基线记录](outputs/marriage-research-20261016/baseline.json) 中的贺拉斯运行版本来自既有部署收据，本轮没有重新检查服务进程。GitHub 任务原文保存在同目录 `issue-64.json`、`issue-150.json`、`issue-158.json`。
+[基线记录](https://github.com/Gloria-GK-406/DNF-JP-86-Server/blob/eacd6d2797318ef9acf926cf1ac6019a2e47a135/Document/outputs/marriage-research-20261016/baseline.json) 中的贺拉斯运行版本来自既有部署收据，本轮没有重新检查服务进程。GitHub 任务原文保存在同目录 `issue-64.json`、`issue-150.json`、`issue-158.json`。
 
 证据层分为 `ContentStatic`、`ClientStatic`、`CurrentImplementation`、`UpstreamReference`、`70Reference`、`ClientVerified`。`Confirmed` 表示对应工件直接支持；`High` 表示有较强推导；`Hypothesis` 表示待验证。设计建议统一标为 `Proposal`。本轮没有新增婚姻 `WireCaptured` 或 `ClientVerified` 结论。
 
@@ -180,4 +180,4 @@ count × (u16 + u32)
 
 进入实现前仍需收敛：原生入口与双端时序；action/尾字段与业务步骤的映射；婚礼 tuple 末列；性别与频道限制；试炼搭档绑定；教堂进入与掉线恢复；双角色 effect/重放编排。它们是明确的取证或设计事项，未被固定回放掩盖为“已实现”。
 
-工件身份、证据 manifest、脚本和复现检查通过。全仓资料同步检查仍有 14 项既有覆盖缺口，使用调查前 HEAD catalog 复跑结果完全相同，没有本轮新增失败。检查结果见 [本轮验证记录](outputs/marriage-research-20261016/verification.md)。
+工件身份、证据 manifest、脚本和复现检查通过。全仓资料同步检查仍有 14 项既有覆盖缺口，使用调查前 HEAD catalog 复跑结果完全相同，没有本轮新增失败。检查结果见 [本轮验证记录](https://github.com/Gloria-GK-406/DNF-JP-86-Server/blob/eacd6d2797318ef9acf926cf1ac6019a2e47a135/Document/outputs/marriage-research-20261016/verification.md)。

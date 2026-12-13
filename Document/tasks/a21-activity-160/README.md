@@ -14,8 +14,8 @@
 | 结算 | 中途房 MAP27120 搭载 64932 和守卫，隐藏房 MAP27112 搭载 64923。当前局真正清掉首领房后开启一次普通通关结算。零件 490002846 维持现有独立掉落和拾取，两个首领的必掉基数分别为 1 和 2，各另有独立 60% 机率掉 1。 |
 
 - **历史资料。** 日服 2014-03-04 公告记录了 2 月 26 日实装及当期调整最终首领到达率。台服同期公告和国服玩家图文实录描述了 25 格、打碎移动机关、中途和隐藏首领。按玩法形态取材，首版拓扑、权重与增益系数由本服设计。 [日服公告](https://arad.nexon.co.jp/news/notice_view.aspx?no=4921) · [同期台服公告转载](https://dnf.17173.com/content/2014-05-15/20140515185703829_all.shtml?_platform=PC) · [2014 玩家实录](https://games.sina.com.cn/o/z/dnf/2014-03-21/1559531481.shtml)
-- **ContentStatic / ClientStatic。** 当前 dev 基线是 3×3，旧地图中仍保留装置、传送表和 60 秒属性增益声明。A21 两处构包发送空 CMD0408，成功处理读取坐标及结果标志。首版把该时长用于经验增益，物攻、魔攻与三速的原生下发、单位和 UI 仍待查。 [PVF 调查](../../outputs/heras-research-20261016/pvf.md) · [A21 发送点与应答](../../outputs/heras-research-20261016/a21.md)
-- **UpstreamReference / 70Reference。** S4A21 有「取结果→后续移图消费→首领结算」链，Buff 只有日志，成功回复仅 1 字节。已调查的 70 样本无赫拉斯专用符号或字符串。 [参考核对](../../outputs/heras-research-20261016/70-upstream.md)
+- **ContentStatic / ClientStatic。** 当前 dev 基线是 3×3，旧地图中仍保留装置、传送表和 60 秒属性增益声明。A21 两处构包发送空 CMD0408，成功处理读取坐标及结果标志。首版把该时长用于经验增益，物攻、魔攻与三速的原生下发、单位和 UI 仍待查。 [PVF 调查](https://github.com/Gloria-GK-406/DNF-JP-86-Server/blob/eacd6d2797318ef9acf926cf1ac6019a2e47a135/Document/outputs/heras-research-20261016/pvf.md) · [A21 发送点与应答](../../outputs/heras-research-20261016/a21.md)
+- **UpstreamReference / 70Reference。** S4A21 有「取结果→后续移图消费→首领结算」链，Buff 只有日志，成功回复仅 1 字节。已调查的 70 样本无赫拉斯专用符号或字符串。 [参考核对](https://github.com/Gloria-GK-406/DNF-JP-86-Server/blob/eacd6d2797318ef9acf926cf1ac6019a2e47a135/Document/outputs/heras-research-20261016/70-upstream.md)
 
 ## 启用隔离演练
 

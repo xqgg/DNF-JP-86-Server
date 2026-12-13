@@ -1,6 +1,6 @@
 # GM Web 管理后台
 
-完整功能已包含查询、官方邮件和三币发放。按 [最终验收表](gm-acceptance-list.md) 接手；标准候选构建与发布资源检查见 [server-ci-release.md](server-ci-release.md)。本机已部署邮件附件配置版本，运行与恢复信息见 [部署记录](deployments/gm-mail-attachments-20261002.md)；真实 A21 验收边界仍按验收表保留。
+完整功能已包含查询、官方邮件和三币发放。按 [最终验收表](gm-acceptance-list.md) 接手；标准候选构建与发布资源检查见 [server-ci-release.md](server-ci-release.md)。本机已部署邮件附件配置版本，运行与恢复信息见 [部署记录](https://github.com/Gloria-GK-406/DNF-JP-86-Server/blob/eacd6d2797318ef9acf926cf1ac6019a2e47a135/Document/deployments/gm-mail-attachments-20261002.md)；真实 A21 验收边界仍按验收表保留。
 
 开发分支基于 0.2.0。当前提供独立 HTTP 模块、中文管理员登录、按权限显示的导航、分页审计、服务概览与全服账号/角色查询，并支持官方邮件和按实际账号发放三种点券。模块说明见 [官方邮件](gm-official-mail.md) 与 [点券发放](gm-cera-grants.md)。
 
@@ -52,7 +52,7 @@ UPDATE_MANAGED_EVENT_TYPES=1 dotnet test Server/tests/Dfo.Server.Host.Tests -c R
 
 将生成的 `Web/gm-admin/src/events/managed-event-types.json` 与改动一起提交。有专属参数的类型必须登记编辑器。
 运行 `cd Web/gm-admin && npm test -- --run` 验证登记、通用页面及类型键分支约束。
-服务端接入见 [托管活动开发指南](ManagedEvents.md)。
+服务端接入见 [托管活动开发指南](https://github.com/Gloria-GK-406/DNF-JP-86-Server/blob/eacd6d2797318ef9acf926cf1ac6019a2e47a135/Document/ManagedEvents.md)。
 
 ### 登录与玩家界面
 
@@ -124,7 +124,7 @@ GM 登录与玩家登录各有一个限流实例，互不计数（包括来源�
 以下接口只要求已登录（任意权限）：
 
 - `GET /api/gm/v1/server-info` → `{ version, networkEnabled, channelPort, gamePorts, gmPort, pvfSha256 }`。`version` 为程序集版本（去掉 `+提交` 后缀）；端口按 `Networking:*` 配置与网络模块相同的默认值读取，网络关闭时也照配置报告；`pvfSha256` 为服务端实际会打开的 PVF 文件 SHA-256（首次请求时计算并缓存，找不到 PVF 为 null）。
-- `GET /api/gm/v1/items/{itemId}/icon`、`GET /api/gm/v1/items/icon-pack`：物品图标，见 [GM 物品图标包](gm-item-icons.md)；配置 `GmWeb:IconPack`，默认 `Data/gm-icons.zip`。
+- `GET /api/gm/v1/items/{itemId}/icon`、`GET /api/gm/v1/items/icon-pack`：物品图标，见 [GM 物品图标包](https://github.com/Gloria-GK-406/DNF-JP-86-Server/blob/eacd6d2797318ef9acf926cf1ac6019a2e47a135/Document/gm-item-icons.md)；配置 `GmWeb:IconPack`，默认 `Data/gm-icons.zip`。
 - `GET /api/gm/v1/items/{itemId}/tooltip`：游戏风格 tooltip 所需的静态 PVF 资料，未知 ID 返回 404 `{ message }`。字段：`itemId`、`name`、`rarity`、`category`（equipment/stackable）、`typeName`（如 太刀、布甲 上衣、项链、材料）、`minimumLevel`、`maximumLevel`、`jobs`（null = 全职业；职业名取自 `character/*.chr [growtype name]` 首词，同名按性别加（男）/（女））、`attach`（`[attach type]` 原始键，如 sealing、trade delete）、`periodDays`（`[usable period]`）、`dailyDelete`（`[daily delete item]`）、`stats`（按 PVF 声明顺序的 `{label, value}`，值已格式化：品级区间 `186 ~ 201`、四维 `+15`、速度 `+8.0%`）、`explain`、`flavor`、`durability`、`weight`（kg）、`price`（`[value]`，即出售价）、`stackLimit`。只读模板根部段落，不计算品级/强化/增幅/锻造加成，不含技能与套装；未识别的属性标签直接忽略。`[expiration date]` 绝对期限暂不输出。
 
 ## 服务概览与玩家查询

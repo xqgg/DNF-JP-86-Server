@@ -16,7 +16,7 @@ terminal_stage: verification
 
 ## Verification
 
-- [完成证据](verification/completion-evidence.md)：SC-1至SC-4 pass，自动测试和独立审查通过；原生客户端制作表现仍待用户测试。
+- [完成证据](https://github.com/Gloria-GK-406/DNF-JP-86-Server/blob/eacd6d2797318ef9acf926cf1ac6019a2e47a135/Document/tasks/epic-book-crafting/verification/completion-evidence.md)：SC-1至SC-4 pass，自动测试和独立审查通过；原生客户端制作表现仍待用户测试。
 
 ## Repository Result
 
@@ -26,5 +26,5 @@ terminal_stage: verification
 
 ## Artifacts
 
-- [部署与实机入口](deployment.md)
-- [独立审查](reviews/change-review.md)
+- [部署与实机入口](https://github.com/Gloria-GK-406/DNF-JP-86-Server/blob/eacd6d2797318ef9acf926cf1ac6019a2e47a135/Document/tasks/epic-book-crafting/deployment.md)
+- [独立审查](https://github.com/Gloria-GK-406/DNF-JP-86-Server/blob/eacd6d2797318ef9acf926cf1ac6019a2e47a135/Document/tasks/epic-book-crafting/reviews/change-review.md)

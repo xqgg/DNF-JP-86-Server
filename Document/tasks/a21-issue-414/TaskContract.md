@@ -10,7 +10,7 @@ state: ready
 
 [议题 #414](https://github.com/Gloria-GK-406/DNF-JP-86-Server/issues/414) 要求补齐玩家在达芙妮处从装扮栏选择一件装扮、确认分解并获得徽章的流程。任务起点是 `task/a21-issue-414`，与远端 `main` 同为 `86259f8a9f072a0dd5988aae63b3fec7bc415e55`。
 
-`CurrentImplementation`。基线已实现 [普通装备分解](../../../Server/src/Dfo.Server.Protocol/Game/DisjointItem/GameDisjointItemCommand.cs) 和 [装扮合成](../../../Server/src/Dfo.Server.Application/Inventory/AvatarCompoundDomainService.cs)，当时两支装扮分解 CMD 均缺少主线注册。现有物品领域已区分装扮栏、穿戴装扮和徽章栏，涵盖实例、锁、期限、容量、生命周期及事务提交后的投影。对应约束见 [物品与容器](../../ItemContainers.md)、[玩法执行与事务](../../GameplayExecution.md)、[协议 CMD](../../ProtocolCommands.md)。
+`CurrentImplementation`。基线已实现 [普通装备分解](../../../Server/src/Dfo.Server.Protocol/Game/DisjointItem/GameDisjointItemCommand.cs) 和 [装扮合成](../../../Server/src/Dfo.Server.Application/Inventory/AvatarCompoundDomainService.cs)，当时两支装扮分解 CMD 均缺少主线注册。现有物品领域已区分装扮栏、穿戴装扮和徽章栏，涵盖实例、锁、期限、容量、生命周期及事务提交后的投影。对应约束见 [物品与容器](https://github.com/Gloria-GK-406/DNF-JP-86-Server/blob/eacd6d2797318ef9acf926cf1ac6019a2e47a135/Document/ItemContainers.md)、[玩法执行与事务](https://github.com/Gloria-GK-406/DNF-JP-86-Server/blob/eacd6d2797318ef9acf926cf1ac6019a2e47a135/Document/GameplayExecution.md)、[协议 CMD](https://github.com/Gloria-GK-406/DNF-JP-86-Server/blob/eacd6d2797318ef9acf926cf1ac6019a2e47a135/Document/ProtocolCommands.md)。
 
 `ClientStatic`。A21 普通分解的构包和结果读取已定位。活动请求能独立发送并处理源装扮槽和奖励结果。版本、地址和字节顺序见 [普通分解 0x00CA](../../../protocol/game/client-to-server/0x00CA.md)、[随机奖励 0x01C2](../../../protocol/game/client-to-server/0x01C2.md)。本项目前没有 `WireCaptured` 或 `ClientVerified`。
 

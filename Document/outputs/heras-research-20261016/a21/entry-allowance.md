@@ -1,6 +1,6 @@
 # 赫拉斯入场券与活动入口补证
 
-日期：2026-10-16。只读静态调查；本文不是实帧验收。主 dump 身份见上一级 [a21.md](../a21.md)，本文所有反汇编地址为 VA。原始指令见 [entry-allowance-raw.txt](entry-allowance-raw.txt)。另核对 20260922 debug dump SHA256=`AAAE24216E0E260AFA528445775E767D104F658FD68FDAD21EC7BB601B9C8A3D`，所查通用 action 路径一致。
+日期：2026-10-16。只读静态调查；本文不是实帧验收。主 dump 身份见上一级 [a21.md](../a21.md)，本文所有反汇编地址为 VA。原始指令见 [entry-allowance-raw.txt](https://github.com/Gloria-GK-406/DNF-JP-86-Server/blob/eacd6d2797318ef9acf926cf1ac6019a2e47a135/Document/outputs/heras-research-20261016/a21/entry-allowance-raw.txt)。另核对 20260922 debug dump SHA256=`AAAE24216E0E260AFA528445775E767D104F658FD68FDAD21EC7BB601B9C8A3D`，所查通用 action 路径一致。
 
 ## 入场券 action：已闭合通路，枚举值仍 Unknown
 

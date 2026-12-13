@@ -25,5 +25,5 @@ terminal_stage: verification
 
 ## Artifacts
 
-- [结构说明](../../../Document/DungeonAdmission.md)
+- [结构说明](https://github.com/Gloria-GK-406/DNF-JP-86-Server/blob/eacd6d2797318ef9acf926cf1ac6019a2e47a135/Document/DungeonAdmission.md)
 - [独立审查](reviews/change-review.md)

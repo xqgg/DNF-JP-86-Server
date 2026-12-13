@@ -16,7 +16,7 @@
 
 - **ServerS4A21 参照**　`1870c85860375f7232a022b6b1b98e78cf840e4f` 中 `InventoryHandler.ItemLock.cs` 用同一列表与槽位来解析三路。该版本申请成功紧接 `00FC`，采用即时解锁。
 - **第三方 S4A21 v3.3 参照**　`InventoryLockService.TryRequestEquipmentItemUnlock` 保存绝对截止，`EquipmentUnlockConfiguration.DelaySeconds` 定为 259200 秒，`EquipmentUnlockScheduler` 处理到期。该版本可切即时模式。分支采用其 72 小时延迟策略。
-- **70Reference**　`Research/1995chen-dnf` 是容器部署树，未找到可直接对照的装备锁源文件。已有台服 70 符号 `CItemLock::CheckItemLock` 记录在 [调用记录](../../outputs/solo-play-priorities-20260929/tw70-direct-calls.txt)，仅作存在性旁证。
+- **70Reference**　`Research/1995chen-dnf` 是容器部署树，未找到可直接对照的装备锁源文件。已有台服 70 符号 `CItemLock::CheckItemLock` 记录在 [调用记录](https://github.com/Gloria-GK-406/DNF-JP-86-Server/blob/eacd6d2797318ef9acf926cf1ac6019a2e47a135/Document/outputs/solo-play-priorities-20260929/tw70-direct-calls.txt)，仅作存在性旁证。
 - **Unknown**　原生客户端菜单对时装、宠物、称号、公会勋章等边缘类型的显示条件，倒计时的本地化文案，以及用户实际走到期的消息相对顺序，均留待 trace 实机验证。
 
 ## CurrentImplementation

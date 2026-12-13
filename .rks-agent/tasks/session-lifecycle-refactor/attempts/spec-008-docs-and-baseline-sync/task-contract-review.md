@@ -11,11 +11,11 @@ verdict: approved
 
 ## 权威来源
 
-核对根控制器对子项的委派原文、根合同第 2 版的 SC-9～SC-12 及授权、重构方案的阶段 7 与基线更新表、偏离报告的三项发现和 12 处基线问题，以及父控制表的 SC-9。前七项封存结果及幽灵清理裁定用来核对现行行为与收尾边界。仓库规范要求架构漂移核对职责和调用路径，权威文档保留现行规则及证据边界。 [子合同](TaskContract.md) [根合同](../../TaskContract.md) [重构方案](../../refactoring-plan.md) [偏离报告](../../deviation-report.md) [父控制表](../../multi-spec-map.md) [幽灵清理裁定](../spec-007-ghost-session-discovery/controller-ruling.md) [仓库规范](../../../../../AGENTS.md) [文档规范](../../../../../Document/DocumentationGuidelines.md) [架构审核规范](../../../../../Document/ArchitectureReview.md)
+核对根控制器对子项的委派原文、根合同第 2 版的 SC-9～SC-12 及授权、重构方案的阶段 7 与基线更新表、偏离报告的三项发现和 12 处基线问题，以及父控制表的 SC-9。前七项封存结果及幽灵清理裁定用来核对现行行为与收尾边界。仓库规范要求架构漂移核对职责和调用路径，权威文档保留现行规则及证据边界。 [子合同](TaskContract.md) [根合同](../../TaskContract.md) [重构方案](../../refactoring-plan.md) [偏离报告](../../deviation-report.md) [父控制表](../../multi-spec-map.md) [幽灵清理裁定](../spec-007-ghost-session-discovery/controller-ruling.md) [仓库规范](../../../../../AGENTS.md) [文档规范](https://github.com/Gloria-GK-406/DNF-JP-86-Server/blob/eacd6d2797318ef9acf926cf1ac6019a2e47a135/Document/DocumentationGuidelines.md) [架构审核规范](https://github.com/Gloria-GK-406/DNF-JP-86-Server/blob/eacd6d2797318ef9acf926cf1ac6019a2e47a135/Document/ArchitectureReview.md)
 
 ## 复审裁定
 
-通过。范围和 SC-2 均点名更新基线决策日志，要求适用条目反映已批准的结构落点和现行裁定，并以包含日志更新的基线差异验收。D3、D5、D10～D12 提供具体核对入口，覆盖根 SC-10 和方案基线更新表的要求。此修订化解首轮唯一必改项，沿用原验收范围与授权。 [子合同 SC-2](TaskContract.md#success-conditions) [根 SC-10](../../TaskContract.md#success-conditions) [基线更新表](../../refactoring-plan.md#baseline-map-update) [现行决策日志](../../../../../Document/ArchitectureBaseline.md#decision-log)
+通过。范围和 SC-2 均点名更新基线决策日志，要求适用条目反映已批准的结构落点和现行裁定，并以包含日志更新的基线差异验收。D3、D5、D10～D12 提供具体核对入口，覆盖根 SC-10 和方案基线更新表的要求。此修订化解首轮唯一必改项，沿用原验收范围与授权。 [子合同 SC-2](TaskContract.md#success-conditions) [根 SC-10](../../TaskContract.md#success-conditions) [基线更新表](../../refactoring-plan.md#baseline-map-update) [现行决策日志](https://github.com/Gloria-GK-406/DNF-JP-86-Server/blob/eacd6d2797318ef9acf926cf1ac6019a2e47a135/Document/ArchitectureBaseline.md#decision-log)
 
 ## 意图与边界核对
 

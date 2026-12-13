@@ -11,7 +11,7 @@ verdict: approved
 
 ## 评审范围
 
-以已通过的第 3 版为对照，核对裁定 2 的代次修正及其对裁定 1 取证的放宽。根契约 SC-8、SC-9 约束幽灵清理与正常出站，D9～D12 约束持久化安全、离开事务、活动和幽灵发现。事务结果按玩法执行规则区分。 [子合同](TaskContract.md) [控制器裁定](controller-ruling.md) [根契约](../../TaskContract.md) [架构基线](../../../../../Document/ArchitectureBaseline.md) [玩法执行规则](../../../../../Document/GameplayExecution.md) [仓库规范](../../../../../AGENTS.md)
+以已通过的第 3 版为对照，核对裁定 2 的代次修正及其对裁定 1 取证的放宽。根契约 SC-8、SC-9 约束幽灵清理与正常出站，D9～D12 约束持久化安全、离开事务、活动和幽灵发现。事务结果按玩法执行规则区分。 [子合同](TaskContract.md) [控制器裁定](controller-ruling.md) [根契约](../../TaskContract.md) [架构基线](https://github.com/Gloria-GK-406/DNF-JP-86-Server/blob/eacd6d2797318ef9acf926cf1ac6019a2e47a135/Document/ArchitectureBaseline.md) [玩法执行规则](https://github.com/Gloria-GK-406/DNF-JP-86-Server/blob/eacd6d2797318ef9acf926cf1ac6019a2e47a135/Document/GameplayExecution.md) [仓库规范](../../../../../AGENTS.md)
 
 ## 裁定
 

@@ -44,7 +44,7 @@
 
 账号槽唯一键包含 owner scope、owner id、list type、slot；旧的只按账号与槽号去重的索引已移除。账号金库读取限定 list type 12，不会吸入共享材料 240。
 
-实现锚点：`Tool/DbMigrate/Legacy/SharedMaterialMigration`、`CharacterBusinessInventoryDomainService`、`ItemPlacementRuleService`、`CargoTransferDomainService`、`InventoryEntryAssembly`。自动证据与交付状态见 [任务结果](tasks/unify-item-containers/spec-result.md)。
+实现锚点：`Tool/DbMigrate/Legacy/SharedMaterialMigration`、`CharacterBusinessInventoryDomainService`、`ItemPlacementRuleService`、`CargoTransferDomainService`、`InventoryEntryAssembly`。自动证据与交付状态见 [任务结果](https://github.com/Gloria-GK-406/DNF-JP-86-Server/blob/eacd6d2797318ef9acf926cf1ac6019a2e47a135/Document/tasks/unify-item-containers/spec-result.md)。
 
 ## 2026-09-20 实机验收（原模型历史）
 

@@ -5,7 +5,7 @@ decision: manual_required
 
 # #420 NPC 赠礼验证
 
-本分支已接入 A21 晶体赠礼及 PvE 选角好感同步。好感与每日次数保存在角色记录，晶体按账号共享槽扣除。赛丽亚赠礼、即时展示、重登恢复和重登后的日限提示已通过 A21 实机验收。 [任务契约](TaskContract.md) · [0x032A](../../../protocol/game/client-to-server/0x032A.md) · [NOTI 0x02E7](../../../protocol/game/server-to-client/NOTI-0x02E7.md)
+本分支已接入 A21 晶体赠礼及 PvE 选角好感同步。好感与每日次数保存在角色记录，晶体按账号共享槽扣除。赛丽亚赠礼、即时展示、重登恢复和重登后的日限提示已通过 A21 实机验收。 [任务契约](https://github.com/Gloria-GK-406/DNF-JP-86-Server/blob/eacd6d2797318ef9acf926cf1ac6019a2e47a135/Document/tasks/a21-issue-420/TaskContract.md) · [0x032A](../../../protocol/game/client-to-server/0x032A.md) · [NOTI 0x02E7](../../../protocol/game/server-to-client/NOTI-0x02E7.md)
 
 ## 实施
 

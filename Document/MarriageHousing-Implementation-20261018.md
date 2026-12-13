@@ -1,6 +1,6 @@
 # 婚房一期实施与交付
 
-日期：2026-10-18。依照 [批准方案](MarriageHousing-FinalDesign-20261018.md) 执行。运行发布版本为 `0.2.5-marriage-housing.20261018`；实际完整提交、进程、散列、端口与健康检查以本机 `artifacts/marriage-housing-20261018/deployment-receipt.json` 为准。尚待用户双端实机验收。
+日期：2026-10-18。依照 [批准方案](https://github.com/Gloria-GK-406/DNF-JP-86-Server/blob/eacd6d2797318ef9acf926cf1ac6019a2e47a135/Document/MarriageHousing-FinalDesign-20261018.md) 执行。运行发布版本为 `0.2.5-marriage-housing.20261018`；实际完整提交、进程、散列、端口与健康检查以本机 `artifacts/marriage-housing-20261018/deployment-receipt.json` 为准。尚待用户双端实机验收。
 
 ## 实现范围
 
@@ -23,7 +23,7 @@
 | 独立审核重跑 Application / Protocol / Persistence | 55/55、13/13、3/3 |
 | 生产库副本迁移演练 | integrity_check=ok；外键无错；全部旧表指纹不变；20/20 与迁移审计符合预期 |
 
-生产者测试日志：`artifacts/wedding-six-fix-20261017/housing-final-{app,protocol,pvf,no-pvf}.log`。独立 [审核报告](outputs/marriage-housing-implementation-20261018/review.md) 记录发现与修复的协议信封、业务失败封锁、新婚建房及实例传播问题。
+生产者测试日志：`artifacts/wedding-six-fix-20261017/housing-final-{app,protocol,pvf,no-pvf}.log`。独立 [审核报告](https://github.com/Gloria-GK-406/DNF-JP-86-Server/blob/eacd6d2797318ef9acf926cf1ac6019a2e47a135/Document/outputs/marriage-housing-implementation-20261018/review.md) 记录发现与修复的协议信封、业务失败封锁、新婚建房及实例传播问题。
 
 ## 备份与回退
 
@@ -37,4 +37,4 @@
 
 属性按摆放装饰值与婚戒等级只读派生，决斗场返回零加成；不写入基础属性。当前工程没有完整的服务端战斗属性聚合消费者，本轮也没有补造这一系统。客户端原生属性显示及换宠、进副本后是否保留效果需要实机验证。
 
-双端按 [测试流程](MarriageHousing-TestProcedure-20261018.md) 操作。
+双端按 [测试流程](https://github.com/Gloria-GK-406/DNF-JP-86-Server/blob/eacd6d2797318ef9acf926cf1ac6019a2e47a135/Document/MarriageHousing-TestProcedure-20261018.md) 操作。

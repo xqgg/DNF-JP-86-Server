@@ -15,7 +15,7 @@ decision: pass
 | SC-2 | 已注册实帧19字节请求；双变长列表与每条券尾游标解析，每个截断前缀和尾随数据整包拒绝；成功24字节、错误1/4/11为23字节。真实TCP畸形与无会话拒绝后仍可退出。 | `t005-full/` Protocol/Networking TRX（7项codec、1项TCP）；[指令证据](../../../../protocol/patterns/data/traces/a21-cera-shop-wire-20260909.md) |
 | SC-3 | 真实PVF→生产规则→SQLite购买水余额96400/道具1；时装/宠物/宠物装备/纯实体礼包实际组合余额73020、期限/等级/奖励重读正确。合成普通装备/所有实例、叠加多槽、并发购买及实际事务独立连接重读通过；故障发生于扣费和第一件之后仍全量回滚。 | `t005-archive/`；`t005-full/` Application和Persistence TRX |
 | SC-4 | 无空间、余额不足、同包后项未知/权益/混合权益、零受影响行、失效会话拒绝无部分扣费/发货；洗点道具保留，角色已学技能及SP/TP不变。提交后通知使用提交回执，发送失败不重购不撤销。 | `CeraShopRuleTests`、`CeraShopPurchaseTests`、`CeraShopStorageTests`，均在全量TRX通过 |
-| SC-5 | 七项目完整回归2653 Passed/0 Failed/2条件跳过，58项新增商城检查全部Passed；两个缺PVF用例另在无PVF环境补跑2 Passed/0 skipped。最终Release构建0警告/0错误，独立审查approved，文档和产物可用于后续授权实测。 | `t005-full/results-summary.json`及原始TRX；`t005-no-archive/`；`final-build.log`；[交付说明](../../../../Document/CeraShop-PhysicalPurchase-20260909.md) |
+| SC-5 | 七项目完整回归2653 Passed/0 Failed/2条件跳过，58项新增商城检查全部Passed；两个缺PVF用例另在无PVF环境补跑2 Passed/0 skipped。最终Release构建0警告/0错误，独立审查approved，文档和产物可用于后续授权实测。 | `t005-full/results-summary.json`及原始TRX；`t005-no-archive/`；`final-build.log`；[交付说明](https://github.com/Gloria-GK-406/DNF-JP-86-Server/blob/eacd6d2797318ef9acf926cf1ac6019a2e47a135/Document/CeraShop-PhysicalPurchase-20260909.md) |
 
 ## 检查命令和新鲜度
 

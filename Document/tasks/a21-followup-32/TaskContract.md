@@ -10,7 +10,7 @@
 
 - **ClientStatic / ContentStatic**。本轮复核确认编辑入口、保存构包、取消、进程内回显和同号成功响应的消费。现行 dev PVF 存在对应的窗口和菜单脚本。布局、两份镜像、参照差异与静态盲点见 [0x034E 协议页](../../../protocol/game/client-to-server/0x034E.md#a21-静态复核c2s-cmd-0x034e)。
 - **参照**。ServerS4A21 的 `SettingsHandler` 未提供此表的写入或恢复。检查了 `Research/1995chen-dnf` 的 70 部署资料及 `Research/tw70-pvf-archive/extracted-0704` 的资源索引，未定位到对应接线。现行 dev 已有通用 HUD 配置，未发现该保存入口依赖旧活动或地区开关的证据。
-- **本服裁定**。用户指定按账号保存、在登录时追加恢复帧，作为本服候选方案。`IClientSettingsDomainService` 复用精确连接身份和设置事务，保存提交后由协议 CMD 登记回执。历史账号首次保存前由客户端维持默认显示。原服归属和实际发送时机仍待独立线证。见 [角色与会话状态](../../CurrentCharacterFacts.md#客户端设置)。
+- **本服裁定**。用户指定按账号保存、在登录时追加恢复帧，作为本服候选方案。`IClientSettingsDomainService` 复用精确连接身份和设置事务，保存提交后由协议 CMD 登记回执。历史账号首次保存前由客户端维持默认显示。原服归属和实际发送时机仍待独立线证。见 [角色与会话状态](https://github.com/Gloria-GK-406/DNF-JP-86-Server/blob/eacd6d2797318ef9acf926cf1ac6019a2e47a135/Document/CurrentCharacterFacts.md#客户端设置)。
 - **WireCaptured / ClientVerified（保存入口及即时显示）**。2026-12-01 用户在独立测试服先隐藏「幸运星」和「金币寄售」，随后仅恢复「幸运星」的显示。两次请求的差分定位到「幸运星」槽。两次保存之间未观察到额外的同号上传，取消后的显示结果待确认。[实机样本与边界](../../../protocol/game/client-to-server/0x034E.md#2026-12-01-a21-保存请求样本)
 - **Unknown**。现有实帧只有上行。进程内表的所有者不等于服务端记录的所有者。保存请求没有目标身份，现有资料也没有给出原服验证方式、回执时点和恢复帧序。只回送成功 ACK 无法保证重登恢复，也会给尚未持久化的操作返回成功。
 

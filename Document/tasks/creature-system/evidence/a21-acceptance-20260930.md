@@ -4,7 +4,7 @@
 
 - 用户在本会话明确反馈 P01–P09 全部验收通过，P10 已点击发送。按 [Human Test List](../Human-Test-List.md) 的普通路径记录 `ClientVerified`，不延伸到未测的失败、多人、特殊成长或主动技能路径。
 - 当前部署为 `creature-login-fix-20260930/runtime`，构建代码对应 `c4b283fa`；服务 PID25932 仍运行。本次不重启服务、不写数据库。
-- 服务日志来源：`E:/Project/DNF/DNF-JP-86-Server/artifacts/creature-login-fix-20260930/server.stdout.log`（GB18030）。保存的 [原始摘录](a21-acceptance-20260930.log) 为 UTF-8 转码，保留内容和源行号；SHA-256：`d28e0162aa258b13c245e5322110e70b37ce52c5acd90927495939c4eb4bb176`。
+- 服务日志来源：`E:/Project/DNF/DNF-JP-86-Server/artifacts/creature-login-fix-20260930/server.stdout.log`（GB18030）。保存的 [原始摘录](https://github.com/Gloria-GK-406/DNF-JP-86-Server/blob/eacd6d2797318ef9acf926cf1ac6019a2e47a135/Document/tasks/creature-system/evidence/a21-acceptance-20260930.log) 为 UTF-8 转码，保留内容和源行号；SHA-256：`d28e0162aa258b13c245e5322110e70b37ce52c5acd90927495939c4eb4bb176`。
 - 本次读取日志共3768行，`fail:` 为0，stderr为0字节；存在未处理请求等警告，不能称全部协议无错误。客户端 FrameCapture 尚无实际输出文件，以下请求是**服务端解帧后完整 body 日志**，不是客户端原始加密帧。
 
 ## P01–P09 已接受范围
@@ -33,7 +33,7 @@
 ```
 
 - `WireCaptured / Confirmed`：本次蛋右键确认实际发送 Game CMD `0x0066 HATCH_CREATURE`，完整 body 长3字节，内容 `07 00 00`。
-- `High`：结合当前 list7槽0 的蛋及 [70请求读取证据](tw70.md)，候选布局为 `u8 itemSpace=7, i16LE slot=0`。单个零槽样本不能独立证明槽字段符号或所有取值；静态构包点仍未找到。
+- `High`：结合当前 list7槽0 的蛋及 [70请求读取证据](https://github.com/Gloria-GK-406/DNF-JP-86-Server/blob/eacd6d2797318ef9acf926cf1ac6019a2e47a135/Document/tasks/creature-system/evidence/tw70.md)，候选布局为 `u8 itemSpace=7, i16LE slot=0`。单个零槽样本不能独立证明槽字段符号或所有取值；静态构包点仍未找到。
 - `CurrentImplementation / Confirmed`：服务将请求记为 Unhandled，未走已有孵化领域动作；只读数据库中两枚蛋仍63022。故 **P10请求取证完成，孵化功能尚未通过**。不能把同号 S2C NOTI0066 的经验通知当作孵化响应。
 - 下一步严格接入该请求的网络入口、命令事务及成功/失败响应和库存/宠物投影，再验收63022→63023、同UID同槽、初始状态及重登保存。此次无需用户重复发送。
 

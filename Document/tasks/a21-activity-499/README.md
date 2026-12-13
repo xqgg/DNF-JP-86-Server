@@ -12,7 +12,7 @@
 管理员配置并启用活动 2208。玩家选角入场，在活动日历打开原生累计周签到窗口。有效期内成功结算符合
 推荐等级的副本会推进当周计数。达标后在窗口签到，当前角色收到当周邮件奖励，达到累计阶段时同次发放相应奖励。
 当周状态按账号共享，同一副本结算和当周签到各自去重。跨业务周后重新计算当周进度，保留本期累计次数和已签记录。
-新期次单独启用，进度重新开始。规则及配置详见[累计周签到](../../WeeklyAttendanceEvents.md)。
+新期次单独启用，进度重新开始。规则及配置详见[累计周签到](https://github.com/Gloria-GK-406/DNF-JP-86-Server/blob/eacd6d2797318ef9acf926cf1ac6019a2e47a135/Document/WeeklyAttendanceEvents.md)。
 
 `CurrentImplementation`。`DungeonClearSettlementDomainService` 使用结算前等级和副本实例 ID，
 结算提交后 `GameSetPlayResultCommandHandler` 投影活动刷新。签到命令从选角会话取账号和收件角色。
@@ -22,7 +22,7 @@
 验收时分别观察挂机跨周的画面，以及重新选角或结算后的快照。
 
 [#100 交付评论](https://github.com/Gloria-GK-406/DNF-JP-86-Server/issues/100#issuecomment-6022150192)
-确认过日历和专用窗口展示。#553 的[协议代测第 8 项](../self-registering-activities/user-test.md#测试结果)
+确认过日历和专用窗口展示。#553 的[协议代测第 8 项](https://github.com/Gloria-GK-406/DNF-JP-86-Server/blob/eacd6d2797318ef9acf926cf1ac6019a2e47a135/Document/tasks/self-registering-activities/user-test.md#测试结果)
 使用真实 Gate／Channel／Game TCP，记录了 4 次推荐图结算、签到成功、邮件、复领拒绝及新期次保留旧邮件。
 它的输入来自测试代理。A21 客户端按钮的自然发包、邮件包裹领取、客户端重登同一账号和跨周显示仍待验。
 
@@ -52,7 +52,7 @@ JP86 候选沿用 ServerS4A21 的周累计口径。可跨日完成四次、每�
 
 本工作树让持久化计数在当期 PVF 目标处封顶，第五次成功结算仍完成普通副本奖励，周签到进度保持 `4/4`。
 计数已满的副本实例仍记入去重表，避免同一实例跨周重报计数。历史大于目标的记录按目标投影，不改库里的旧值。
-沿用既有活动登记、协议身份、奖励事务和邮件领取。实机按[接手步骤](user-test.md)执行。
+沿用既有活动登记、协议身份、奖励事务和邮件领取。实机按[接手步骤](https://github.com/Gloria-GK-406/DNF-JP-86-Server/blob/eacd6d2797318ef9acf926cf1ac6019a2e47a135/Document/tasks/a21-activity-499/user-test.md)执行。
 
 ## 本地验证
 

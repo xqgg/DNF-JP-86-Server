@@ -5,14 +5,14 @@ decision: pass
 
 # 赛利亚物品合成候选验证
 
-交付范围为可连接、可供用户实测的服务端候选。功能提交 `67cb3f931b0f1a122e2148cdbd8152e1056c9092` 已通过[独立审查](../reviews/change-review.md)。
+交付范围为可连接、可供用户实测的服务端候选。功能提交 `67cb3f931b0f1a122e2148cdbd8152e1056c9092` 已通过[独立审查](https://github.com/Gloria-GK-406/DNF-JP-86-Server/blob/eacd6d2797318ef9acf926cf1ac6019a2e47a135/Document/tasks/seria-equipment-compound/reviews/change-review.md)。
 
 | 契约条件 | 结果 |
 |---|---|
 | SC-1 | [请求](../../../../protocol/game/client-to-server/0x0197.md)、[响应](../../../../protocol/game/server-to-client/CMD-0x0197.md)及[证据](../evidence.md)分别记录了客户端静态、PVF、上游和 70 参考。 |
 | SC-2 | 真实 dev PVF 的四档配方、两种模式倍率、传承产物和同级／升 5 级池通过验证。随机模式的 part 16 通过实际解码及结算测试，定向继续按 PVF 校验。 |
 | SC-3、SC-4 | SQLite 测试验证原物品销毁、新 UID、角色与账号材料数量、同槽清除再填充、回滚、原帧重放及后续合法请求。八字节、截断、无效模式、空池、装备锁和缺料均未写入部分资产。 |
-| SC-5 | 候选 Release Host 已监听 `55201/55211/55212/55213/55280`，HTTP gate 返回 `running` 和正确 PVF 摘要。用任务账号完成取票、Game 登录、选角和六种预置模板 INVENTORY_LIST 下发校验。实际 A21 GUI 测试由用户执行。见[实机清单](../Human-Test-List.md)。 |
+| SC-5 | 候选 Release Host 已监听 `55201/55211/55212/55213/55280`，HTTP gate 返回 `running` 和正确 PVF 摘要。用任务账号完成取票、Game 登录、选角和六种预置模板 INVENTORY_LIST 下发校验。实际 A21 GUI 测试由用户执行。见[实机清单](https://github.com/Gloria-GK-406/DNF-JP-86-Server/blob/eacd6d2797318ef9acf926cf1ac6019a2e47a135/Document/tasks/seria-equipment-compound/Human-Test-List.md)。 |
 
 ## 执行记录
 

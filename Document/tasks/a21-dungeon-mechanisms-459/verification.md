@@ -1,6 +1,6 @@
 # #459 A21 地下城专属机制
 
-本轮交付 DGN88 房间首次加载时的 AT-5T 投影。其余机制有独立的取证入口和待核规则。[任务契约](TaskContract.md)
+本轮交付 DGN88 房间首次加载时的 AT-5T 投影。其余机制有独立的取证入口和待核规则。[任务契约](https://github.com/Gloria-GK-406/DNF-JP-86-Server/blob/eacd6d2797318ef9acf926cf1ac6019a2e47a135/Document/tasks/a21-dungeon-mechanisms-459/TaskContract.md)
 
 ## 证据来源
 

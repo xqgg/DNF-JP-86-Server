@@ -8,4 +8,4 @@ ClientVerified（本角色、本图、本夹具状态）：完成该链后，dun
 
 其他普通图任务链未完成，没有批量解锁其入口；用户只有蜘蛛洞穴的报告不作为其他地图权限故障。剧情显示门与普通难度权限需作为不同维度分别记录。
 
-原始记录：[t04-spider-cleared-state1.jsonl](t04-spider-cleared-state1.jsonl)，SHA-256 `575125db49e4a02673deaa29f03973c7c142cf47a71cb792fb68f4b816355ec2`。
+原始记录：[t04-spider-cleared-state1.jsonl](https://github.com/Gloria-GK-406/DNF-JP-86-Server/blob/eacd6d2797318ef9acf926cf1ac6019a2e47a135/Document/outputs/issue-101/live/t04-spider-cleared-state1.jsonl)，SHA-256 `575125db49e4a02673deaa29f03973c7c142cf47a71cb792fb68f4b816355ec2`。

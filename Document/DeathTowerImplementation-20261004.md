@@ -42,7 +42,7 @@ await grants.GrantAsync(account, character, containers,
 | ClientStatic | A21 008F 物品行是18字节；与旧实现字段宽度不同 | 非零行未做本次实机验证 |
 | CurrentImplementation | 本文所述容器事务、默认奖励、击杀掉落及拾取 | 自动化测试与实机验收分开记录 |
 
-输入身份沿用并核对 [PVF/70/A21 镜像清单](outputs/illusion-tower-20261003/inputs.json)。本次新增 [45 层与物品表摘录](outputs/death-tower-20261004/pvf-stages.md) 和 [70 地图/拾取反汇编](outputs/death-tower-20261004/tw70-drops.md)。A21 008F 读取链见 [原始静态记录](outputs/illusion-tower-20261003/client.md)。
+输入身份沿用并核对 [PVF/70/A21 镜像清单](https://github.com/Gloria-GK-406/DNF-JP-86-Server/blob/eacd6d2797318ef9acf926cf1ac6019a2e47a135/Document/outputs/illusion-tower-20261003/inputs.json)。本次新增 [45 层与物品表摘录](https://github.com/Gloria-GK-406/DNF-JP-86-Server/blob/eacd6d2797318ef9acf926cf1ac6019a2e47a135/Document/outputs/death-tower-20261004/pvf-stages.md) 和 [70 地图/拾取反汇编](https://github.com/Gloria-GK-406/DNF-JP-86-Server/blob/eacd6d2797318ef9acf926cf1ac6019a2e47a135/Document/outputs/death-tower-20261004/tw70-drops.md)。A21 008F 读取链见 [原始静态记录](https://github.com/Gloria-GK-406/DNF-JP-86-Server/blob/eacd6d2797318ef9acf926cf1ac6019a2e47a135/Document/outputs/illusion-tower-20261003/client.md)。
 
 具体纠偏：
 

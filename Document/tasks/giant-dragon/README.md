@@ -1,6 +1,6 @@
 # 巨龙系列 #167
 
-状态：用户于2026-10-28明确同意当前范围收尾，并免除恢复双阶段曲线后的本轮复测；交付审核与合并回执见 [PR #221](https://github.com/Gloria-GK-406/DNF-JP-86-Server/pull/221)。变基基线 `50e22a91`，分支 `codex/167-giant-dragon`；版本沿用主干0.2.10，无版本差异。实际运行身份、现役资源与备份见 [部署记录](Deployment-20261027.md)。未覆盖项及用户授权边界见 [验证记录](Verification.md#收尾授权与验收边界)。
+状态：用户于2026-10-28明确同意当前范围收尾，并免除恢复双阶段曲线后的本轮复测；交付审核与合并回执见 [PR #221](https://github.com/Gloria-GK-406/DNF-JP-86-Server/pull/221)。变基基线 `50e22a91`，分支 `codex/167-giant-dragon`；版本沿用主干0.2.10，无版本差异。实际运行身份、现役资源与备份见 [部署记录](https://github.com/Gloria-GK-406/DNF-JP-86-Server/blob/eacd6d2797318ef9acf926cf1ac6019a2e47a135/Document/tasks/giant-dragon/Deployment-20261027.md)。未覆盖项及用户授权边界见 [验证记录](Verification.md#收尾授权与验收边界)。
 范围见 [#167](https://github.com/Gloria-GK-406/DNF-JP-86-Server/issues/167)、[#170](https://github.com/Gloria-GK-406/DNF-JP-86-Server/issues/170)。用户明确授权“恢复世界图98原生入口，并明确作为本服新增开放规则”。本会话独立工作区，不使用subagent，不修改其他并行任务。
 
 ## 证据边界
@@ -35,7 +35,7 @@
 
 `GiantDragon:Enabled` 默认true；`GiantDragon:RestoredVariantsEnabled` 默认false，验收部署明确开启后才接收3536–3540。开关控制服务端准入；PVF内按钮仍可能可见，没有已证的专用动态显隐通知。恢复包和服务端开关须配套，不能把入口拒绝称为客户端隐藏已实现。
 
-没有可靠内容证据支持额外每日入场上限，不新建每日计数。20729–20731为原生每日任务，复用任务日切；疲劳规则由 [现行角色事实](../../CurrentCharacterFacts.md#疲劳) 与 [准入说明](../../DungeonAdmission.md#疲劳边界) 维护。
+没有可靠内容证据支持额外每日入场上限，不新建每日计数。20729–20731为原生每日任务，复用任务日切；疲劳规则由 [现行角色事实](https://github.com/Gloria-GK-406/DNF-JP-86-Server/blob/eacd6d2797318ef9acf926cf1ac6019a2e47a135/Document/CurrentCharacterFacts.md#疲劳) 与 [准入说明](https://github.com/Gloria-GK-406/DNF-JP-86-Server/blob/eacd6d2797318ef9acf926cf1ac6019a2e47a135/Document/DungeonAdmission.md#疲劳边界) 维护。
 
 ## 内容恢复包
 
@@ -56,7 +56,7 @@
 dotnet run --project Document/tasks/giant-dragon/probe/Probe.csproj -- restore-entry 'E:\Project\DNF\DNFClient-A21-protocol2\Script.pvf' 'artifacts/giant-dragon/resources/Script-giant-dragon-quests.pvf'
 ```
 
-**部署前必须核实当前主服务实际使用的PVF。** 若与原始SHA不同，先审计既有内容差异、重新适配补丁和回归，不能用本研究源覆盖现役资源或其他任务补丁。本次实际部署以现役3822源重新生成，客户端/服务端使用相同01F1恢复包；身份与31项原生输入审计见 [部署记录](Deployment-20261027.md)。补丁工具只接受已审计的D45或3822源，其他源仍拒绝。
+**部署前必须核实当前主服务实际使用的PVF。** 若与原始SHA不同，先审计既有内容差异、重新适配补丁和回归，不能用本研究源覆盖现役资源或其他任务补丁。本次实际部署以现役3822源重新生成，客户端/服务端使用相同01F1恢复包；身份与31项原生输入审计见 [部署记录](https://github.com/Gloria-GK-406/DNF-JP-86-Server/blob/eacd6d2797318ef9acf926cf1ac6019a2e47a135/Document/tasks/giant-dragon/Deployment-20261027.md)。补丁工具只接受已审计的D45或3822源，其他源仍拒绝。
 
 ## 实现与机制边界
 
@@ -71,6 +71,6 @@ dotnet run --project Document/tasks/giant-dragon/probe/Probe.csproj -- restore-e
 ## 验证与交付
 
 自动结果、已知基线失败和自查边界见 [Verification.md](Verification.md)。具体测试按 [Human-Test-List.md](Human-Test-List.md) 编号执行。
-[Smoke.ps1](Smoke.ps1) 使用独立临时库，启动前核实候选23070/23071/23072的TCP与UDP占用，关闭频道脚本目录以避免端口被 `10000+channel.Id` 改写，记录实际PID/EXE及监听。当前UDP发现实现固定12311/12312，隔离烟测关闭它；多人实机需要先协调独占服务时段。
+[Smoke.ps1](https://github.com/Gloria-GK-406/DNF-JP-86-Server/blob/eacd6d2797318ef9acf926cf1ac6019a2e47a135/Document/tasks/giant-dragon/Smoke.ps1) 使用独立临时库，启动前核实候选23070/23071/23072的TCP与UDP占用，关闭频道脚本目录以避免端口被 `10000+channel.Id` 改写，记录实际PID/EXE及监听。当前UDP发现实现固定12311/12312，隔离烟测关闭它；多人实机需要先协调独占服务时段。
 
 用户确认时段前不结束共享Host、不同时写玩家库、不替换共享PVF。本次已按授权核定数据库/PVF，保留原服务产物和配置，用SQLite backup API备份、在副本确认兼容性后切换到原玩家库，记录见上述部署页。本轮按用户明确收尾授权提交PR；不将豁免复测、自动测试或已知开门问题标为ClientVerified，不将#167未覆盖范围关闭。

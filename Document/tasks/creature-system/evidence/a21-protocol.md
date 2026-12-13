@@ -47,7 +47,7 @@
 
 `0x0066` 的“至少 8B”静态普查抓到了 `mode==1` 分支；参考服 `level, 0, exp` 六字节走 `mode!=1` 分支，两者没有长度冲突。客户端还把 `mode!=0` 写入对象 `+0x22`，所以不能把所有非 1 值都解释为普通模式；当前可直接编码的普通经验通知使用 `mode=0`。普通服路径无条件写 6B 是否涵盖升级以外奖励，仍需运行差分。
 
-`70Reference`：[`MakeNotipacketEvoluteCreature`](evolve-notify.asm.txt) 的 `0x08340842..0x083408B4` 写 `u8 targetCreatureId,u16 ownerUniqueId`；`CCreature::Evolute` 把目标脚本 creature ID 传入，修改**同一个**宠物对象和其穿戴物品模板，不重置 UID、经验、等级、饱食和名字，详见 [70 调查](tw70.md)。这是首值的业务依据，不是 A21 线宽依据。当前 A21 按接收端静态读取发送 `u16 targetSpecies,u16 ownerUniqueId`，实机仍需检验效果。
+`70Reference`：[`MakeNotipacketEvoluteCreature`](evolve-notify.asm.txt) 的 `0x08340842..0x083408B4` 写 `u8 targetCreatureId,u16 ownerUniqueId`；`CCreature::Evolute` 把目标脚本 creature ID 传入，修改**同一个**宠物对象和其穿戴物品模板，不重置 UID、经验、等级、饱食和名字，详见 [70 调查](https://github.com/Gloria-GK-406/DNF-JP-86-Server/blob/eacd6d2797318ef9acf926cf1ac6019a2e47a135/Document/tasks/creature-system/evidence/tw70.md)。这是首值的业务依据，不是 A21 线宽依据。当前 A21 按接收端静态读取发送 `u16 targetSpecies,u16 ownerUniqueId`，实机仍需检验效果。
 
 ### 改名 CMD 的完整构包与响应边界
 
@@ -61,7 +61,7 @@
 
 ### 回应和脚本消息：请求形状已闭合，玩法仍待证
 
-`ClientStatic`：[`CMD 0x0065` 构包切片](a21-pet-script-builders.asm.txt) 的 VA `0x01948EA0..ED2` 在 header 后调用虚表 getter 取一个值，只写 `u16` 然后 Finalize。虚调用影响字段**值**，不再追加字段。当前静态不能证明这是技能施法、也没有同号 CMD 响应注册，故不能把 `NOTI 0x0068` 视为必然 ACK。
+`ClientStatic`：[`CMD 0x0065` 构包切片](https://github.com/Gloria-GK-406/DNF-JP-86-Server/blob/eacd6d2797318ef9acf926cf1ac6019a2e47a135/Document/tasks/creature-system/evidence/a21-pet-script-builders.asm.txt) 的 VA `0x01948EA0..ED2` 在 header 后调用虚表 getter 取一个值，只写 `u16` 然后 Finalize。虚调用影响字段**值**，不再追加字段。当前静态不能证明这是技能施法、也没有同号 CMD 响应注册，故不能把 `NOTI 0x0068` 视为必然 ACK。
 
 `ClientStatic`：[`CMD 0x007A` 完整函数](a21-pet-script-prefix.asm.txt) VA `0x022C7D10..0x022C7F11` 的发送分支在状态映射后写 `u8 mode,u16 0,u32 characterId,dstring message` 并 Finalize，**没有**参考实现解析器声称 mode 1/7 时的第二个名字字段。该函数另有绕过 007A 构包的虚方法分支，所以不能把所有宠物脚本/技能动作等同于此报告。`NOTI 0x0077` handler VA `0x01191DD0` 与 `0x0072` 共用，直接读 `u8,u16,u8,dstring`（目标 buffer 256B），见[接收切片](a21-pet-script-noti.asm.txt)。上游把 007A 回发为 0077 仅证明参考行为；城镇/副本受众与触发条件仍缺 A21 实帧。
 
@@ -71,7 +71,7 @@
 
 `CMD 0x0066 HATCH_CREATURE` 的 A21 CMD 表响应函数 RVA `0x00D1B420`（VA `0x0111B420`）读取的是调用者传入的成功标志 `[ebp+0xC]` 和错误码 `[ebp+0x10]`，没有直接解析孵化请求。`census-identity.py` 通过全部 `MakeHeader(0x0234D1E0)` 直接调用点恢复 C2S type；`protocol-identity.tsv` 找不到 `0x0066`、`0x00AD` 或 `0x00AE` 的构包点，仍有一个 indirect、四个 no-push-in-block 和十五个 register 类未解调用点。故此处的精确停点是 **请求构包点缺失/可能在间接或混淆代码区**，而不是接收 NOTI 原语不可解。`0x00AD/0x00AE` 目前只有上游 `PacketTypesA21.cs` 枚举及参考服注册，不能宣称本 A21 客户端会使用。直接验收孵化需要捕获客户端实际发出的 CMD body；参考服在多个偏移探查蛋模板 ID 的策略不能作为编码定义。
 
-进一步沿蛋的右键使用通道检查：A21 PVF `equipment/creature/egg_bobo.equ` 是 kind 5、`[equipment type]=[creature] 0`。客户端通用物品动作的[静态切片](a21-item-use-switch.asm.txt) VA `0x017007E5..0x01700910` 在 `0x017008EB` 调 `0x00EE6E00`，后者从物品定义对象 `+0x390` 取类别值；类别 `3` 时设置 UI 标志，然后该路径构建 `CMD 0x002C`。同一段更早的 `0x0170089F..AA` 通过 UI 虚表 `+0x7B4` 分流物品专属动作，静态调用图在此 **未达实际实现 callee**。目前没有证据将蛋的 kind 5／PVF 子类型 0 对应到 `+0x390 == 3`，也没有证据称虚方法就是孵化；故不能把普通 `USE_STACKABLE` 直接用于蛋。孵化响应[切片](a21-hatch-response.asm.txt) 中 `0x0111B423` 取得 UI 编号 7 后调用 `0x016F3360`，其作用仅为弹出/清理 UI 栈的一项，未携带蛋 itemCode 或 source slot；据此反向无法补请求体。
+进一步沿蛋的右键使用通道检查：A21 PVF `equipment/creature/egg_bobo.equ` 是 kind 5、`[equipment type]=[creature] 0`。客户端通用物品动作的[静态切片](https://github.com/Gloria-GK-406/DNF-JP-86-Server/blob/eacd6d2797318ef9acf926cf1ac6019a2e47a135/Document/tasks/creature-system/evidence/a21-item-use-switch.asm.txt) VA `0x017007E5..0x01700910` 在 `0x017008EB` 调 `0x00EE6E00`，后者从物品定义对象 `+0x390` 取类别值；类别 `3` 时设置 UI 标志，然后该路径构建 `CMD 0x002C`。同一段更早的 `0x0170089F..AA` 通过 UI 虚表 `+0x7B4` 分流物品专属动作，静态调用图在此 **未达实际实现 callee**。目前没有证据将蛋的 kind 5／PVF 子类型 0 对应到 `+0x390 == 3`，也没有证据称虚方法就是孵化；故不能把普通 `USE_STACKABLE` 直接用于蛋。孵化响应[切片](https://github.com/Gloria-GK-406/DNF-JP-86-Server/blob/eacd6d2797318ef9acf926cf1ac6019a2e47a135/Document/tasks/creature-system/evidence/a21-hatch-response.asm.txt) 中 `0x0111B423` 取得 UI 编号 7 后调用 `0x016F3360`，其作用仅为弹出/清理 UI 栈的一项，未携带蛋 itemCode 或 source slot；据此反向无法补请求体。
 
 最小实机样本是：保持一枚 PVF 已知蛋（例如模板 63022）在宠物背包且 UID 一致，开启现有 ClientHack 原始帧日志，右键该蛋并确认孵化一次，保存该动作前后所有 C→S/S→C 的 type、完整 body、宠物栏物品快照与 detail UID。只需这一个操作就可判定实际入口是 `0x0066`、`0x002C` 或别的 opcode，并闭合 source slot/list/itemCode 的边界；无需启动新客户端版本或修改生产数据库。
 
@@ -81,7 +81,7 @@
 
 `ClientStatic`：A21 接收 handler RVA `0x00D63430`，首字段是 `u8 count`，随后是上表所列逐项循环。`0x0116349F` 按 mode==1 有条件读取两个字节，`0x011634C5..D7 → 0x0274FCB0 → 0x0274FC10` 读取带 u32 长度的名字，`0x011634D7` 读取尾字节；这已越过自动提取器的间接调用边界。`ReferenceImplementation` 的 `CreatureListBodyBuilder.WriteCreatureEntry` 与这一字段顺序相同。`dstring` 是 LE i32 字节长度加原始字节；每项线长为 `16+nameBytes`，mode 1 时 `18+nameBytes`。旧批次的 `n×44` 是固定最大宽度近似，不能作为编码长度。自动文档仅列 `1+n×14` 下界且遗漏尾 `tailFlag`，应以本次指令闭合为准。
 
-该消息的名字虽叫 LIST，但客户端把每项按 key 更新：count 为零在 VA `0x0116346C` 直接退到函数尾，未清容器；逐项在 `0x01163563..67` 把首个 u32 key 与新对象传给 `0x01958E80`，后者以 key 调 map `operator[]`（`0x00864F80`）并写对象指针，见[按 key 插入切片](a21-creature-list-insert.asm.txt)。因此**count=1 可以发送单宠物条目更新**，不要求在每次成长/进化时重发整表；count=0 不能用作删除或清空通知。参考服总发整表是其实现选择。非空 A21 实帧与可见效果仍待验收。
+该消息的名字虽叫 LIST，但客户端把每项按 key 更新：count 为零在 VA `0x0116346C` 直接退到函数尾，未清容器；逐项在 `0x01163563..67` 把首个 u32 key 与新对象传给 `0x01958E80`，后者以 key 调 map `operator[]`（`0x00864F80`）并写对象指针，见[按 key 插入切片](https://github.com/Gloria-GK-406/DNF-JP-86-Server/blob/eacd6d2797318ef9acf926cf1ac6019a2e47a135/Document/tasks/creature-system/evidence/a21-creature-list-insert.asm.txt)。因此**count=1 可以发送单宠物条目更新**，不要求在每次成长/进化时重发整表；count=0 不能用作删除或清空通知。参考服总发整表是其实现选择。非空 A21 实帧与可见效果仍待验收。
 
 这里的 `detailUid` 应当与宠物物品 `core.Value` 对齐。即使 `NOTI 0x0069` 把 948/949/950 写进去，若物品 core.Value 仍是 938/939/940，客户端/服务端实例关联仍会失配。先修一致性，再以一只实际非空宠物的入场帧、穿戴后的刷新帧和客户端面板表现验收。
 

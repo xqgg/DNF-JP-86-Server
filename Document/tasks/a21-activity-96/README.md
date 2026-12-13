@@ -35,7 +35,7 @@
 
 ### 70 服务端参照
 
-**70Reference / Confirmed（该 ELF）**。样本为 `Research/1995chen-dnf/other/等级补丁/70/df_game_r`，SHA-256 `CF45F4E8514C3BF560DD322C146F8441249F6C28246EC8566DCF9EBC4E1B2EB7`。用仓内 [ELF 符号读取器](../../outputs/enemy-reward-investigation/inspect_enemy_elf.py) 与 Capstone 复核以下路径，地址为 ELF VA。
+**70Reference / Confirmed（该 ELF）**。样本为 `Research/1995chen-dnf/other/等级补丁/70/df_game_r`，SHA-256 `CF45F4E8514C3BF560DD322C146F8441249F6C28246EC8566DCF9EBC4E1B2EB7`。用仓内 [ELF 符号读取器](https://github.com/Gloria-GK-406/DNF-JP-86-Server/blob/eacd6d2797318ef9acf926cf1ac6019a2e47a135/Document/outputs/enemy-reward-investigation/inspect_enemy_elf.py) 与 Capstone 复核以下路径，地址为 ELF VA。
 
 | 关注点 | 该版本行为 |
 | --- | --- |

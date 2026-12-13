@@ -46,7 +46,7 @@
 
 ## 活动广场 NPC
 
-`HugePumpkin__EnableTownNpc=true` 启用动态摆放。dev PVF 的暗黑城活动广场 `2:2` 已定义两个 NPC 资源，地图及其放置来源没有这两个点位。沿用 [城镇活动 NPC 显隐规范](../../TownEventNpcVisibility.md) 与 `0x027F`，将坚韧的农夫 `20108` 放在 `(680,210)`，巨型南瓜 `20109` 放在 `(800,210)`。对于内容已有静态放置的 NPC，动态投影跳过该 NPC。
+`HugePumpkin__EnableTownNpc=true` 启用动态摆放。dev PVF 的暗黑城活动广场 `2:2` 已定义两个 NPC 资源，地图及其放置来源没有这两个点位。沿用 [城镇活动 NPC 显隐规范](https://github.com/Gloria-GK-406/DNF-JP-86-Server/blob/eacd6d2797318ef9acf926cf1ac6019a2e47a135/Document/TownEventNpcVisibility.md) 与 `0x027F`，将坚韧的农夫 `20108` 放在 `(680,210)`，巨型南瓜 `20109` 放在 `(800,210)`。对于内容已有静态放置的 NPC，动态投影跳过该 NPC。
 
 开放时 `0x006C` 携带 dev PVF 活动日历登记的原生链接 `chn hit huge pumpkin/0/0`。进入广场及在线启停复用同一组帧，启用时先撤后放，停用时只撤。农夫沿用 PVF 商店 `1257` 及其报价，服务端在活动开放、玩家位于广场且达到 20 级时处理交易。TCP 回归覆盖广场进入、切出再进入、在线启停、日历链接和原生查询响应。南瓜面板和原生击打已实机使用，农夫商店显示没有单独的实机确认记录。
 

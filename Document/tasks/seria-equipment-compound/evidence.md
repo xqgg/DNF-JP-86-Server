@@ -6,7 +6,7 @@
 - `ClientStatic / High`。同号 RVA `0x021300F6` 前从两个 UI 对象分别取得槽位，随后写两项 u16 参数，共八字节。界面与字段含义待证。单底材结算入口只接受六字节。
 - `ClientStatic / High`。响应 `0x00665FF0` 成功读取 u16 结果槽并立即查主背包来展示。失败入口把错误字节交给通用提示。上游发送的成功 body 是 01 + 槽位，失败是 00 11。上游记录同槽换模板时需先清除旧槽再写新槽。
 - `ContentStatic`。开发 PVF 的 `npc/seria.npc` 含 `[random option operate]`，另有 `ui/randomoptionregeneration/` 布局。日服 2015 年 [7 月 8 日公告](https://arad.nexon.co.jp/news/update_view.aspx?no=6361) 加入合成，2016 年 [1 月 27 日公告](https://arad.nexon.co.jp/news/update_view.aspx?no=6975) 确认旧传承可通过合成产出。
-- `70Reference`。70 版符号考察见 [镇魂武器参考](../requiem-weapon/reference-survey.md)，含 `Dispatcher_Compound_ExtreamItem`，属于极限装备合成。70 时代的[原版装备合成器](https://df.nexon.com/community/news/magazine/120702) 使用两件底材和道具，版本与入口均有差异。其等级、配方和扣料规则不能用于此协议。
+- `70Reference`。70 版符号考察见 [镇魂武器参考](https://github.com/Gloria-GK-406/DNF-JP-86-Server/blob/eacd6d2797318ef9acf926cf1ac6019a2e47a135/Document/tasks/requiem-weapon/reference-survey.md)，含 `Dispatcher_Compound_ExtreamItem`，属于极限装备合成。70 时代的[原版装备合成器](https://df.nexon.com/community/news/magazine/120702) 使用两件底材和道具，版本与入口均有差异。其等级、配方和扣料规则不能用于此协议。
 
 ## 数据和规则
 

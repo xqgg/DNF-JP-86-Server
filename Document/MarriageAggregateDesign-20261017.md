@@ -8,7 +8,7 @@
 > **落地状态（2026-10-17）：已在 `task/next-round-20261013` 实现，尚未合入 main。**
 > 下面的正文保留为当时的设计推导；与实现不一致的地方以本段为准，正文里对应处标了「见落地状态」。
 > 合并实体的过程记录在 `.rks-agent/tasks/marriage-domain-aggregate/`（TASK-001～006）；单实体结构的审核与去环方案见
-> [MarriageAggregateReview-And-DI-Refactor-20261017.md](MarriageAggregateReview-And-DI-Refactor-20261017.md)，今天的结构按它 §5 落地，差异见下表。
+> [MarriageAggregateReview-And-DI-Refactor-20261017.md](https://github.com/Gloria-GK-406/DNF-JP-86-Server/blob/eacd6d2797318ef9acf926cf1ac6019a2e47a135/Document/MarriageAggregateReview-And-DI-Refactor-20261017.md)，今天的结构按它 §5 落地，差异见下表。
 >
 > **今天的形状**（`Server/src/Dfo.Server.Application/Marriage/`，关系图见同名 .html）：三个单元，构造依赖单向、无环。
 >
@@ -75,7 +75,7 @@
 >
 > **真实库副本迁移**：两份近期运行库副本（各有 Rejected 求婚 1、Engaged 求婚 1、Reserved 预约 1、phase=1 婚礼 1）迁移后，阶段为 Married 1、Closed 1、其余阶段 0，异常 0；`integrity_check` 为 ok；原有 92 张表的行数、内容和结构都没变；第二次打开无变化。记录见 `.rks-agent/tasks/marriage-domain-aggregate/evidence/TASK-005-db-copy-migration.txt`。这次迁移早于心意点启动对账。
 >
-> **实机回归**：清单见 [MarriageAggregateRegression-20261017.md](MarriageAggregateRegression-20261017.md)，由用户执行。
+> **实机回归**：清单见 [MarriageAggregateRegression-20261017.md](https://github.com/Gloria-GK-406/DNF-JP-86-Server/blob/eacd6d2797318ef9acf926cf1ac6019a2e47a135/Document/MarriageAggregateRegression-20261017.md)，由用户执行。
 
 一句话：把现有 8 个婚姻领域服务收进**一个实体** `MarriageDomainService`。
 

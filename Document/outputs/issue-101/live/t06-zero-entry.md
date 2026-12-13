@@ -6,4 +6,4 @@ ClientVerified范围：本角色、蜘蛛洞穴普通模式、该零疲劳初始
 
 注意：夹具只改客户端投影，服务端仍使用自身固定188占位值；本次不是“服务端真实疲劳为0还放行”的单变量试验，也不能据此断言所有客户端路径均无疲劳检查。真实服务端零值拒绝和账本实现留给#6/#103。拒绝提示包的UI效果仍未实测。
 
-样本：[t06-zero-entry.jsonl](t06-zero-entry.jsonl)，SHA256 `d2b3d761538afcb757147b565beb60115399d78f30c08ce37ef0389b8513ef19`。
+样本：[t06-zero-entry.jsonl](https://github.com/Gloria-GK-406/DNF-JP-86-Server/blob/eacd6d2797318ef9acf926cf1ac6019a2e47a135/Document/outputs/issue-101/live/t06-zero-entry.jsonl)，SHA256 `d2b3d761538afcb757147b565beb60115399d78f30c08ce37ef0389b8513ef19`。

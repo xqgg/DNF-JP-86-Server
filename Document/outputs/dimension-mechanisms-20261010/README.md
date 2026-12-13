@@ -6,12 +6,12 @@
 ## 输入、范围与复核
 
 输入为部署使用的Script.dimension.pvf，SHA-256 ADAC21543D89AE1A8228C6D6031757BB54A5A15F996AF062B331B09795EBF096。
-[inventory.json](inventory.json)保留DGN、MAP及直接对象/怪物声明引用：13个带[dimension dungeon]标记的DGN、138张MAP、198个OBJ、145个可识别怪物ID。
+[inventory.json](https://github.com/Gloria-GK-406/DNF-JP-86-Server/blob/eacd6d2797318ef9acf926cf1ac6019a2e47a135/Document/outputs/dimension-mechanisms-20261010/inventory.json)保留DGN、MAP及直接对象/怪物声明引用：13个带[dimension dungeon]标记的DGN、138张MAP、198个OBJ、145个可识别怪物ID。
 DGN62～67是普通六图，180～185是教学变体，7100是融合入口。这是内容清单，非全部入口开放或全图实机通过。
 
 读取范围为MAP的[dungeon]归属、[passive object]、[special passive object]所有头及其子怪，以及可识别的普通/条件怪物声明；不是生产解析器的替代品。未递归展开OBJ/ACT/AI中的生成链，也未盘点APC全集。非美术section原token仅保留七张候选MAP，六个重点OBJ另存独立JSON。数值保留token.Value原值（若为Float32则是位模式），字符串解析为文本；int data不猜全部位置语义。
 
-可复核工具：[Program.cs](audit-tool/Program.cs)、[Audit.csproj](audit-tool/Audit.csproj)。只读PVF，不连接服务、写DB或改资源。
+可复核工具：[Program.cs](https://github.com/Gloria-GK-406/DNF-JP-86-Server/blob/eacd6d2797318ef9acf926cf1ac6019a2e47a135/Document/outputs/dimension-mechanisms-20261010/audit-tool/Program.cs)、[Audit.csproj](https://github.com/Gloria-GK-406/DNF-JP-86-Server/blob/eacd6d2797318ef9acf926cf1ac6019a2e47a135/Document/outputs/dimension-mechanisms-20261010/audit-tool/Audit.csproj)。只读PVF，不连接服务、写DB或改资源。
 在仓库根先构建Dfo.Pvf库，再执行（.NET10）：
 
 ~~~powershell
@@ -27,12 +27,12 @@ dotnet run --project Document/outputs/dimension-mechanisms-20261010/audit-tool -
 
 | MAP / 所属DGN | 直接引用 | 初查与证据 |
 |---|---|---|
-| 16101 / 62；53071 / 7100 | 61982 | 哥布林碉堡，MAP包含子怪模板61337/61338/61339；[OBJ](Im_GoblinBunker.obj.json)有召唤数据及销毁后创建61986的声明 |
-| 17054 / 66；39101/39139 / 180 | 10285；17054另含10286 | [管理器](swaycle_box_mgr.obj.json)和[箱子](swaycle_box.obj.json)；空basic action并不证明没有客户端硬编码控制 |
-| 17058 / 66 | 14133 | [Boss地板](AutoTile_Boss.obj.json)引用Action/_AutoTile_Boss.act；尚未追踪ACT执行与控制类 |
-| 15083 / 67 | 10362 | [米歇尔对象](micha.obj.json)有MAP子怪模板；变身与同步规则待核 |
+| 16101 / 62；53071 / 7100 | 61982 | 哥布林碉堡，MAP包含子怪模板61337/61338/61339；[OBJ](https://github.com/Gloria-GK-406/DNF-JP-86-Server/blob/eacd6d2797318ef9acf926cf1ac6019a2e47a135/Document/outputs/dimension-mechanisms-20261010/Im_GoblinBunker.obj.json)有召唤数据及销毁后创建61986的声明 |
+| 17054 / 66；39101/39139 / 180 | 10285；17054另含10286 | [管理器](https://github.com/Gloria-GK-406/DNF-JP-86-Server/blob/eacd6d2797318ef9acf926cf1ac6019a2e47a135/Document/outputs/dimension-mechanisms-20261010/swaycle_box_mgr.obj.json)和[箱子](https://github.com/Gloria-GK-406/DNF-JP-86-Server/blob/eacd6d2797318ef9acf926cf1ac6019a2e47a135/Document/outputs/dimension-mechanisms-20261010/swaycle_box.obj.json)；空basic action并不证明没有客户端硬编码控制 |
+| 17058 / 66 | 14133 | [Boss地板](https://github.com/Gloria-GK-406/DNF-JP-86-Server/blob/eacd6d2797318ef9acf926cf1ac6019a2e47a135/Document/outputs/dimension-mechanisms-20261010/AutoTile_Boss.obj.json)引用Action/_AutoTile_Boss.act；尚未追踪ACT执行与控制类 |
+| 15083 / 67 | 10362 | [米歇尔对象](https://github.com/Gloria-GK-406/DNF-JP-86-Server/blob/eacd6d2797318ef9acf926cf1ac6019a2e47a135/Document/outputs/dimension-mechanisms-20261010/micha.obj.json)有MAP子怪模板；变身与同步规则待核 |
 
-[61985自爆对象](selfkill.obj.json)另作相邻动作参考，不将文件名直接解释成服务端协议。
+[61985自爆对象](https://github.com/Gloria-GK-406/DNF-JP-86-Server/blob/eacd6d2797318ef9acf926cf1ac6019a2e47a135/Document/outputs/dimension-mechanisms-20261010/selfkill.obj.json)另作相邻动作参考，不将文件名直接解释成服务端协议。
 
 CurrentImplementation：PvfDungeonRoomActorSource.IsVerifiedSceneWave只将精确的1112电梯召唤及GentDefence已确认家族标记为场景波次；61982不在该名单。由此需要核对异界模板预创建与场景生成是否一致，但尚无足够证据裁定已发生重复生成或必须新增哪条消息。
 

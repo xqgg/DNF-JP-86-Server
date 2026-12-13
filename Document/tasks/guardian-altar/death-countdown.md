@@ -38,7 +38,7 @@
 ## 证据与未验证边界
 
 ClientStatic对象为内存镜像，SHA256 `AAAE24216E0E260AFA528445775E767D104F658FD68FDAD21EC7BB601B9C8A3D`，
-ImageBase00400000，本页均使用VA。原始有界摘录见[倒计时指令](client-death-countdown-excerpts.txt)，
+ImageBase00400000，本页均使用VA。原始有界摘录见[倒计时指令](https://github.com/Gloria-GK-406/DNF-JP-86-Server/blob/eacd6d2797318ef9acf926cf1ac6019a2e47a135/Document/tasks/guardian-altar/client-death-countdown-excerpts.txt)，
 完整死亡读取／0360路径见[死亡结束通知](client-eplp-death-response.txt)及[0020协议页](../../../protocol/game/server-to-client/NOTI-0x0020.md)。
 没有以全图扫描排除未知VM／间接调用，也没有取得本次客户端逐帧收包记录。
 本结论不声称官方祭坛所有版本具有完全相同的页面观感。

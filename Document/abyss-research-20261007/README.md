@@ -10,9 +10,9 @@ JP86基线：`81f4373f8e5d686257420080b3f1b0c7cc7fc83c`。
 ## 阅读顺序
 
 1. 本页：跨来源结论、流程、关键差异及实现前缺口。
-2. [当前实现](current-implementation.md)：JP86已经具备哪些可复用能力、还缺什么。
-3. [70参考](70-reference.md)：原生函数、随机深渊蓄积/概率及掉落调用路径。
-4. [上游与PVF](upstream.md)：已实现链路、硬编码/遗漏与本地资源实读。
+2. [当前实现](https://github.com/Gloria-GK-406/DNF-JP-86-Server/blob/eacd6d2797318ef9acf926cf1ac6019a2e47a135/Document/abyss-research-20261007/current-implementation.md)：JP86已经具备哪些可复用能力、还缺什么。
+3. [70参考](https://github.com/Gloria-GK-406/DNF-JP-86-Server/blob/eacd6d2797318ef9acf926cf1ac6019a2e47a135/Document/abyss-research-20261007/70-reference.md)：原生函数、随机深渊蓄积/概率及掉落调用路径。
+4. [上游与PVF](https://github.com/Gloria-GK-406/DNF-JP-86-Server/blob/eacd6d2797318ef9acf926cf1ac6019a2e47a135/Document/abyss-research-20261007/upstream.md)：已实现链路、硬编码/遗漏与本地资源实读。
 5. [客户端](client.md)：A21静态构包/解包、UI状态与协议身份。
 6. `evidence/`：可复现探针、定位身份、反汇编节选与PVF只读输出；大型临时工件留在本工作区的`artifacts/`。
 
@@ -78,7 +78,7 @@ flowchart TD
 
 70参考的随机判定包含`trunc(V) >= get_rand_int(100)`以及最低门槛。这里的`get_rand_int`与掉落MT不是同一wrapper，分布/边界未完整闭合，不能将参数100直接解释成`V/100`的严格概率。主动和随机入场都调用值消耗；其实际操作是乘保留比例，再应用最低值，而不是简单归零。
 
-通关累积的70公式是`V += rising × levelRate × (1 + difficultyRate + ancientRate + partyRate)`；rate在脚本导入后除以10000，等级差桶、人数和排除条件见[70报告](70-reference.md)。上限比较先截断，不能无条件简写为浮点`min`。70的00CF发送`trunc(V×100/cap)`；A21只确认读取u32，单位仍需对齐。全部初始化、队伍变更和持久化行为仍未闭合。把70公式迁到A21属于后续设计选择，不是版本一致性证明。
+通关累积的70公式是`V += rising × levelRate × (1 + difficultyRate + ancientRate + partyRate)`；rate在脚本导入后除以10000，等级差桶、人数和排除条件见[70报告](https://github.com/Gloria-GK-406/DNF-JP-86-Server/blob/eacd6d2797318ef9acf926cf1ac6019a2e47a135/Document/abyss-research-20261007/70-reference.md)。上限比较先截断，不能无条件简写为浮点`min`。70的00CF发送`trunc(V×100/cap)`；A21只确认读取u32，单位仍需对齐。全部初始化、队伍变更和持久化行为仍未闭合。把70公式迁到A21属于后续设计选择，不是版本一致性证明。
 
 当前PVF的随机基础值声明：上限100、下限1、base1、rising5、等级差率`10000/5000/2000`、普通难度率`2000/4500/6800/6800/6800`、队伍率`0/1800/4000/8000`、远古附加8500、引导线63。**PVF给出值，不自动给出分母、调用时机或重置所有权。**70指令与标签解析共同决定其可解释范围，上游没有使用整段数据。
 
@@ -118,7 +118,7 @@ flowchart TD
 | 史诗药 | 需按版本分别核对 | 上游初次非史诗时再抽rarity，仅第二次史诗才覆盖 | 直接将总爆率乘2 |
 | 碎片 | 70不能自动证明A21新增系统 | PVF710对装备→碎片映射；上游抽取次数硬编码，直接从可映射史诗池选 | 碎片必须先命中装备0.7% |
 
-上游单个合资格A组、8次roll、有效史诗池且无药时，近似计算的至少一史诗值约为N1.864%、E4.797%、M/K/S5.465%。这是**上游算法的名义示意值**，不是官方掉率、A21实测率或多组整局总率；详见[原始算法与限定条件](upstream.md#稀有度门)。
+上游单个合资格A组、8次roll、有效史诗池且无药时，近似计算的至少一史诗值约为N1.864%、E4.797%、M/K/S5.465%。这是**上游算法的名义示意值**，不是官方掉率、A21实测率或多组整局总率；详见[原始算法与限定条件](https://github.com/Gloria-GK-406/DNF-JP-86-Server/blob/eacd6d2797318ef9acf926cf1ac6019a2e47a135/Document/abyss-research-20261007/upstream.md#稀有度门)。
 
 70正常掉落路径的两个MT分别取`0..1000`和`0..1000000`，都包含0与上界；上游稀有度LCG则取`1..1000000`，不能视为同一分布。70还由Luck和队伍重叠率调整稀有度阈值，并实际消费装备等级参考窗口（上界排除）；上游已读此表却使用另一固定范围。这些差异会影响真实掉率，不能仅复制PVF数字。
 

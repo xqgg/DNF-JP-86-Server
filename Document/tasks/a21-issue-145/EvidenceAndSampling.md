@@ -32,8 +32,8 @@
 
 - `CurrentImplementation`：[#74 的入场路径](../../DimensionDungeon-20261010.md)使用 CMD0010 按 PVF 标记进入异界领域服务，运行时复用普通 `DungeonRunStore` 的异界玩法类型和 Cell。`PvfDungeonRoomActorSource.GetAsync` 返回无条件声明的子怪，`DungeonRoomRuleService` 保留父对象的模板拥有者及序号，`DungeonCellFactory` 分配运行序号，`DungeonEntrySlice` 将子模板写入 `START_MAP` actor 记录。这说明服务端维护模板身份，画面是否开场即生成由客户端消费决定。
 - `DungeonCellActorState.BlocksClear` 对特殊对象子怪还要求 `IsSceneOwnedWave`，当前识别范围为经路径核对的电梯 `1112` 与 GentDefence 波次。这些异界候选的子模板当前不单独阻塞清房。`DungeonRunStore.Combat.TryClaimActorDeath` 按活动 run、当前 Cell 和 actor 序号申领并检查重复。遇到未知序号、提前放行或多次掉落时，先区分模板实际消费、客户端生成、敌对/占位标志和奖励事务。单有子模板或 ACT 召唤指令，尚不足以认定重复生成或漏判。
-- 定时或全队一致的房间机制若证实需要权威推进，由内容侧提供确认过的机制定义，Cell 维护阶段，领域服务处理加载屏障、死亡/清房及出口，期限由既有 `DungeonDeadlineScheduler` 管理，`EventService` 提交通知，Protocol 只投影客户端已证实的消息。现有投影复核 run/房间版本与在线会话。电梯 `00FE` 对 `1113` 有专用语义，专属机关应按自身证据绑定通知。参考[房间机制](../../dungeon-room-mechanisms-20261010.md)及[地下城玩法种类](../../DungeonRunKinds.md)。
-- `UpstreamStatic` / 参照：ServerS4A21 `1870c85` 的 `DungeonCatalog.IsDimensionDungeon`、`DungeonEntryHandler` 和 `DungeonSettlementHandler` 支持入场分类与次数/奖励线索。该仓及 `Research/third-party-s4a21-v3.3/decompiled` 定向查 `DIMENSION_SPACE_INFO` 只有枚举引用，未定位发送点或上述几个机制的业务调用。`70Reference` 的 `Research/1995chen-dnf` 是容器与部署项目，定向搜索未找到可核对的地图协调实现。70 掉落参考已有[历史研究](../../outputs/tw70-chronicle-drop-research-20261010/findings.md)，适用范围为奖励对照。
+- 定时或全队一致的房间机制若证实需要权威推进，由内容侧提供确认过的机制定义，Cell 维护阶段，领域服务处理加载屏障、死亡/清房及出口，期限由既有 `DungeonDeadlineScheduler` 管理，`EventService` 提交通知，Protocol 只投影客户端已证实的消息。现有投影复核 run/房间版本与在线会话。电梯 `00FE` 对 `1113` 有专用语义，专属机关应按自身证据绑定通知。参考[房间机制](../../dungeon-room-mechanisms-20261010.md)及[地下城玩法种类](https://github.com/Gloria-GK-406/DNF-JP-86-Server/blob/eacd6d2797318ef9acf926cf1ac6019a2e47a135/Document/DungeonRunKinds.md)。
+- `UpstreamStatic` / 参照：ServerS4A21 `1870c85` 的 `DungeonCatalog.IsDimensionDungeon`、`DungeonEntryHandler` 和 `DungeonSettlementHandler` 支持入场分类与次数/奖励线索。该仓及 `Research/third-party-s4a21-v3.3/decompiled` 定向查 `DIMENSION_SPACE_INFO` 只有枚举引用，未定位发送点或上述几个机制的业务调用。`70Reference` 的 `Research/1995chen-dnf` 是容器与部署项目，定向搜索未找到可核对的地图协调实现。70 掉落参考已有[历史研究](https://github.com/Gloria-GK-406/DNF-JP-86-Server/blob/eacd6d2797318ef9acf926cf1ac6019a2e47a135/Document/outputs/tw70-chronicle-drop-research-20261010/findings.md)，适用范围为奖励对照。
 - `ClientStatic`：`NOTI 0x0222` 至少读一个字节并写入客户端状态，其已定位的读取分支关联 DGN3524「异次元攻坚战」的选图操作。现有证据还未定位它在普通异界机关中的用途。留存的 ClientEvidence 跟踪目录、索引和仓内范围内未定位到可归档的 `NOTI 0x0222` 或覆盖本表机关动作的双端帧。相关结论及边界见 [NOTI 0x0222](../../../protocol/game/server-to-client/NOTI-0x0222.md)。
 
 ## 获得测试窗口后的操作顺序
@@ -81,7 +81,7 @@ kind: rks-verification
 decision: pass
 ```
 
-通过范围为 [TaskContract](TaskContract.md) 的准备交付。配置与一期记录的比较见本页首节，实机执行条件见采样步骤，协议静态复核见 `NOTI 0x0222` 人工区。
+通过范围为 [TaskContract](https://github.com/Gloria-GK-406/DNF-JP-86-Server/blob/eacd6d2797318ef9acf926cf1ac6019a2e47a135/Document/tasks/a21-issue-145/TaskContract.md) 的准备交付。配置与一期记录的比较见本页首节，实机执行条件见采样步骤，协议静态复核见 `NOTI 0x0222` 人工区。
 
 - `.NET 10.0.302` Release 构建 `Dfo.Pvf`、历史盘点工具与 `PvfProbe`，均为 0 警告、0 错误。PVF 对比可按[历史工具命令](../../outputs/dimension-mechanisms-20261010/README.md)和 `PvfProbe lst dungeon/dungeon.lst <id> 10000`、`PvfProbe dump <act> 1000` 重跑。比较 inventory 时仅排除 `Archive` 和 `ArchiveSHA256`，OBJ JSON 逐文件比较。原始盘点输出留在工作树忽略目录 `artifacts/a21-issue-145/`。
 - 使用实际 dev PVF 跑既有 Release 定向测试。Infrastructure 的 `PvfDungeonActorDeclarationRegressionTests|PvfDungeonRoomActorSourceTests` 通过 7 项，Application 的 `DimensionDungeonTests|DungeonRoomMechanismTests` 通过 21 项，Protocol 的 `RoomMechanismProjection|UsageQuotaProjectionTests` 通过 44 项，总计 72 项，0 失败、0 跳过。它们覆盖现行声明、一期入场/次数和已有电梯及投影路径。

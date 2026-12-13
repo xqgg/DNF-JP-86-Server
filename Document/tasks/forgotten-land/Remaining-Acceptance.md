@@ -64,7 +64,7 @@ B1–B4依据用户总体反馈“这部分也测试过了，功能正常”记�
 
 各区域共同核对：过门后实际位置正确、领主能结算一次击杀和掉落、离开再返回不会重复发同一奖励、未满足前置的入口不会无条件放行。
 
-当前已测主玩法通过：塔入口能进入、领主能交战已有用户反馈，本服击杀产出专项也已总体通过，见[专项验收](DropPolicy.md)。森林红色晶石修复另获用户确认通过；20分钟保留，不限次已关闭，见[当前配置](AcceptanceOverrides.md)。
+当前已测主玩法通过：塔入口能进入、领主能交战已有用户反馈，本服击杀产出专项也已总体通过，见[专项验收](https://github.com/Gloria-GK-406/DNF-JP-86-Server/blob/eacd6d2797318ef9acf926cf1ac6019a2e47a135/Document/tasks/forgotten-land/DropPolicy.md)。森林红色晶石修复另获用户确认通过；20分钟保留，不限次已关闭，见[当前配置](AcceptanceOverrides.md)。
 D1的准确解锁集合及未达前置时的拒绝仍未独立核对，D4任务、E组中断恢复、F组正常额度实机边界，以及0211动态刷怪入口仍未完成，不因总体反馈而全勾通过。
 
 ## D：最终区域与完整账目（前置满足后再做，探查）
@@ -105,7 +105,7 @@ D1的准确解锁集合及未达前置时的拒绝仍未独立核对，D4任务�
 
 ## 依据与范围
 
-- [现有实现及资源边界](README.md)、[已有验证](Verification.md)、[主循环验收结果](Human-Test.md)。
-- 钥匙及银箱目标来自当前[钥匙ACT](evidence/client-key-action.txt)和[银箱ACT](evidence/client-chest-action.txt)；追击者提示／生成模板来自[创造ACT](evidence/client-chaser-action.txt)。
-- 区域前置来自当前[客户端文案](evidence/client-lost-text.txt)；服务端目前有通用对象奖励及探索拓扑，尚未证明所有专用条件链已闭合。
+- [现有实现及资源边界](README.md)、[已有验证](https://github.com/Gloria-GK-406/DNF-JP-86-Server/blob/eacd6d2797318ef9acf926cf1ac6019a2e47a135/Document/tasks/forgotten-land/Verification.md)、[主循环验收结果](Human-Test.md)。
+- 钥匙及银箱目标来自当前[钥匙ACT](https://github.com/Gloria-GK-406/DNF-JP-86-Server/blob/eacd6d2797318ef9acf926cf1ac6019a2e47a135/Document/tasks/forgotten-land/evidence/client-key-action.txt)和[银箱ACT](https://github.com/Gloria-GK-406/DNF-JP-86-Server/blob/eacd6d2797318ef9acf926cf1ac6019a2e47a135/Document/tasks/forgotten-land/evidence/client-chest-action.txt)；追击者提示／生成模板来自[创造ACT](https://github.com/Gloria-GK-406/DNF-JP-86-Server/blob/eacd6d2797318ef9acf926cf1ac6019a2e47a135/Document/tasks/forgotten-land/evidence/client-chaser-action.txt)。
+- 区域前置来自当前[客户端文案](https://github.com/Gloria-GK-406/DNF-JP-86-Server/blob/eacd6d2797318ef9acf926cf1ac6019a2e47a135/Document/tasks/forgotten-land/evidence/client-lost-text.txt)；服务端目前有通用对象奖励及探索拓扑，尚未证明所有专用条件链已闭合。
 - 本清单是剩余机制的探查和验收顺序，不代表上述条目全部具备可交付实现；失败项先补闭环，再复验。

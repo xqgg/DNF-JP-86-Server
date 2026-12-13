@@ -1,6 +1,6 @@
 # #416 A21 实机验收
 
-状态 **A21 主要场景已通过**。属性调整提示框、本人染色和洗色已确认，旁观及重登等覆盖见 [验证记录](verification.md)。当前自动测试使用原生请求布局、真实开发 PVF 和独立临时 SQLite。测试服与两份独立 A21 客户端已准备。
+状态 **A21 主要场景已通过**。属性调整提示框、本人染色和洗色已确认，旁观及重登等覆盖见 [验证记录](https://github.com/Gloria-GK-406/DNF-JP-86-Server/blob/eacd6d2797318ef9acf926cf1ac6019a2e47a135/Document/tasks/a21-issue-416/verification.md)。当前自动测试使用原生请求布局、真实开发 PVF 和独立临时 SQLite。测试服与两份独立 A21 客户端已准备。
 
 ## 测试资产
 

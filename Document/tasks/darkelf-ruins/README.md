@@ -4,7 +4,7 @@
 工作区基线 `main@e5569dcf`，开发分支 `codex/darkelf-ruins-75`；PR沿用主干版本号，不修改版本声明。
 用户2026-10-30确认首次选图星级、累计显示及额外一次无复活通关升星正常，授权准备PR。
 实机候选为 `0.2.11+21a083d4`；变基后的源码验证与未覆盖场景分别见验证记录，不以变基自动获得新的实机证明。
-原候选的连接方式和具体操作见 [实机测试流程](user-test.md)。现行 PVF 的入场券及守护者、组队和跨期补验见 [#521 验收说明](../a21-activity-521/README.md)。
+原候选的连接方式和具体操作见 [实机测试流程](https://github.com/Gloria-GK-406/DNF-JP-86-Server/blob/eacd6d2797318ef9acf926cf1ac6019a2e47a135/Document/tasks/darkelf-ruins/user-test.md)。现行 PVF 的入场券及守护者、组队和跨期补验见 [#521 验收说明](../a21-activity-521/README.md)。
 具体结果与保留边界见 [验证记录](verification.md)。
 
 ## 现行规则与所有权

@@ -6,7 +6,7 @@
 
 ## 当前结论
 
-已实现原生入场选图、限时探索与热血、胶囊／变身药水／修理券、退出总结及本服击杀产出，已安排的实机内容通过用户确认，见[主玩法验收](Human-Test.md)与[击杀产出](DropPolicy.md)。当前服务保留20分钟，已关闭不限次并恢复真实额度；[配置](AcceptanceOverrides.md)是运行策略的维护位置。变基后使用主干的`DungeonRunMode.LostLand`保存唯一入场计划，经统一`IDungeonEntryRoutingDomainService`路由；不恢复旧的并行nullable玩法计划或协议层入场路由。
+已实现原生入场选图、限时探索与热血、胶囊／变身药水／修理券、退出总结及本服击杀产出，已安排的实机内容通过用户确认，见[主玩法验收](Human-Test.md)与[击杀产出](https://github.com/Gloria-GK-406/DNF-JP-86-Server/blob/eacd6d2797318ef9acf926cf1ac6019a2e47a135/Document/tasks/forgotten-land/DropPolicy.md)。当前服务保留20分钟，已关闭不限次并恢复真实额度；[配置](AcceptanceOverrides.md)是运行策略的维护位置。变基后使用主干的`DungeonRunMode.LostLand`保存唯一入场计划，经统一`IDungeonEntryRoutingDomainService`路由；不恢复旧的并行nullable玩法计划或协议层入场路由。
 
 **当前客户端原生入口及选图流程已由用户确认。** 用户2026-10-27反馈：乔安处有“入场”按钮，
 点击后打开地图选择页，页内可选择遗忘之地；界面显示1/1，并提示每消耗100疲劳增加一次次数。
@@ -45,7 +45,7 @@ Dungeon '4000' maze '0': boss cell (9,0) is unreachable from the start.
 | 其他服务资源候选 | `E:/Project/DNF/Script-purple-187-312-no-random-20261022.pvf`，SHA256 `246300A2C796B0C0F5B6B0C1204D130B6D058DEEBA42F121C9DF6B1B36DE16B3` | DGN4000 token 文本与客户端一致，普通规则拒绝相同；未核实为当前运行 Host 所选资源 |
 | 70Reference | 指定 `Research/1995chen-dnf/other/等级补丁/70/df_game_r`，SHA256 `CF45F4E8514C3BF560DD322C146F8441249F6C28246EC8566DCF9EBC4E1B2EB7` | 97,021 个不同函数地址的符号及全文件 ASCII 有界检索未命中；不证明全部版本都没有 |
 | UpstreamReference | `E:/Project/DNF/ServerS4A21`，本次读取 `master` 为 `04e04b43c65c464a9f48833dcaa5d06725342919` | 未找到 LostLand 专用领域实现；通用地下城和对象奖励仅供复用调查 |
-| 入口探查时Host资源快照 | 当时进程29936指定上方3822A9ED档案 | 历史样本，不能当作当前服务身份；当前掉落内容身份见[击杀产出](DropPolicy.md) |
+| 入口探查时Host资源快照 | 当时进程29936指定上方3822A9ED档案 | 历史样本，不能当作当前服务身份；当前掉落内容身份见[击杀产出](https://github.com/Gloria-GK-406/DNF-JP-86-Server/blob/eacd6d2797318ef9acf926cf1ac6019a2e47a135/Document/tasks/forgotten-land/DropPolicy.md) |
 | 当前运行客户端 | `E:/Project/DNF/DNFClient-A21-protocol2`；EXE同上，PVF SHA256 `D45CF58B1A2B3D16D6B35ABE0D4E302E052F0B6BC43E9D3E98D815FED54AEF84` | DGN4000、追击者路线、钥匙和银箱ACT token文本与取证资源相同；不推断整个PVF一致 |
 | WireCaptured / ClientVerified | 原生入口、已安排探索及道具／区域路线、1分钟自动结束、掉落与森林修复均有用户反馈；0204有原始请求body | 实机范围统一见[验收](Human-Test.md)，未逐项覆盖者保留，不由静态样本补造 |
 
@@ -121,7 +121,7 @@ dotnet test Server/tests/Dfo.Server.Infrastructure.Tests/Dfo.Server.Infrastructu
 普通沙箱测试曾在VSTest连接testhost阶段90秒超时；同一已构建测试在正常工具执行权限下1秒内通过，
 随后包含重新构建的52项回归也通过。没有因此改游戏代码或VSTEST全局超时配置。
 协议对账检查报告18项失败；使用HEAD原catalog做只读对照，失败诊断与HEAD的源代码及catalog逐行相同，未新增失败；新025C编码登记已单列覆盖。
-见[对照结果](evidence/documentation-comparison.txt)。新增本地文档链接及 `git diff --check` 通过。
+见[对照结果](https://github.com/Gloria-GK-406/DNF-JP-86-Server/blob/eacd6d2797318ef9acf926cf1ac6019a2e47a135/Document/tasks/forgotten-land/evidence/documentation-comparison.txt)。新增本地文档链接及 `git diff --check` 通过。
 准入行为测试先复现Boss不可达拒绝（`entry-red.log`），接入专用规则后通过。
 准入/次数、普通布局与Heras相关回归44项通过（`entry-regression.log`）；覆盖99→100疲劳边界、
 返还不抹累计、次数耗尽、单人/等级/练习拒绝及事务回滚。尚未证明钥匙、追击者、限时退出和奖励完整玩法。
@@ -132,12 +132,12 @@ dotnet test Server/tests/Dfo.Server.Infrastructure.Tests/Dfo.Server.Infrastructu
 
 核心工件：
 
-- [实际内容源和普通入场结果](evidence/current-parser.json)、[服务资源候选复现](evidence/server-candidate-parser.json)。
-- [当前DGN](evidence/client-dungeon4000.txt)、[世界地图101](evidence/client-worldmap101.txt)、[暗黑城区域](evidence/client-town2.txt)。
-- [乔安声明](evidence/client-joann.txt)、[区域2](evidence/client-area2.txt)、[区域3](evidence/client-area3.txt)。
-- [钥匙ACT](evidence/client-key-action.txt)、[宝箱ACT](evidence/client-chest-action.txt)、[追击者ACT](evidence/client-chaser-action.txt)、[巡逻路线](evidence/client-chaserpattern.txt)。
-- [A21有限反汇编](evidence/client-disassembly.txt)、[重新解密的符号](evidence/client-decoded-literals.json)。
-- [70符号检索](evidence/70-symbols.json)、[70 ASCII检索](evidence/70-strings.json)。
+- [实际内容源和普通入场结果](https://github.com/Gloria-GK-406/DNF-JP-86-Server/blob/eacd6d2797318ef9acf926cf1ac6019a2e47a135/Document/tasks/forgotten-land/evidence/current-parser.json)、[服务资源候选复现](https://github.com/Gloria-GK-406/DNF-JP-86-Server/blob/eacd6d2797318ef9acf926cf1ac6019a2e47a135/Document/tasks/forgotten-land/evidence/server-candidate-parser.json)。
+- [当前DGN](https://github.com/Gloria-GK-406/DNF-JP-86-Server/blob/eacd6d2797318ef9acf926cf1ac6019a2e47a135/Document/tasks/forgotten-land/evidence/client-dungeon4000.txt)、[世界地图101](https://github.com/Gloria-GK-406/DNF-JP-86-Server/blob/eacd6d2797318ef9acf926cf1ac6019a2e47a135/Document/tasks/forgotten-land/evidence/client-worldmap101.txt)、[暗黑城区域](https://github.com/Gloria-GK-406/DNF-JP-86-Server/blob/eacd6d2797318ef9acf926cf1ac6019a2e47a135/Document/tasks/forgotten-land/evidence/client-town2.txt)。
+- [乔安声明](https://github.com/Gloria-GK-406/DNF-JP-86-Server/blob/eacd6d2797318ef9acf926cf1ac6019a2e47a135/Document/tasks/forgotten-land/evidence/client-joann.txt)、[区域2](https://github.com/Gloria-GK-406/DNF-JP-86-Server/blob/eacd6d2797318ef9acf926cf1ac6019a2e47a135/Document/tasks/forgotten-land/evidence/client-area2.txt)、[区域3](https://github.com/Gloria-GK-406/DNF-JP-86-Server/blob/eacd6d2797318ef9acf926cf1ac6019a2e47a135/Document/tasks/forgotten-land/evidence/client-area3.txt)。
+- [钥匙ACT](https://github.com/Gloria-GK-406/DNF-JP-86-Server/blob/eacd6d2797318ef9acf926cf1ac6019a2e47a135/Document/tasks/forgotten-land/evidence/client-key-action.txt)、[宝箱ACT](https://github.com/Gloria-GK-406/DNF-JP-86-Server/blob/eacd6d2797318ef9acf926cf1ac6019a2e47a135/Document/tasks/forgotten-land/evidence/client-chest-action.txt)、[追击者ACT](https://github.com/Gloria-GK-406/DNF-JP-86-Server/blob/eacd6d2797318ef9acf926cf1ac6019a2e47a135/Document/tasks/forgotten-land/evidence/client-chaser-action.txt)、[巡逻路线](https://github.com/Gloria-GK-406/DNF-JP-86-Server/blob/eacd6d2797318ef9acf926cf1ac6019a2e47a135/Document/tasks/forgotten-land/evidence/client-chaserpattern.txt)。
+- [A21有限反汇编](evidence/client-disassembly.txt)、[重新解密的符号](https://github.com/Gloria-GK-406/DNF-JP-86-Server/blob/eacd6d2797318ef9acf926cf1ac6019a2e47a135/Document/tasks/forgotten-land/evidence/client-decoded-literals.json)。
+- [70符号检索](https://github.com/Gloria-GK-406/DNF-JP-86-Server/blob/eacd6d2797318ef9acf926cf1ac6019a2e47a135/Document/tasks/forgotten-land/evidence/70-symbols.json)、[70 ASCII检索](https://github.com/Gloria-GK-406/DNF-JP-86-Server/blob/eacd6d2797318ef9acf926cf1ac6019a2e47a135/Document/tasks/forgotten-land/evidence/70-strings.json)。
 
 ## 入图探查决定
 

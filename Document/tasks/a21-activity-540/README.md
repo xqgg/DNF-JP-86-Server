@@ -44,7 +44,7 @@ GM 将活动从停用切到启用时开启新轮次。当前货档恢复至配�
 
 ## 隔离演练
 
-1. 用本分支 Release Host 和同一份 dev PVF。为 LauncherAuth HTTP、Channel、Game 及启用的 GM 端口选择空闲端口。使用独立数据库绝对路径，空库由 Host 建成 v71，旧版测试副本先用 `DbMigrate` 迁移。通过 ClientStore 准备测试客户端，连接该测试服的网关地址。参考 [构建与测试](../../BuildAndTest.md) 和 [数据库迁移](../../DatabaseSchemaMigration.md)。
+1. 用本分支 Release Host 和同一份 dev PVF。为 LauncherAuth HTTP、Channel、Game 及启用的 GM 端口选择空闲端口。使用独立数据库绝对路径，空库由 Host 建成 v71，旧版测试副本先用 `DbMigrate` 迁移。通过 ClientStore 准备测试客户端，连接该测试服的网关地址。参考 [构建与测试](https://github.com/Gloria-GK-406/DNF-JP-86-Server/blob/eacd6d2797318ef9acf926cf1ac6019a2e47a135/Document/BuildAndTest.md) 和 [数据库迁移](../../DatabaseSchemaMigration.md)。
 2. 准备 A、B、C 三个不同账号。A 带 45 个特惠之心，B 不带特惠之心，C 带 35 个。第一档开始前，从活动日历打开交易页，应没有可买商品。到档后应看到本档礼盒和 2 份库存。
 3. B 先点购买验证材料不足，确认库存维持 2。A 购买后确认余 10 心、库存剩 1、邮箱恰好一封特卖邮件。领取附件，背包应增加 1 个 `490003227`。再次点击，同账号切另一角色或重登再买，都应提示本账号今日已购，且无新扣款或邮件。
 4. C 买下最后一份，其他未购账号应看到「全部卖完」。到第二档后，用旧面板点击购买只刷新面板，确认新商品后未买过的账号可买 `490003228`。最后一档结束后再打开应没有可买商品。

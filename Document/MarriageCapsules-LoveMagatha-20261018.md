@@ -61,4 +61,4 @@
 6. 使用30～84级角色验证胶囊增加30000经验并消耗1个；85级角色应受物品原有等级限制，可通过账号仓库转给适用等级的小号。
 7. 可补测拒绝条件：单人/非配偶组队、任何一方不足3张票、满背包领取。拒绝后不应扣多余门票或丢失礼物。
 
-部署身份、备份及自动化结果见同轮 `artifacts/marriage-capsule-20261018/` 回执与 [验证记录](outputs/marriage-capsule-20261018/verification.md)。实机通过前不标记为 ClientVerified。
+部署身份、备份及自动化结果见同轮 `artifacts/marriage-capsule-20261018/` 回执与 [验证记录](https://github.com/Gloria-GK-406/DNF-JP-86-Server/blob/eacd6d2797318ef9acf926cf1ac6019a2e47a135/Document/outputs/marriage-capsule-20261018/verification.md)。实机通过前不标记为 ClientVerified。

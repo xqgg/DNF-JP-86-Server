@@ -1,6 +1,6 @@
 # 遗忘之地道具诊断与候选修复
 
-当前状态：用户结束另一服务验收后明确授权切换；最新候选已部署启动，角色8次数恢复1/1，真实客户端行为待验收。运行身份与备份边界见[探查版](ProbeAcceptance.md)。
+当前状态：用户结束另一服务验收后明确授权切换；最新候选已部署启动，角色8次数恢复1/1，真实客户端行为待验收。运行身份与备份边界见[探查版](https://github.com/Gloria-GK-406/DNF-JP-86-Server/blob/eacd6d2797318ef9acf926cf1ac6019a2e47a135/Document/tasks/forgotten-land/ProbeAcceptance.md)。
 
 ## 实测缺口
 
@@ -39,11 +39,11 @@
 
 离线测试使用注册的0204 decoder／CMD、效果账本、真实临时SQLite和记录型传输；不启动Host，不连接真实玩家库。
 覆盖立即换房、快捷栏10092764持久扣量、重放、冷却、错误源房间、作用类型、事务撤销及落库失败回滚。
-当前结果见[验证记录](Verification.md)。
+当前结果见[验证记录](https://github.com/Gloria-GK-406/DNF-JP-86-Server/blob/eacd6d2797318ef9acf926cf1ac6019a2e47a135/Document/tasks/forgotten-land/Verification.md)。
 
 待实机确认：胶囊实际加载目标区域与落点、加载后可继续移动／击杀、变身数量在重登后正确，以及顶部统计持续更新。
 候选已在本次授权的独占时段启动，当前任务见[实机任务](Human-Test.md)。
 
-依据：[10092764脚本](evidence/transform-10092764.txt)、[早期字段诊断](evidence/teleport-action-diagnosis.json)、
-[A21有界handler反汇编](evidence/client-stackable-action-handler.txt)、[0204协议](../../../protocol/game/client-to-server/0x0204.md)。
+依据：[10092764脚本](https://github.com/Gloria-GK-406/DNF-JP-86-Server/blob/eacd6d2797318ef9acf926cf1ac6019a2e47a135/Document/tasks/forgotten-land/evidence/transform-10092764.txt)、[早期字段诊断](https://github.com/Gloria-GK-406/DNF-JP-86-Server/blob/eacd6d2797318ef9acf926cf1ac6019a2e47a135/Document/tasks/forgotten-land/evidence/teleport-action-diagnosis.json)、
+[A21有界handler反汇编](https://github.com/Gloria-GK-406/DNF-JP-86-Server/blob/eacd6d2797318ef9acf926cf1ac6019a2e47a135/Document/tasks/forgotten-land/evidence/client-stackable-action-handler.txt)、[0204协议](../../../protocol/game/client-to-server/0x0204.md)。
 原始日志、测试输出与产物保留在任务忽略目录中。

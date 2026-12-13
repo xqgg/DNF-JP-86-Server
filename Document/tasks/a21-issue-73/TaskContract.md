@@ -3,7 +3,7 @@
 [Issue #73](https://github.com/Gloria-GK-406/DNF-JP-86-Server/issues/73) 保持开放。基线是 `d51f0f5b367f137ff3db275be73098bd74918fa8`，与开工时远端 `main` 一致。Issue 正文的 2026-10-09 进展记录确认 CH100 往返已随 PR #142 交付并通过用户验收，读取时评论为 0 条。
 
 - 本轮核实普通及魂古代的古代之门。包括关注度、出现方式、参与者、奖励和重置，以及 `NOTI 0x02FC`、`0x001B`、`0x0023` 的同步。入口、线序和关键规则均有证据时才接入现有副本路径。任一关键环节缺证时提交已核实的内容、具体阻塞和实机采样步骤。
-- 保留 [CH100](../../ch100-sainthorn-20261007.md)、[#144 远古每日任务](../a21-issue-144/acceptance.md) 与 [#282 镇魂开光](../requiem-weapon/user-test.md) 的既有行为。父项其余图池、难度、任务、专属装备及次数／奖励继续按各自验收范围跟踪。
+- 保留 [CH100](../../ch100-sainthorn-20261007.md)、[#144 远古每日任务](../a21-issue-144/acceptance.md) 与 [#282 镇魂开光](https://github.com/Gloria-GK-406/DNF-JP-86-Server/blob/eacd6d2797318ef9acf926cf1ac6019a2e47a135/Document/tasks/requiem-weapon/user-test.md) 的既有行为。父项其余图池、难度、任务、专属装备及次数／奖励继续按各自验收范围跟踪。
 - 写入限于独立服务端 Git 工作树。外层 `Document`、`ClientStore` 及 `ClientEvidence` 指向共享目录。证据源只读，探针输出、日志和测试临时目录放到仓内 `artifacts/a21-issue-73/`。本轮运行探针与测试组件，未运行 Host 或客户端。提交只保留 Markdown，不含数据库、原始日志、PVF、版本或部署配置。
 
 ## 交付判定

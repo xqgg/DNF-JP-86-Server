@@ -4,4 +4,4 @@
 
 ClientVerified范围：本图客户端“冒险”选择对应请求难度字节1，服务端随后发送001C/001D并完成0025/001E入场加载。当前生产decoder仍按旧偏移读取，成功入场不证明服务端实际生成冒险难度的怪物与奖励。
 
-样本：[t03-spider-adventure.jsonl](t03-spider-adventure.jsonl)，SHA-256 `c2653f9ef46370f3146d8f10ed5eaaf5940c4ae8c594d2913a5695853edcf5c5`。
+样本：[t03-spider-adventure.jsonl](https://github.com/Gloria-GK-406/DNF-JP-86-Server/blob/eacd6d2797318ef9acf926cf1ac6019a2e47a135/Document/outputs/issue-101/live/t03-spider-adventure.jsonl)，SHA-256 `c2653f9ef46370f3146d8f10ed5eaaf5940c4ae8c594d2913a5695853edcf5c5`。

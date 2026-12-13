@@ -5,7 +5,7 @@ decision: manual_required
 
 # #407 A21 实机验收
 
-普通频道的修改、重登与恢复默认已获 A21 实机确认，用户同意进入 PR 流程。[任务契约](TaskContract.md) · [修改协议](../../../protocol/game/client-to-server/0x014B.md) · [恢复默认协议](../../../protocol/game/client-to-server/0x014C.md)
+普通频道的修改、重登与恢复默认已获 A21 实机确认，用户同意进入 PR 流程。[任务契约](https://github.com/Gloria-GK-406/DNF-JP-86-Server/blob/eacd6d2797318ef9acf926cf1ac6019a2e47a135/Document/tasks/a21-issue-407/TaskContract.md) · [修改协议](../../../protocol/game/client-to-server/0x014B.md) · [恢复默认协议](../../../protocol/game/client-to-server/0x014C.md)
 
 ## 2026-11-29 实机结果
 

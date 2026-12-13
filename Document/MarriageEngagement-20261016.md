@@ -25,7 +25,7 @@ SQLite新增`marriage_quest_bindings`和`marriage_trial_clears`，建表归属�
 
 ## 协议证据与验证
 
-[客户端只读探针](outputs/marriage-engagement-20261016/probe_client.py)、[输出](outputs/marriage-engagement-20261016/client-evidence.txt)覆盖03D0读取/写回、NPC菜单分支、03F3发送与固定97B消费。客户端镜像SHA256为6BD2746DA3858E6F29B3E2D386AF4938056269BAD6C9FFF9455E133E7D953507。协议人工记录：[03D0](../protocol/game/server-to-client/NOTI-0x03D0.md)、[03F3请求](../protocol/game/client-to-server/0x03F3.md)、[03F3答复](../protocol/game/server-to-client/CMD-0x03F3.md)。自动生成区保持原样。
+[客户端只读探针](https://github.com/Gloria-GK-406/DNF-JP-86-Server/blob/eacd6d2797318ef9acf926cf1ac6019a2e47a135/Document/outputs/marriage-engagement-20261016/probe_client.py)、[输出](outputs/marriage-engagement-20261016/client-evidence.txt)覆盖03D0读取/写回、NPC菜单分支、03F3发送与固定97B消费。客户端镜像SHA256为6BD2746DA3858E6F29B3E2D386AF4938056269BAD6C9FFF9455E133E7D953507。协议人工记录：[03D0](../protocol/game/server-to-client/NOTI-0x03D0.md)、[03F3请求](../protocol/game/client-to-server/0x03F3.md)、[03F3答复](../protocol/game/server-to-client/CMD-0x03F3.md)。自动生成区保持原样。
 
 自动化证据在Git忽略目录`artifacts/marriage-engagement-20261016/tests/`：Application全量3490通过／424跳过，Protocol1484通过／60跳过，Persistence468通过，Networking92通过；当前PVF婚姻应用13通过、内容2通过。覆盖持久重开/对象离线、选角空态清理、名字UTF-8截断、严格包长、未选角真实TCP拒绝后连接可继续、资格和前置、通关去重/回滚、真实PVF两步交付与防重复奖励。跳过项不计通过。
 

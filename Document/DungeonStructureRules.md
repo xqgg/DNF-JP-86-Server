@@ -37,7 +37,7 @@ MAP 归属索引只索引归属，按目标地下城解析地图元数据。实�
 
 ## 证据
 
-- **CurrentImplementation / Confirmed**：基准实际日志在副本 77 的 `(1,1) → (2,1)` 以“无房间”拒绝；根因及原日志身份见 [切房诊断](DungeonRoomTransitionDiagnosis.md)。
+- **CurrentImplementation / Confirmed**：基准实际日志在副本 77 的 `(1,1) → (2,1)` 以“无房间”拒绝；根因及原日志身份见 [切房诊断](https://github.com/Gloria-GK-406/DNF-JP-86-Server/blob/eacd6d2797318ef9acf926cf1ac6019a2e47a135/Document/DungeonRoomTransitionDiagnosis.md)。
 - **ContentStatic / Confirmed**：A21 PVF SHA-256 `03154D18DE43F5A0BCB11B2935AE8BB40BABD22495700657D682E491A24A3543`；副本 77 的 maze 0 有 16 个占用格，`(2,1)`、`(2,2)` 未声明显式地图，`(1,0)` 有 15268、15316 两个候选。
 - **70Reference / Confirmed**：ELF SHA-256 `CF45F4E8514C3BF560DD322C146F8441249F6C28246EC8566DCF9EBC4E1B2EB7`。`ImportMapScript` 0x089DCF54（0x089DD607/630/65D：normal/boss/dummy 0/1/2），`load_map_files` 0x0835FE02，`CDungeon::InsertMap` 0x0834B988，`ChooseRandomMap` 0x0834BF56，`GetStartMap` 0x0834C75A，`CMap::CheckEntrance` 0x0834ECAA。
 - **70Reference / Confirmed**：`CBattle_Field::get_invade_direction` 0x08307E44 确认方向掩码；`get_candidator_map` 0x08308214 区分显式候选/池；`set_map_id` 0x08308882 将选择保存到 MapInfo。不是按 MAP 文件名坐标优先匹配。
