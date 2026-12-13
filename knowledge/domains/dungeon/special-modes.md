@@ -18,7 +18,9 @@ protocols:
   - 0x029D
   - 0x029E
   - 0x0308
+  - 0x035D
   - 0x0392
+  - NOTI-0x0005
   - NOTI-0x001B
   - NOTI-0x001C
   - NOTI-0x008E
@@ -32,6 +34,7 @@ protocols:
   - NOTI-0x00D2
   - NOTI-0x00D3
   - NOTI-0x00D4
+  - NOTI-0x00FF
   - NOTI-0x015B
   - NOTI-0x015C
   - NOTI-0x0183
@@ -41,7 +44,9 @@ protocols:
   - NOTI-0x0253
   - NOTI-0x0259
   - NOTI-0x025A
+  - NOTI-0x025B
   - NOTI-0x02A7
+  - NOTI-0x0319
   - NOTI-0x0326
   - NOTI-0x0333
   - NOTI-0x0334
@@ -62,7 +67,13 @@ code_roots:
   - Server/src/Dfo.Server.Application/World/TournamentDungeonDomainService.cs
   - Server/src/Dfo.Server.Application/World/AltarDungeonDomainServices.cs
   - Server/src/Dfo.Server.Application/World/GuardianAltarDomainService.cs
+  - Server/src/Dfo.Server.Application/World/AntonConquestDomainService.cs
+  - Server/src/Dfo.Server.Application/World/AntonConquestRuleService.cs
+  - Server/src/Dfo.Server.Application/World/AntonConquestRules.cs
   - Server/src/Dfo.Server.Application/Raids/AntonRaidDomainService.cs
+  - Server/src/Dfo.Server.Infrastructure/Content/PvfAntonConquestContentSource.cs
+  - Server/src/Dfo.Server.Protocol/Game/AntonConquest
+  - Server/src/Dfo.Server.Protocol/Game/SequentialDungeonInfo
   - Server/src/Dfo.Server.Protocol/Game/IllusionTowerInfo
   - Server/src/Dfo.Server.Protocol/Game/IllusionTowerMap
   - Server/src/Dfo.Server.Protocol/Game/IllusionTowerStage
@@ -129,6 +140,7 @@ updated: 2026-12-13
 | **领主之塔** | `BossTower` | DGN `3505`（活动 `2329`） | 8 阶段加权随机 MAP 池，60 级、免疲劳禁复活、每人扣 `2749110 ×1`；`NOTI 0x033F` 开放入口，专用 `0x0333–0x0336`。 |
 | **循环地下城** | `Ordinary` | `CMD 0x0308` → `0x001F` → `0x0010` | 选区域循环配对与任务，按请求难度就近选已解锁难度进入，支持再次挑战与职业条件 Circle 奖励；单人闭环已验收。 |
 | **融合异界** | `Ordinary` | CH100 圣者之鸣号（`town 17`）/ DGN `7100` | 70 级登船，每日 5 次（`character_daily_counters`），`NOTI 0x0326` 同步剩余次数，跨职业异界装备/碎片掉落；单人基础已验收。 |
+| **安徒恩普通与觉醒** | `Ordinary`（`DungeonRunKind.AntonConquest`） | 普通频道 苍穹贵族号（`town 20 / area 2`） | 普通序列 `28`（`225→226→228→229→231`）与觉醒序列 `41`（`243→244→245→246→247`，需完成 `2682` 与 5 魔刹石）；每日 `06:00` 重置阶段进度、精英／领主独立掉落与觉醒 `247` 专用奖励（跨 `06:00` 归入场日）；A21 单人实机已验收（组队及跨日为自动测试覆盖）。 |
 | **安徒恩团本** | 攻坚实例 + 多 `Ordinary` 小队 `DungeonRun` | CH200（环境 23，`town 19`） | 最多 20 人、两阶段（阻截 `210–216` / 灭杀 `218–224`），向 `PartyService` 租借小队容器复用普通下图；服务端领域已落地，A21 完整实机待取证。 |
 | **素喃大会 / 祭坛** | `Ordinary`（专用 `Mode` + 定时源） | 黄/青/黑龙 `120–122`、无尽/极限 `11006–11007`、守护者 `3511–3523` | 大会 16 强四轮赛程；无尽/极限祭坛服务端定时刷波；守护者祭坛独立召唤与能量状态机。 |
 
@@ -204,7 +216,17 @@ updated: 2026-12-13
 
 ---
 
-## 6. 安徒恩攻坚团本（Anton Raid）
+## 6. 安徒恩普通、觉醒与攻坚团本
+
+### 6.1 安徒恩普通征伐与觉醒安徒恩（#78）
+
+- **内容源与序列边界**：`PvfAntonConquestContentSource` 读取 `etc/sequential_dungeon_info.etc`、`[anton dungeon]` / `[designate dungeon difficulty]` 与 `[upgradable legacy]` 奖励表（`10157831–10157834`）：
+  - **普通征伐（序列 `28`）**：`225 → 226 → 228 → 229 → 231`，固定难度 `Tier2`（`2`）、85 级、开局 8 疲劳、`[monster index check]` 21 名精英／领主；`227`/`233` 仅在剧情任务 `2498`/`2527` 进行中于 `worldmap/AntonNormal.wdm` 可见，保持普通副本路由。
+  - **觉醒安徒恩／暴走安徒恩（序列 `41`）**：`243 → 244 → 245 → 246 → 247`，需先完成解锁任务 `2682`（前置 `2531`），每名入场成员消耗 `3341` 魔刹石 `×5` 与开局 8 疲劳，`[monster index check]` 19 名精英／领主，最终图 `247` 声明四组加权奖励（`915 / 10 / 5 / 70`）。
+- **日结与入场日归属**：所有阶段通关（`clear.*`）、精英／领主每日首次独立掉落（`drop.*`）及觉醒 `247` 每日一次专用奖励（`reward.*`）统一通过 `UsageQuotaFamily.AntonConquest` 持久化在 `character_daily_counters`（UTC+8 `06:00` 重置），入场时冻结 `Plan.EntryDay`，跨 `06:00` 结算的进度与奖励归属入场日。组队入场校验全队成员的前置阶段通关记录。
+- **核心协议（ClientVerified 单人实机 / CurrentImplementation）**：`CMD 0x035D(28/41)` 进度非空时先发 `NOTI 0x0005` 再发 `NOTI 0x025B`（普通 `routeMask=0`，觉醒低 5 位依次对应 `243–247`，对应 A21 `VA 0x00A97900` 驱动全部五图「完成 ✓」徽章），在线跨日由 `SelectedSessionRefreshTopic.AntonConquest` 刷新；觉醒 `247` 免费翻牌揭晓后由 `GameCardCommandHandler` 先发 `NOTI 0x0319`（仅列合格成员行）再发 `NOTI 0x00FF(0)` 与背包增量，满包转邮件。A21 单人实机已验收普通 5 图推进、`2682` 解锁切换、5 魔刹石扣费、觉醒 5 图 `完成 ✓` 标记及 `247` 首通发奖与同日防重发。
+
+### 6.2 安徒恩攻坚团本（Anton Raid）
 
 - **三层成员与小队容器租借**：
   - **团员**归攻坚实例（`IAntonRaidDomainService`），**小队成员**归向 `PartyService` 独占租借的空小队容器（保留稳定 `PartyKey` 与共享角色归属索引，过滤公开队伍目录），**出战成员**归每次进图的普通 `DungeonRun`。

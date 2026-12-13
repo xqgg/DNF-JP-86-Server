@@ -19,6 +19,7 @@ public sealed record UsageQuotaSnapshot(DateTimeOffset At, IReadOnlyList<ItemUsa
 {
     public byte? EpicRoadRemaining { get; init; }
     public IReadOnlyList<(int DungeonId, int Remaining)> BattleshipGracia { get; init; } = [];
+    public IReadOnlyList<AntonConquestSyncState> AntonConquest { get; init; } = [];
 }
 
 public interface IUsageQuotaSnapshotDomainService

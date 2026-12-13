@@ -17,7 +17,8 @@ internal sealed class UsageQuotaSnapshotDomainService(IUsageQuotaDomainService q
     IBattleshipGraciaDomainService battleship,
     IThreeKingdomsDungeonDomainService threeKingdoms,
     IGothicPartyDungeonDomainService gothicParty,
-    IDespairTowerDomainService despair, IDailyResetRuleService daily, IHerasQuotaDomainService heras, IAltarDungeonDomainService altars, ITournamentDungeonDomainService tournaments, IGoldSilverHornDomainService goldSilverHorn, IReviveCoinDomainService reviveCoins, IEpicRoadAccessDomainService epicRoad) : IUsageQuotaSnapshotDomainService
+    IDespairTowerDomainService despair, IDailyResetRuleService daily, IHerasQuotaDomainService heras, IAltarDungeonDomainService altars, ITournamentDungeonDomainService tournaments, IGoldSilverHornDomainService goldSilverHorn, IReviveCoinDomainService reviveCoins, IEpicRoadAccessDomainService epicRoad,
+    IAntonConquestDomainService antonConquest) : IUsageQuotaSnapshotDomainService
 {
     public async ValueTask<UsageQuotaSnapshot> ReadAsync(AccountId accountId, CharacterId characterId,
         UsageQuotaFamily family, CancellationToken cancellationToken)
@@ -68,6 +69,10 @@ internal sealed class UsageQuotaSnapshotDomainService(IUsageQuotaDomainService q
             UsageQuotaFamily.MirrorDungeon => new(at, [], null, [],
                 await quotas.ReadMirrorAsync(characterId,
                     daily.PeriodDay(at), cancellationToken).ConfigureAwait(false)),
+            UsageQuotaFamily.AntonConquest => new(at, [], null, [], null)
+            {
+                AntonConquest = await antonConquest.ReadAllSyncStatesAsync(characterId, at, cancellationToken).ConfigureAwait(false),
+            },
         };
     }
 }

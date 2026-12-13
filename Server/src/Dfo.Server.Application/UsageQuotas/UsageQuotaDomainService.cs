@@ -21,7 +21,9 @@ internal sealed class UsageQuotaDomainService(IUsageQuotaStore store, IDomainTra
     IDomainEventSubscriber<TreasureCityQuotaRecorded>,
     IDomainEventSubscriber<ThreeKingdomsEntryRecorded>, IDomainEventSubscriber<ThreeKingdomsStageCleared>,
     IDomainEventSubscriber<GoldSilverHornEntryRecorded>, IDomainEventSubscriber<AltarEntryRecorded>, IDomainEventSubscriber<TournamentEntryRecorded>, IDomainEventSubscriber<DimensionEntryRecorded>, IDomainEventSubscriber<DimensionBonusRecorded>, IDomainEventSubscriber<DespairQuotaRecorded>, IDomainEventSubscriber<HerasQuotaRecorded>,
-    IDomainEventSubscriber<DailyBossTowerProgressRecorded>, IDomainEventSubscriber<EpicRoadQuotaRecorded>
+    IDomainEventSubscriber<DailyBossTowerProgressRecorded>, IDomainEventSubscriber<EpicRoadQuotaRecorded>,
+    IDomainEventSubscriber<AntonConquestStageCleared>, IDomainEventSubscriber<AntonConquestMonsterDropRecorded>,
+    IDomainEventSubscriber<AntonConquestRewardClaimed>
 {
     public ValueTask<UsageQuotaValue?> ReadAccountAsync(AccountId account, UsageQuotaKey key, CancellationToken ct) =>
         store.ReadAccountAsync(account, key, ct);
@@ -186,6 +188,28 @@ internal sealed class UsageQuotaDomainService(IUsageQuotaStore store, IDomainTra
         return ApplyAsync([new(p.CharacterId, p.Key, p.Expected, new(p.Used, null))], ct);
     }
 
+    public ValueTask HandleAsync(DomainEventEnvelope<AntonConquestStageCleared> message, CancellationToken ct)
+    {
+        var p = message.Payload;
+        return ApplyAsync([new(p.CharacterId, UsageQuotaKey.AntonConquestStageClear(p.SequenceKey, p.DungeonId, p.Day),
+            null, new(1, null))], ct);
+    }
+
+    public ValueTask HandleAsync(DomainEventEnvelope<AntonConquestMonsterDropRecorded> message, CancellationToken ct)
+    {
+        var p = message.Payload;
+        return ApplyAsync(p.Characters.Select(character => new UsageQuotaWrite(
+            character, UsageQuotaKey.AntonConquestMonsterDrop(p.SequenceKey, p.MonsterId, p.Day),
+            null, new(1, null))).ToArray(), ct);
+    }
+
+    public ValueTask HandleAsync(DomainEventEnvelope<AntonConquestRewardClaimed> message, CancellationToken ct)
+    {
+        var p = message.Payload;
+        return ApplyAsync([new(p.CharacterId, UsageQuotaKey.AntonConquestReward(p.SequenceKey, p.DungeonId, p.Day),
+            null, new(1, null))], ct);
+    }
+
     /// <summary>The stored shape each family allows: its reset day, counter names and value form.</summary>
     /// <remarks>The altar and tournament names are their dungeon ids in the legacy counter table.</remarks>
     private static bool Accepts(UsageQuotaKey key, UsageQuotaValue value) => key.Family switch
@@ -212,6 +236,7 @@ internal sealed class UsageQuotaDomainService(IUsageQuotaStore store, IDomainTra
         UsageQuotaFamily.AltarDungeon => Daily(key, value) && key.Name is "11006" or "11007",
         UsageQuotaFamily.MirrorDungeon => Daily(key, value) && key.Name is "entries" or "clears" or "daily-reward"
             && (key.Name != "daily-reward" || value.UsedCount <= 1),
+        UsageQuotaFamily.AntonConquest => AntonConquestRules.AcceptsQuota(key, value),
     };
     private static bool Daily(UsageQuotaKey key, UsageQuotaValue value) => key.Day is not null && value.LastUsedAt is null;
 
@@ -238,7 +263,8 @@ internal sealed class UsageQuotaDomainService(IUsageQuotaStore store, IDomainTra
         foreach (var write in writes)
             if (!await store.CompareExchangeAsync(write, ct).ConfigureAwait(false))
                 throw new InvalidOperationException("Quota changed during settlement.");
-        foreach (var identity in writes.Where(x => x.Key.Family is not (UsageQuotaFamily.AncientGate or UsageQuotaFamily.DailyBossTower or UsageQuotaFamily.EpicRoad or UsageQuotaFamily.TreasureCity))
+        foreach (var identity in writes.Where(x => x.Key.Family is not (UsageQuotaFamily.AncientGate or UsageQuotaFamily.DailyBossTower or UsageQuotaFamily.EpicRoad or UsageQuotaFamily.TreasureCity)
+                && (x.Key.Family != UsageQuotaFamily.AntonConquest || x.Key.Name.StartsWith("clear.", StringComparison.Ordinal)))
             .Select(x => (x.CharacterId, x.Key.Family)).Distinct())
             _ = await events.EnqueueAsync(new UsageQuotaChanged(identity.CharacterId, identity.Family), ct).ConfigureAwait(false);
     }

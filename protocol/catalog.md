@@ -367,6 +367,10 @@ CurrentImplementation。DGN 3706 复用 [033F](game/server-to-client/NOTI-0x033F
 
 **ClientStatic**。上季资格走 [NOTI `0x0260`](game/server-to-client/NOTI-0x0260.md)，NPC 按钮发 [CMD `0x02A4`](game/client-to-server/0x02A4.md)，同号应答置已领状态或提示失败。[NOTI `0x0261`](game/server-to-client/NOTI-0x0261.md) 打开定级完成或结果奖励窗口。[NOTI `0x041D`](game/server-to-client/NOTI-0x041D.md) 消费定长 4 字节并显示固定领取提示。**CurrentImplementation / ClientVerified（基础转正）**。主线按赛季配置读写 RP/GP，普通第 20 场转正已有实机记录。日服季末 NPC 投放、资格快照和领取范围，以及定级窗口线序和奖励到账仍待取证。 [任务与采样步骤](../Document/tasks/a21-followup-83/TaskContract.md)
 
+### 2026-11-30 普通征伐与觉醒安徒恩（#78，待玩法线证）
+
+**ClientStatic / CurrentImplementation。** [C2S CMD 0x035D](game/client-to-server/0x035D.md) 与 [S2C NOTI 0x025B](game/server-to-client/NOTI-0x025B.md#a21-静态复核与主线投影) 已接入安徒恩普通序列 `28` 与觉醒序列 `41`（进度非空时附发 [NOTI 0x0005](game/server-to-client/NOTI-0x0005.md)）。觉醒 `247` 免费翻牌揭晓后已接入 [S2C NOTI 0x0319](game/server-to-client/NOTI-0x0319.md) 与 [S2C NOTI 0x00FF](game/server-to-client/NOTI-0x00FF.md) 编码与推送（按成员标识分发，满包转邮件，跨 `06:00` 归属入场日）。编码与真实 PVF 自动测试已通过，A21 实机表现与线序待验收。[任务契约及验收顺序](../Document/tasks/a21-followup-78/TaskContract.md)
+
 ## 2026-11-29 NPC 晶体赠礼（#420，实机验收通过）
 
 [CMD 0x032A](game/client-to-server/0x032A.md) 已接入晶体赠礼。同一事务扣晶体、保存角色好感及次数，提交后依次回成功和 [NOTI 0x000E](game/server-to-client/NOTI-0x000E.md) 库存更新。A21 实机已确认赛丽亚赠礼加点、跨档名字变色及第一阶段台词与表情。PvE 选角以 [NOTI 0x02E7](game/server-to-client/NOTI-0x02E7.md) 恢复好感与次数，用户已验收重登后的名字颜色、专属台词和赠礼上限提示。 [验收记录](../Document/tasks/a21-issue-420/user-test.md)

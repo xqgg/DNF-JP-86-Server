@@ -10,6 +10,7 @@ using Dfo.Server.Data.Networking;
 using Dfo.Server.Data.Inventory;
 using Dfo.Server.Data.Accounts;
 using Dfo.Server.Data.Characters;
+using Dfo.Server.Protocol.Game.AntonConquest;
 using Dfo.Server.Protocol.Game.DungeonClear;
 using Dfo.Server.Protocol.Game.Dungeons;
 using Microsoft.Extensions.Logging;
@@ -18,7 +19,7 @@ internal sealed partial class GameCardCommandHandler(
     ISelectedSessionDomainService selectedSessions, ISelectedCharacterCurrentViewDomainService currentViews,
     IDungeonRunCardDomainService runs, IDungeonRunTimerDomainService returns, ICardFlipDomainService flips, ICommandWorkUnits units, IGameCommandOutbox outbox,
     IDungeonCardPresentationControl cardPresentation, DungeonRunDeliveryRegistry deliveries,
-    IPartyService parties, TimeProvider clock, ILogger<GameCardCommandHandler> logger)
+    IPartyService parties, IAntonConquestDomainService antonConquest, TimeProvider clock, ILogger<GameCardCommandHandler> logger)
     : ICommandHandler<GameScoreScrollStateCommand, bool>, ICommandHandler<GameCardSelectRightStateCommand, bool>,
       ICommandHandler<GameSelectCardCommand, bool>, ICommandHandler<DungeonCardLayoutCommand, bool>,
       ICommandHandler<DungeonCardAutoFlipCommand, bool>
@@ -47,7 +48,7 @@ internal sealed partial class GameCardCommandHandler(
             var result = await AwardAsync(execution, command.Session.AccountId, command.Session.CharacterId,
                 ClearRewardCardKind.Free, 0, command.RunId, command.PendingCancellation).ConfigureAwait(false);
             if (result.Status == SelectCardStatus.Flipped && result.Change is not null)
-                await ProjectAsync(command.Session, result, clock.GetUtcNow(), command.PendingCancellation).ConfigureAwait(false);
+                await ProjectAsync(execution, command.Session, ClearRewardCardKind.Free, result, clock.GetUtcNow(), command.PendingCancellation).ConfigureAwait(false);
         }
         catch (OperationCanceledException) when (command.PendingCancellation.IsCancellationRequested) { }
         return true;
@@ -171,12 +172,80 @@ internal sealed partial class GameCardCommandHandler(
         if (message.Kind is ClearRewardCardKind.Free)
             cardPresentation.Cancel(session.CharacterId, run.RunId);
 
-        await ProjectAsync(session, result, published.World.PreparedAt, cancellationToken).ConfigureAwait(false);
+        await ProjectAsync(execution, session, message.Kind, result, published.World.PreparedAt, cancellationToken).ConfigureAwait(false);
     }
-    private async ValueTask ProjectAsync(SelectedSessionIdentity session, SelectCardResult result, DateTimeOffset at, CancellationToken ct)
+    private async ValueTask ProjectAsync(CommandExecutionContext execution, SelectedSessionIdentity session, ClearRewardCardKind kind, SelectCardResult result, DateTimeOffset at, CancellationToken ct)
     {
-        var delivery = DungeonCardSelectionProjection.CreateDelivery(selectedSessions, runs, DungeonPartyRecipients.FindCurrent(parties, selectedSessions, runs, deliveries, session, result.Change!.RunId), session, result, at, out _);
+        var recipients = DungeonPartyRecipients.FindCurrent(parties, selectedSessions, runs, deliveries, session, result.Change!.RunId);
+        var delivery = DungeonCardSelectionProjection.CreateDelivery(selectedSessions, runs, recipients, session, result, at, out _);
         if (delivery is not null) await outbox.RegisterSessionExplicitAsync(session, delivery, ct).ConfigureAwait(false);
+
+        if (kind == ClearRewardCardKind.Free
+            && result.Change.Selections.Count > 0
+            && runs.Find(session.CharacterId) is { Layout.Mode: DungeonRunMode.AntonConquest { Plan.IsRewardable: true } } run
+            && run.RunId == result.Change.RunId)
+        {
+            await ProjectAntonAwakeningRewardsAsync(execution, session, run.RunId, recipients, at, ct).ConfigureAwait(false);
+        }
+    }
+
+    private async ValueTask ProjectAntonAwakeningRewardsAsync(
+        CommandExecutionContext execution,
+        SelectedSessionIdentity actor,
+        DungeonRunId runId,
+        IReadOnlyList<SelectedSessionIdentity> candidates,
+        DateTimeOffset at,
+        CancellationToken ct)
+    {
+        var current = candidates
+            .Where(member => selectedSessions.IsInWorld(member) && runs.Find(member.CharacterId)?.RunId == runId)
+            .ToArray();
+        if (current.Length == 0)
+            return;
+
+        var granted = await units.WriteAsync(execution, new("anton-awakening-reward", []),
+            (_, token) => antonConquest.GrantAwakeningRewardsAsync(runId, current, token), ct).ConfigureAwait(false);
+        if (granted.Count == 0)
+            return;
+
+        var lines = granted.Select(entry => new AntonAwakeningModeRewardLine(
+            entry.WireUserId,
+            entry.CardType,
+            entry.Flags,
+            checked((uint)entry.ItemId),
+            checked((uint)entry.Quantity))).ToArray();
+        var rewardNoti = new AntonAwakeningModeRewardMessage(lines);
+        var clearNoti = new ExerciseModeClearMessage(0);
+        var byCharacter = granted.ToDictionary(entry => entry.CharacterId);
+
+        List<IGameServerMessage> BuildFrames(SelectedSessionIdentity target)
+        {
+            List<IGameServerMessage> frames = [rewardNoti, clearNoti];
+            if (byCharacter.TryGetValue(target.CharacterId, out var entry) && entry.Landed.Count > 0)
+            {
+                var projected = Project(entry.Landed);
+                if (projected.CharacterItem is { } bag)
+                    frames.Add(GameInventoryDelivery.Notification(bag));
+                if (projected.AccountMaterial is { } material)
+                    frames.Add(GameInventoryDelivery.VirtualResourceNotification(
+                        [new InventoryRuntimeValueState(material.SlotIndex, material.ItemId, material.Value)], at));
+            }
+            return frames;
+        }
+
+        var targets = current
+            .Where(member => selectedSessions.IsInWorld(member) && runs.Find(member.CharacterId)?.RunId == runId)
+            .ToArray();
+        if (targets.Length == 0)
+            return;
+
+        IReadOnlyList<IGameServerMessage> required = targets.Contains(actor) ? BuildFrames(actor) : [];
+        var secondary = targets
+            .Where(member => member != actor)
+            .Select(member => new GameExplicitMessageTarget(member.ConnectionId, BuildFrames(member)))
+            .ToArray();
+        await outbox.RegisterSessionExplicitAsync(actor, new GameExplicitMessageDelivery(required, secondary), ct)
+            .ConfigureAwait(false);
     }
     private async ValueTask ScrollAsync(NetworkDispatchContext context, ScoreScrollStateRequest message, CancellationToken cancellationToken)
     {

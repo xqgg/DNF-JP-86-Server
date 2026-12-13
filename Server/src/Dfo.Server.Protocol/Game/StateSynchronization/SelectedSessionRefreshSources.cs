@@ -42,6 +42,7 @@ public sealed class SelectedSessionRefreshService(SelectedSessionRefreshTopics t
         SelectedSessionRefreshTopic.Fatigue => "fatigue",
         SelectedSessionRefreshTopic.LostLand => "lost-land",
         SelectedSessionRefreshTopic.DailyChallenge => "daily-challenge",
+        SelectedSessionRefreshTopic.AntonConquest => "anton-conquest",
     };
 
     protected override async Task RunRoundAsync(GameplayCallChain root, CancellationToken token)

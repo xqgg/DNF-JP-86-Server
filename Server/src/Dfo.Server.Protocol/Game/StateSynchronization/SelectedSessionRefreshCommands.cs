@@ -54,6 +54,7 @@ internal sealed class SelectedSessionRefreshCommandHandler(ISelectedSessionRefre
             SelectedSessionRefreshTopic.Heras => UsageQuotaFamily.HerasDungeon,
             SelectedSessionRefreshTopic.LostLand => UsageQuotaFamily.LostLand,
             SelectedSessionRefreshTopic.Tournament => UsageQuotaFamily.TournamentDungeon,
+            SelectedSessionRefreshTopic.AntonConquest => UsageQuotaFamily.AntonConquest,
             _ => throw new InvalidOperationException("Unknown quota refresh topic."),
         };
         var result = await projections.ProjectAsync(new NotificationAudience.TheseSessions([session]),

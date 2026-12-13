@@ -19,7 +19,8 @@ internal sealed class DungeonCellFactory(
     IHellRewardDomainService hellRewards, ILostLandDropRuleService lostLandDrops,
     IDropDrawMultiplierDomainService drawMultipliers, IDropMaterializationRuleService materialization, ILogger<DungeonCellFactory> logger,
     GameplayBenefitsQuery<DungeonCellCreationContext> dropBenefits, IGiantDragonRuleService giantDragons,
-    IAncientGateRuleService ancientGateRules, DungeonPlacementDomainService placements) : IDungeonCellFactory
+    IAncientGateRuleService ancientGateRules, IAntonConquestRuleService antonConquestRules,
+    DungeonPlacementDomainService placements) : IDungeonCellFactory
 {
     public async ValueTask<DungeonCellSeed> CreateAsync(
         DungeonCellCreationContext context,
@@ -116,7 +117,9 @@ internal sealed class DungeonCellFactory(
                             ? giantDragons.ResolveOrbDropBonus(context.Layout.DungeonId, described.Actor.Code,
                                 context.Layout.GiantDragonCardsAtEntry.Values) : 0,
                     EpicRoadEquipmentDrops = (context.Layout.Mode as DungeonRunMode.EpicRoad)?.DropsEquipment,
-                    DeferIndependentDropsToDeath = ancientGateRules.IsGuardian(context.Layout, context.MapId, described.Actor.Code),
+                    DeferIndependentDropsToDeath = ancientGateRules.IsGuardian(context.Layout, context.MapId, described.Actor.Code)
+                        || (context.Layout.Mode is DungeonRunMode.AntonConquest
+                            && antonConquestRules.IsDailyDropLimitedMonster(context.Layout.DungeonId, described.Actor.Code)),
                     SharedEquipmentBonuses = sharedEquipmentBonuses,
                     DimensionOrdinaryEntrants = (context.Layout.Mode as DungeonRunMode.Dimension)?.OrdinaryEntrants,
                     SourceType = described.IsAiCharacter

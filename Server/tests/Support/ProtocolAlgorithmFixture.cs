@@ -357,6 +357,8 @@ internal static class ProtocolAlgorithmFixture
             return TestRequired.Absent<Dfo.Server.Abstractions.Guilds.IGuildDungeonDomainService>();
         if (type == typeof(ITreasureCityDomainService))
             return TestRequired.Absent<ITreasureCityDomainService>();
+        if (type == typeof(IAntonConquestDomainService))
+            return TestRequired.Absent<IAntonConquestDomainService>();
         if (type == typeof(Dfo.Server.Protocol.Game.AntonRaid.AntonRaidSquadProjection))
             return Create<Dfo.Server.Protocol.Game.AntonRaid.AntonRaidSquadProjection>();
         if (type == typeof(StreetAssaultBattleProjection))

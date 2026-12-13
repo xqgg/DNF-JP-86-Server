@@ -42,6 +42,7 @@ internal sealed class LegacyUsageQuotaStore(IConsumableUsageTable consumables,
             case UsageQuotaFamily.AncientGate:
             case UsageQuotaFamily.BattleshipGracia:
             case UsageQuotaFamily.ThreeKingdoms:
+            case UsageQuotaFamily.AntonConquest:
             case UsageQuotaFamily.DailyBossTower:
             case UsageQuotaFamily.TreasureCity:
             case UsageQuotaFamily.GoldSilverHorn:
@@ -116,6 +117,7 @@ internal sealed class LegacyUsageQuotaStore(IConsumableUsageTable consumables,
             case UsageQuotaFamily.AncientGate:
             case UsageQuotaFamily.BattleshipGracia:
             case UsageQuotaFamily.ThreeKingdoms:
+            case UsageQuotaFamily.AntonConquest:
             case UsageQuotaFamily.DailyBossTower:
             case UsageQuotaFamily.TreasureCity:
             case UsageQuotaFamily.GoldSilverHorn:
@@ -189,6 +191,8 @@ internal sealed class LegacyUsageQuotaStore(IConsumableUsageTable consumables,
             : throw new InvalidDataException("Invalid Moro Laboratory quota key.")
         : key.Family == UsageQuotaFamily.ThreeKingdoms
         ? "three-kingdoms." + key.Name + ":" + Day(key).ToString("yyyy-MM-dd", CultureInfo.InvariantCulture)
+        : key.Family == UsageQuotaFamily.AntonConquest
+        ? "anton-conquest." + key.Name + ":" + Day(key).ToString("yyyy-MM-dd", CultureInfo.InvariantCulture)
         : key.Family == UsageQuotaFamily.GothicParty
         ? key.Name == "entries" ? "gothic-party.3706.entries:" + Day(key).ToString("yyyy-MM-dd", CultureInfo.InvariantCulture)
             : throw new InvalidDataException("Invalid Gothic Party quota key.")

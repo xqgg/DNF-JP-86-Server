@@ -7,7 +7,7 @@ using Dfo.Server.Data.Characters;
 
 namespace Dfo.Server.Abstractions.UsageQuotas;
 
-public enum UsageQuotaFamily { Consumable, Premium, MirrorDungeon, DimensionDungeon, DespairTower, AltarDungeon, TournamentDungeon, HerasDungeon, GoldSilverHorn, ReviveCoin, GiantDragonCrystalExchange, LostLand, AncientGate, MoroLaboratory, RoundTable, BattleshipGracia, ThreeKingdoms, DailyBossTower, GothicParty, EpicRoad, TreasureCity }
+public enum UsageQuotaFamily { Consumable, Premium, MirrorDungeon, DimensionDungeon, DespairTower, AltarDungeon, TournamentDungeon, HerasDungeon, GoldSilverHorn, ReviveCoin, GiantDragonCrystalExchange, LostLand, AncientGate, MoroLaboratory, RoundTable, BattleshipGracia, ThreeKingdoms, DailyBossTower, GothicParty, EpicRoad, TreasureCity, AntonConquest }
 
 /// <summary>Storage identity, independent of limits and reset rules owned by each domain.</summary>
 public sealed record UsageQuotaKey(UsageQuotaFamily Family, string Name, DateOnly? Day = null)
@@ -29,6 +29,12 @@ public sealed record UsageQuotaKey(UsageQuotaFamily Family, string Name, DateOnl
         dungeonId.ToString(System.Globalization.CultureInfo.InvariantCulture), period);
     public static UsageQuotaKey ThreeKingdomsClear(int dungeonId, DateOnly period) => new(UsageQuotaFamily.ThreeKingdoms,
         "clear." + dungeonId.ToString(System.Globalization.CultureInfo.InvariantCulture), period);
+    public static UsageQuotaKey AntonConquestStageClear(int sequenceKey, int dungeonId, DateOnly period) => new(
+        UsageQuotaFamily.AntonConquest, FormattableString.Invariant($"clear.{sequenceKey}.{dungeonId}"), period);
+    public static UsageQuotaKey AntonConquestMonsterDrop(int sequenceKey, int monsterId, DateOnly period) => new(
+        UsageQuotaFamily.AntonConquest, FormattableString.Invariant($"drop.{sequenceKey}.{monsterId}"), period);
+    public static UsageQuotaKey AntonConquestReward(int sequenceKey, int dungeonId, DateOnly period) => new(
+        UsageQuotaFamily.AntonConquest, FormattableString.Invariant($"reward.{sequenceKey}.{dungeonId}"), period);
     public static UsageQuotaKey AncientGate(DateOnly period) => new(UsageQuotaFamily.AncientGate, "equipment-attempt", period);
     public static UsageQuotaKey RoundTable(int dungeonId, DateOnly period) => RoundTableCounter("entries", dungeonId, period);
     public static UsageQuotaKey RoundTableClear(int dungeonId, DateOnly period) => RoundTableCounter("clears", dungeonId, period);
@@ -128,3 +134,6 @@ public sealed record ThreeKingdomsEntryRecorded(CharacterId CharacterId, UsageQu
 public sealed record ThreeKingdomsStageCleared(CharacterId CharacterId, int DungeonId, DateOnly Day) : IDomainEvent;
 public sealed record DailyBossTowerProgressRecorded(CharacterId CharacterId, DateOnly Day, string Counter,
     UsageQuotaValue? Expected, int Count) : IDomainEvent;
+public sealed record AntonConquestStageCleared(CharacterId CharacterId, int SequenceKey, int DungeonId, DateOnly Day) : IDomainEvent;
+public sealed record AntonConquestMonsterDropRecorded(int SequenceKey, int MonsterId, DateOnly Day, ImmutableArray<CharacterId> Characters) : IDomainEvent;
+public sealed record AntonConquestRewardClaimed(CharacterId CharacterId, int SequenceKey, int DungeonId, DateOnly Day) : IDomainEvent;

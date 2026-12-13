@@ -52,7 +52,7 @@ internal sealed class GuildContributionDomainService(IGuildDomainStore guilds, I
                 or DungeonRunKind.Guardian or DungeonRunKind.GiantDragon or DungeonRunKind.SouthernDale
                 or DungeonRunKind.TauKingdom or DungeonRunKind.SealedTreasure or DungeonRunKind.Heras
                 or DungeonRunKind.GoldSilverHorn or DungeonRunKind.Couple or DungeonRunKind.LostLand
-                or DungeonRunKind.DarkElfRuins or DungeonRunKind.AntonRaid or DungeonRunKind.MoroLaboratory or DungeonRunKind.RoundTable
+                or DungeonRunKind.DarkElfRuins or DungeonRunKind.AntonRaid or DungeonRunKind.AntonConquest or DungeonRunKind.MoroLaboratory or DungeonRunKind.RoundTable
                 or DungeonRunKind.Beanstalk or DungeonRunKind.HalloweenTrain or DungeonRunKind.BattleshipGracia or DungeonRunKind.ThreeKingdoms or DungeonRunKind.GothicParty or DungeonRunKind.Kronos or DungeonRunKind.YundyRun or DungeonRunKind.TerraRace or DungeonRunKind.AdventurerVacation or DungeonRunKind.EpicRoad
                 or DungeonRunKind.TreasureCity => (default, null),
         };
