@@ -24,28 +24,6 @@ internal sealed class DungeonStructureRuleService(IDungeonDefinitionSource dunge
     public ValueTask<DungeonDefinition?> GetDefinitionAsync(int dungeonId, CancellationToken cancellationToken) =>
         dungeons.GetAsync(dungeonId, cancellationToken);
 
-    public async ValueTask<bool> IsBlockedBySoloQuestAsync(int dungeonId, DungeonEntryFacts facts,
-        CancellationToken cancellationToken)
-    {
-        ArgumentNullException.ThrowIfNull(facts);
-        if (facts.PartyMemberCount <= 1 || facts.RequiredMazeIndex is not null
-            || facts.Intent.Kind != DungeonEntryIntentKind.Directed || facts.Intent.DirectedDungeonId != dungeonId)
-            return false;
-        var definition = await dungeons.GetAsync(dungeonId, cancellationToken).ConfigureAwait(false);
-        if (definition is null || definition.EntryMode != DungeonEntryMode.Maze)
-            return false;
-        var matched = definition.Mazes
-            .Select(maze => (Maze: maze, Connection: maze.QuestConnection ?? definition.QuestConnection))
-            .Where(candidate => candidate.Connection is not null && IsEligible(candidate.Connection, facts))
-            .ToArray();
-        if (matched.Length == 0)
-            return false;
-        if (matched.Any(candidate => candidate.Connection!.State == DungeonQuestConnectionState.Active))
-            matched = matched.Where(candidate => candidate.Connection!.State == DungeonQuestConnectionState.Active).ToArray();
-        var soloQuests = await SoloQuestsAsync(definition, facts, cancellationToken).ConfigureAwait(false);
-        return matched.All(candidate => soloQuests.Contains(candidate.Connection!.QuestId));
-    }
-
     public async ValueTask<DungeonMapSelection> SelectMapAsync(
         DungeonLayout layout, MazeCell? from, MazeCell target, CancellationToken cancellationToken) =>
         (await SelectMapCoreAsync(layout, from, target, cancellationToken).ConfigureAwait(false)).Selection;
@@ -120,13 +98,29 @@ internal sealed class DungeonStructureRuleService(IDungeonDefinitionSource dunge
         int dungeonId,
         DungeonEntryFacts facts,
         int seed,
+        CancellationToken cancellationToken) =>
+        (await ResolveWithReasonAsync(dungeonId, facts, seed, cancellationToken).ConfigureAwait(false)).Layout;
+
+    public async ValueTask<DungeonLayoutResolution> ResolveWithReasonAsync(
+        int dungeonId,
+        DungeonEntryFacts facts,
+        int seed,
         CancellationToken cancellationToken)
     {
-        var topology = await ResolveTopologyAsync(dungeonId, facts, seed, cancellationToken).ConfigureAwait(false);
-        return topology is null ? null : await PrepareLayoutAsync(topology, cancellationToken).ConfigureAwait(false);
+        var topology = await ResolveTopologyWithReasonAsync(dungeonId, facts, seed, cancellationToken).ConfigureAwait(false);
+        return topology.Layout is null
+            ? topology
+            : DungeonLayoutResolution.Resolved(await PrepareLayoutAsync(topology.Layout, cancellationToken).ConfigureAwait(false));
     }
 
     public async ValueTask<DungeonLayout?> ResolveTopologyAsync(
+        int dungeonId,
+        DungeonEntryFacts facts,
+        int seed,
+        CancellationToken cancellationToken) =>
+        (await ResolveTopologyWithReasonAsync(dungeonId, facts, seed, cancellationToken).ConfigureAwait(false)).Layout;
+
+    private async ValueTask<DungeonLayoutResolution> ResolveTopologyWithReasonAsync(
         int dungeonId,
         DungeonEntryFacts facts,
         int seed,
@@ -135,18 +129,19 @@ internal sealed class DungeonStructureRuleService(IDungeonDefinitionSource dunge
         ArgumentNullException.ThrowIfNull(facts);
         var definition = await dungeons.GetAsync(dungeonId, cancellationToken).ConfigureAwait(false);
         if (definition is null || definition.EntryMode != DungeonEntryMode.Maze)
-            return null;
+            return DungeonLayoutResolution.Refused(DungeonLayoutResolutionFailure.NotFound);
 
         var soloQuests = await SoloQuestsAsync(definition, facts, cancellationToken).ConfigureAwait(false);
         var candidate = SelectMaze(definition, facts, seed, soloQuests);
-        if (candidate is null)
-            return null;
-        var (maze, purpose) = candidate.Value;
+        if (candidate.Maze is null)
+            return DungeonLayoutResolution.Refused(candidate.Failure ?? DungeonLayoutResolutionFailure.NotFound);
+        var maze = candidate.Maze;
+        var purpose = candidate.Purpose;
         ValidateMaze(dungeonId, maze);
         var startCell = Choose(maze.StartCandidates, seed, salt: 1);
         var bossCell = Choose(maze.BossCandidates, seed, salt: 2);
 
-        return new DungeonLayout(
+        return DungeonLayoutResolution.Resolved(new DungeonLayout(
             dungeonId,
             maze.Index,
             maze.Width,
@@ -162,7 +157,7 @@ internal sealed class DungeonStructureRuleService(IDungeonDefinitionSource dunge
                 EntryOnlyFatigue = definition.EntryOnlyFatigue, ChampionRates = definition.ChampionRates,
                 ClearConditions = maze.ClearConditions, IgnoresDefaultClear = definition.IgnoresDefaultClear,
                 BossRoomEntrance = definition.BossRoomEntrance, RandomObjects = maze.InitialObjectSpawns,
-                Mode = maze.SeaChase is { } chase ? new DungeonRunMode.SeaChase(chase) : DungeonRunMode.Ordinary };
+                Mode = maze.SeaChase is { } chase ? new DungeonRunMode.SeaChase(chase) : DungeonRunMode.Ordinary });
     }
 
     public async ValueTask<DungeonLayout> PrepareLayoutAsync(DungeonLayout layout, CancellationToken cancellationToken)
@@ -341,7 +336,16 @@ internal sealed class DungeonStructureRuleService(IDungeonDefinitionSource dunge
         return solo;
     }
 
-    private static (MazeDefinition Maze, DungeonRunPurpose Purpose)? SelectMaze(
+    private readonly record struct MazeSelection(
+        MazeDefinition? Maze,
+        DungeonRunPurpose Purpose,
+        DungeonLayoutResolutionFailure? Failure = null)
+    {
+        public static MazeSelection Selected(MazeDefinition maze, DungeonRunPurpose purpose) => new(maze, purpose);
+        public static MazeSelection Refused(DungeonLayoutResolutionFailure failure) => new(null, default, failure);
+    }
+
+    private static MazeSelection SelectMaze(
         DungeonDefinition definition,
         DungeonEntryFacts facts,
         int seed,
@@ -352,7 +356,8 @@ internal sealed class DungeonStructureRuleService(IDungeonDefinitionSource dunge
         {
             var requiredMaze = definition.Mazes.SingleOrDefault(x => x.Index == required);
             return requiredMaze is null || requiredMaze.QuestConnection is not null || definition.QuestConnection is not null
-                ? null : (requiredMaze, DungeonRunPurpose.Ordinary);
+                ? MazeSelection.Refused(DungeonLayoutResolutionFailure.NotFound)
+                : MazeSelection.Selected(requiredMaze, DungeonRunPurpose.Ordinary);
         }
         var connected = definition.Mazes
             .Select(maze => (Maze: maze, Connection: maze.QuestConnection ?? definition.QuestConnection))
@@ -370,18 +375,18 @@ internal sealed class DungeonStructureRuleService(IDungeonDefinitionSource dunge
         }
 
         if (facts.Intent.DirectedDungeonId != definition.DungeonId)
-            return null;
+            return MazeSelection.Refused(DungeonLayoutResolutionFailure.NotFound);
 
         if (facts.Intent.Kind == DungeonEntryIntentKind.Cycle)
         {
             if (facts.Intent.CycleQuestId is not { } questId
-                || !facts.ActiveQuestIds.Contains(questId)) return null;
+                || !facts.ActiveQuestIds.Contains(questId)) return MazeSelection.Refused(DungeonLayoutResolutionFailure.NotFound);
             var candidates = connected.Where(candidate => candidate.Connection!.QuestId == questId
                 && candidate.Connection.State == DungeonQuestConnectionState.Active
                 && IsEligible(candidate.Connection, facts)).ToArray();
-            if (candidates.Length == 0) return null;
+            if (candidates.Length == 0) return MazeSelection.Refused(DungeonLayoutResolutionFailure.NotFound);
             var cycle = candidates[(int)(Mix(seed, salt: 0) % (uint)candidates.Length)];
-            return (cycle.Maze, new DungeonRunPurpose(DungeonRunPurposeKind.Cycle, questId, cycle.Connection!.State));
+            return MazeSelection.Selected(cycle.Maze, new DungeonRunPurpose(DungeonRunPurposeKind.Cycle, questId, cycle.Connection!.State));
         }
 
         if (connected.Length == 0)
@@ -409,23 +414,23 @@ internal sealed class DungeonStructureRuleService(IDungeonDefinitionSource dunge
             .Where(candidate => !soloQuests.Contains(candidate.Connection!.QuestId))
             .ToArray();
         if (eligible.Length == 0)
-            return null;
+            return MazeSelection.Refused(DungeonLayoutResolutionFailure.SoloQuestRequired);
 
         var selected = eligible[(int)(Mix(seed, salt: 0) % (uint)eligible.Length)];
-        return (
+        return MazeSelection.Selected(
             selected.Maze,
             DungeonRunPurpose.QuestLinked(
                 selected.Connection!.QuestId,
                 selected.Connection.State));
     }
 
-    private static (MazeDefinition Maze, DungeonRunPurpose Purpose)? ChooseMaze(
+    private static MazeSelection ChooseMaze(
         IReadOnlyList<MazeDefinition> candidates,
         int seed,
         DungeonRunPurpose purpose) =>
         candidates.Count == 0
-            ? null
-            : (candidates[(int)(Mix(seed, salt: 0) % (uint)candidates.Count)], purpose);
+            ? MazeSelection.Refused(DungeonLayoutResolutionFailure.NotFound)
+            : MazeSelection.Selected(candidates[(int)(Mix(seed, salt: 0) % (uint)candidates.Count)], purpose);
 
     private static bool IsEligible(
         DungeonQuestConnection connection,

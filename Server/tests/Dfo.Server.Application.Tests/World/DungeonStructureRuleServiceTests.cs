@@ -551,12 +551,17 @@ public sealed class DungeonStructureRuleServiceTests
         var service = new DungeonStructureRuleService(new StubDungeonSource(MixedQuestMazes()), new StubMaps(),
             new SoloQuests(1776));
         var alone = new DungeonEntryFacts(0, [1776], [], DungeonEntryIntent.Directed(144));
-        Assert.Equal(1, (await service.ResolveAsync(144, alone, 0, default))!.MazeIndex);
-        Assert.False(await service.IsBlockedBySoloQuestAsync(144, alone, default));
+        var aloneResult = await service.ResolveWithReasonAsync(144, alone, 0, default);
+        Assert.Equal(1, aloneResult.Layout!.MazeIndex);
+        Assert.Null(aloneResult.Failure);
         var party = alone with { PartyMemberCount = 2 };
+        var partyResult = await service.ResolveWithReasonAsync(144, party, 0, default);
+        Assert.Null(partyResult.Layout);
+        Assert.Equal(DungeonLayoutResolutionFailure.SoloQuestRequired, partyResult.Failure);
         Assert.Null(await service.ResolveAsync(144, party, 0, default));
-        Assert.True(await service.IsBlockedBySoloQuestAsync(144, party, default));
-        Assert.False(await service.IsBlockedBySoloQuestAsync(144, party with { ActiveQuestIds = [] }, default));
+        var fallbackResult = await service.ResolveWithReasonAsync(144, party with { ActiveQuestIds = [] }, 0, default);
+        Assert.Equal(0, fallbackResult.Layout!.MazeIndex);
+        Assert.Null(fallbackResult.Failure);
     }
 
     private sealed class SoloQuests(int questId) : IQuestDefinitionSource
