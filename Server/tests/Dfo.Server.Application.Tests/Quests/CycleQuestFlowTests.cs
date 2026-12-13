@@ -3,15 +3,18 @@ using Dfo.Server.Abstractions.DomainEvents;
 using Dfo.Server.Application.DomainEvents;
 using Dfo.Server.Abstractions.Content;
 using Dfo.Server.Abstractions.Characters;
+using Dfo.Server.Abstractions.Inventory;
 using Dfo.Server.Abstractions.Transactions;
 using Dfo.Server.Abstractions.Quests;
 using Dfo.Server.Abstractions.World;
 using Dfo.Server.Application.Commands;
+using Dfo.Server.Application.Inventory;
 using Dfo.Server.Application.Tests.Inventory;
 using Dfo.Server.Application.Transactions;
 using Dfo.Server.Application.World;
 using Dfo.Server.Data.Accounts;
 using Dfo.Server.Data.Characters;
+using Dfo.Server.Data.Inventory;
 using Dfo.Server.Data.World;
 using Dfo.Server.Protocol.Game.CycleDungeonEntry;
 using Dfo.Server.Protocol.Game.QuestAcceptance;
@@ -123,7 +126,15 @@ public sealed partial class CycleQuestFlowTests
         Assert.Equal(admitted, result.Entry is not null);
         Assert.Equal(admitted ? 1 : 0, fixture.Scalar("SELECT COUNT(*) FROM character_active_quests WHERE character_id=3 AND quest_id=2001"));
         Assert.Equal(1, fixture.Scalar("SELECT COUNT(*) FROM character_active_quests WHERE character_id=1 AND quest_id=2001"));
-        Assert.Equal(admitted ? 1 : 0, fixture.Scalar("SELECT COUNT(*) FROM domain_events WHERE event_type='quest.progress-changed'"));
+        Assert.Equal(0, fixture.Scalar("SELECT COUNT(*) FROM domain_events WHERE event_type='quest.progress-changed'"));
+        if (admitted)
+        {
+            var accepted = Assert.Single(result.Entry!.AcceptedQuests);
+            Assert.Equal(new CharacterId(3), accepted.CharacterId);
+            Assert.Equal((ushort)2001, accepted.QuestId);
+            Assert.Equal(1u, accepted.InitialTrigger);
+            Assert.Null(accepted.QuestProgress);
+        }
     }
 
     [Fact]
@@ -204,15 +215,76 @@ public sealed partial class CycleQuestFlowTests
         fixture.Sql("INSERT INTO character_active_quests VALUES(3,0,2001,0);");
         var entry = new DungeonEntryContext(84, new(DungeonDifficulty.Normal, [2001], [], DungeonEntryIntent.Cycle(84, 2001)),
             0, 0, [new(new(1), new(1), 0, true), new(new(2), new(3), 1, false)]);
-        await TestGameplay.RunAsync(fixture.Services, async () =>
+        DungeonEntryAttempt result;
+        result = await TestGameplay.RunAsync(fixture.Services, async () =>
         {
             await using (var tx = ((DomainTransactionScope)fixture.Services.GetRequiredService<IDomainTransactionAccessor>()).Begin())
             {
-                Assert.NotNull((await fixture.Services.GetRequiredService<ICycleDungeonEntryDomainService>().EnterAsync(entry, default)).Entry);
+                result = await fixture.Services.GetRequiredService<ICycleDungeonEntryDomainService>().EnterAsync(entry, default);
                 await tx.CommitAsync(default);
             }
+            return result;
         });
+        Assert.NotNull(result.Entry);
+        Assert.Empty(result.Entry.AcceptedQuests);
         Assert.Equal(0, fixture.Scalar("SELECT trigger_value FROM character_active_quests WHERE character_id=3 AND quest_id=2001"));
+    }
+
+    [Fact]
+    public async Task Party_cycle_seeking_holdings_attach_post_acceptance_progress_snapshot()
+    {
+        var visits = new RecordingVisits { Succeeds = true };
+        using var fixture = PartyFixture(visits);
+        var commands = new QuestTestCommands(fixture);
+        TestGameplay.Run(fixture.Services, () =>
+        {
+            fixture.Services.GetRequiredService<IDungeonEntryIntentDomainService>().Record(fixture.Session, DungeonEntryIntent.Interactive);
+            var peerBag = new PersistentItemContainer(
+                ContainerId.ForCharacter(new CharacterId(3), InventoryContainerType.Main),
+                new(InventoryContainerType.Main, 0),
+                fixture.Services.GetRequiredService<IItemDomainStore>(),
+                fixture.Services.GetRequiredService<IDomainTransactionAccessor>(),
+                fixture.Services.GetRequiredService<IItemPlacementRuleService>(),
+                fixture.Services.GetRequiredService<IItemSlotRuleService>());
+            fixture.Services.GetRequiredService<ICharacterContainerDomainService>().Register(new CharacterId(3), peerBag);
+        });
+        await TestGameplay.RunAsync(fixture.Services, async () =>
+        {
+            await using var tx = ((DomainTransactionScope)fixture.Services.GetRequiredService<IDomainTransactionAccessor>()).Begin();
+            var store = fixture.Services.GetRequiredService<IItemDomainStore>().SessionIn(
+                fixture.Services.GetRequiredService<IDomainTransactionAccessor>().Current!);
+            var snapshot = ItemSnapshot.FromCore(StackableItemCore.Create(3, 1000, 1), true);
+            await store.PutAsync(ContainerId.ForCharacter(new CharacterId(3), InventoryContainerType.Main), 121,
+                await store.CreateAsync(snapshot, default), default);
+            await tx.CommitAsync(default);
+        });
+        Assert.True((await PrepareWhole(fixture, 84, 2001)).Accepted);
+        Assert.True((await commands.SendAsync(new QuestAcceptTestInput(new(1), new(1), 2001))).Accepted);
+        var entry = new DungeonEntryContext(84, new(DungeonDifficulty.Normal, [2001], [], DungeonEntryIntent.Cycle(84, 2001)),
+            0, 0, [new(new(1), new(1), 0, true), new(new(2), new(3), 1, false)]);
+
+        DungeonEntryAttempt result;
+        result = await TestGameplay.RunAsync(fixture.Services, async () =>
+        {
+            await using (var tx = ((DomainTransactionScope)fixture.Services.GetRequiredService<IDomainTransactionAccessor>()).Begin())
+            {
+                result = await fixture.Services.GetRequiredService<ICycleDungeonEntryDomainService>().EnterAsync(entry, default);
+                await tx.CommitAsync(default);
+            }
+            return result;
+        });
+
+        Assert.NotNull(result.Entry);
+        Assert.Equal(0, fixture.Scalar("SELECT trigger_value FROM character_active_quests WHERE character_id=3 AND quest_id=2001"));
+        Assert.Equal(0, fixture.Scalar("SELECT COUNT(*) FROM domain_events WHERE event_type='quest.progress-changed'"));
+        var accepted = Assert.Single(result.Entry.AcceptedQuests);
+        Assert.Equal(new CharacterId(3), accepted.CharacterId);
+        Assert.Equal((ushort)2001, accepted.QuestId);
+        Assert.Equal(1u, accepted.InitialTrigger);
+        Assert.NotNull(accepted.QuestProgress);
+        var carried = Assert.Single(accepted.QuestProgress.Quests);
+        Assert.Equal(2001, carried.QuestId);
+        Assert.Equal(0, carried.TriggerValue);
     }
 
     private static ShopFixture PartyFixture(RecordingVisits visits)

@@ -52,11 +52,11 @@ BodyLength = 未知（字段集合已知不完整）
 
 <!-- 人工区：重新生成不会触碰本节及其之后的一切内容。 -->
 
-## 2026-10-18 组队循环任务同步（CurrentImplementation / ClientStatic High）
+## 2026-10-18 组队循环任务同步（历史实现，2026-12-13 已修正）
 
-静态复核 RVA `00D62440..00D6250C` 及其任务入口 VA `00E75F17..00E75F32`：快照可从任务定义建立缺失任务，不进入 CMD0308/001F 的自动入场续接。当前组队循环在公共入场成功后，为本事务新补接任务的队员入队 `QuestProgressChanged`，复用既有通知路径发送完整任务快照；允许异步晚于地图入场，不新增本帧字段。
+静态复核 RVA `00D62440..00D6250C` 及其任务入口 VA `00E75F17..00E75F32`：快照虽可从任务定义建立缺失任务，但**不会绑定 A21 循环任务看板单例（RVA `0x0032FA50`）**，导致队员无看板且通关不会发 `CMD 0x0022`（Issue #296）；此外异步 `NOTI 0x023F` 若先于 `CMD 0x001F` 到达会触发 `0x00D3865B` 重复加任务崩溃。
 
-证据与限制见 [组队循环修复](/E:/Project/DNF/DNF-JP-86-Server/Document/PartyCycleEntryFix-20261018.md)。该新增触发源尚未标记为双端 ClientVerified。
+**2026-12-13 CurrentImplementation（RuntimeLog + ClientVerified）：** 组队循环补接队员任务不再通过异步 `QuestProgressChanged` 单独推本帧，改为由 `DungeonEntryCoordinator.EnterOrdinaryAsync` 在入场批次最前端先下发 `CMD 0x001F` 成功 ACK；仅当该任务在接取瞬间因背包已有收集物（`SeekingItems`）使初始进度变化时，才紧随 `CMD 0x001F` 之后同步附带本帧 `NOTI 0x023F`。证据与双开实机结果见 [0x001F](../client-to-server/0x001F.md) 与 [组队循环修复](../../../Document/PartyCycleEntryFix-20261018.md)。
 
 ## 2026-10-11 地图清理异步任务刷新（CurrentImplementation）
 

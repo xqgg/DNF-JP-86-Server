@@ -40,11 +40,11 @@ CMD0010 请求难度是期望值；服务端只从本地图支持且已解锁的
 
 ## 对照记录
 
-### 2026-10-18 组队补接与状态同步（CurrentImplementation）
+### 2026-10-18 组队补接与状态同步（2026-12-13 Issue #296 修正，ClientVerified）
 
 队长仍沿本页的 `0308 → 001F → 0010` 续接。正式入场时，服务器对同一选图 cohort 的每名成员校验循环资格；合法队员缺少目标任务时，在原有多账号入场事务中通过任务日志补接。满栏、资格不符和其他循环任务冲突仍拒绝；公共准入失败撤销本次补接；原有同任务进度不重置。
 
-成功后沿既有任务事件路径同步 NOTI023F，不向队员广播会触发自动入场的 CMD0308/001F 成功体。通知可异步到达。其客户端读路径与实现边界见 [2026-10-18 证据](/E:/Project/DNF/DNF-JP-86-Server/Document/PartyCycleEntryFix-20261018.md)；本组队行为尚待双端实机验收，不扩大此前单人 ClientVerified 的范围。
+2026-10-18 初版仅异步推送 `NOTI 0x023F`，未绑定客户端循环看板导致队员无看板且通关不交任务（Issue #296）。2026-12-13 修正为：停止入队异步 `QuestProgressChanged`，改为在入场批次最前端为本次新补接的队员同步下发 `CMD 0x001F` 成功 ACK（若背包已有收集材料则紧随其后下发 `NOTI 0x023F`），已持有同一任务的队员不重发 `CMD 0x001F`。A21 静态核实 `CMD 0x001F` Circle 分支在调用 `CycleBoard_Bind` 后会校验队长身份（RVA `0x00D38844`），非队长不会触发二次 `CMD 0x0010`；2026-12-13 双开 A21 实机通过连续两轮组队通关与中途退图放弃验证。详见 [2026-10-18 修复与 2026-12-13 修订](../../Document/PartyCycleEntryFix-20261018.md) 及 [0x001F](../game/client-to-server/0x001F.md)。
 
 [0308请求](../game/client-to-server/0x0308.md)、[0308响应](../game/server-to-client/CMD-0x0308.md)、
 [0010正式入场](../game/client-to-server/0x0010.md)、[实现演化](../../Document/CycleDungeon-20261009.md)、

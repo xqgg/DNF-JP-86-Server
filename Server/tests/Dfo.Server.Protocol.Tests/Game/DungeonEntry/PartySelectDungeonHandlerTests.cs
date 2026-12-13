@@ -26,6 +26,7 @@ using Dfo.Server.Protocol.Game.DungeonClear;
 using Dfo.Server.Protocol.Game.Dungeons;
 using Dfo.Server.Protocol.Game.DungeonSelection;
 using Dfo.Server.Protocol.Game.Party;
+using Dfo.Server.Protocol.Game.QuestAcceptance;
 using Dfo.Server.Protocol.Game.StateSynchronization;
 using Dfo.Server.Protocol.Game.TownProjection;
 using Dfo.Server.Protocol.Tests.Game.SelectCharacter;
@@ -872,6 +873,76 @@ public sealed class PartySelectDungeonHandlerTests
         Assert.All(departures, entry => Assert.Null(entry.Order));
     }
 
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public async Task Party_cycle_entry_projects_accept_ack_and_optional_progress_before_dungeon_frames(bool withProgress)
+    {
+        await TestGameplay.RunAsync(async () =>
+        {
+            const ushort cycleQuestId = 2001;
+            const uint initialTrigger = 1u;
+            var progress = withProgress
+                ? new QuestProgressSnapshot([new CarriedQuest(0, cycleQuestId, 0)])
+                : null;
+            var world = World(cycleAcceptedQuests:
+            [
+                new DungeonEntryAcceptedQuest(Member.CharacterId, cycleQuestId, initialTrigger, progress),
+            ]);
+            world.Intents.Record(Leader, DungeonEntryIntent.Cycle(DungeonId, cycleQuestId));
+
+            await world.Handler.HandleAsync(Dispatch(Leader), Request(), CancellationToken.None);
+
+            var leaderMessages = world.Sender.Messages(Leader.ConnectionId);
+            Assert.DoesNotContain(leaderMessages, message => message is AcceptQuestAcknowledgement);
+            Assert.DoesNotContain(leaderMessages, message => message is AcceptedQuestProgressMessage);
+
+            var memberMessages = world.Sender.Messages(Member.ConnectionId);
+            var acceptIndex = FindIndex(memberMessages, message => message is AcceptQuestAcknowledgement);
+            var stateIndex = FindIndex(memberMessages, message => message is ExtendedUserStateMessage);
+            var dungeonInfoIndex = FindIndex(memberMessages, message => message is DungeonInfoNotification);
+            var startMapIndex = FindIndex(memberMessages, message => message is StartMapNotification);
+
+            Assert.Equal(0, acceptIndex);
+            var accept = Assert.IsType<AcceptQuestAcknowledgement>(memberMessages[acceptIndex]);
+            Assert.True(accept.Accepted);
+            Assert.Equal(cycleQuestId, accept.QuestId);
+            Assert.Equal(initialTrigger, accept.InitialTrigger);
+            Assert.Empty(accept.Items);
+            Assert.Equal((byte)0, accept.RefusalCode);
+
+            if (withProgress)
+            {
+                var progressIndex = FindIndex(memberMessages, message => message is AcceptedQuestProgressMessage);
+                Assert.Equal(acceptIndex + 1, progressIndex);
+                var progressMessage = Assert.IsType<AcceptedQuestProgressMessage>(memberMessages[progressIndex]);
+                var carried = Assert.Single(progressMessage.Quests);
+                Assert.Equal(cycleQuestId, carried.QuestId);
+                Assert.Equal(0u, carried.TriggerValue);
+                Assert.True(progressIndex < stateIndex);
+                Assert.True(progressIndex < dungeonInfoIndex);
+                Assert.True(progressIndex < startMapIndex);
+            }
+            else
+            {
+                Assert.DoesNotContain(memberMessages, message => message is AcceptedQuestProgressMessage);
+                Assert.True(acceptIndex < stateIndex);
+                Assert.True(acceptIndex < dungeonInfoIndex);
+                Assert.True(acceptIndex < startMapIndex);
+            }
+        });
+    }
+
+    private static int FindIndex(IReadOnlyList<IGameServerMessage> messages, Func<IGameServerMessage, bool> predicate)
+    {
+        for (var i = 0; i < messages.Count; i++)
+        {
+            if (predicate(messages[i]))
+                return i;
+        }
+        return -1;
+    }
+
     /// <summary>The batch that carries the session's START_MAP.</summary>
     private static Dfo.Server.Abstractions.Execution.OutboundEntry EntryOf(
         Dfo.Server.Protocol.Tests.Outbox.XoDelivery outbound, SelectedSessionIdentity session) =>
@@ -889,7 +960,8 @@ public sealed class PartySelectDungeonHandlerTests
         Dfo.Server.Protocol.Tests.Outbox.XoDelivery? outbound = null,
         DungeonEntryAttempt? entryRefusal = null,
         PartySnapshot? roster = null,
-        byte memberWeaknessPercent = 100)
+        byte memberWeaknessPercent = 100,
+        IReadOnlyList<DungeonEntryAcceptedQuest>? cycleAcceptedQuests = null)
     {
         var members = departureObserver is null ? new[] { Leader, Member } : [Leader, Member, departureObserver];
         var sessions = new Sessions(members);
@@ -950,6 +1022,9 @@ public sealed class PartySelectDungeonHandlerTests
             return TestRequired.Absent<IWeakness>((memberMethod, _) =>
                 memberMethod.Name == "get_Value" ? value : null);
         });
+        ICycleDungeonEntryDomainService? cycle = cycleAcceptedQuests is null
+            ? null
+            : new StubCycleEntry(entryVisits, cycleAcceptedQuests);
         var handler = SelectDungeonDriver.Create(
             CurrentCharacterStub.Domain(),
             state,
@@ -971,7 +1046,8 @@ public sealed class PartySelectDungeonHandlerTests
                 intents, entryVisits, fatigue, game, closing, townProjection,
                 NullLogger<EntryProjectionOptions>.Instance, ordering: outbound.Ordering,
                 onlineUsers: ProtocolAlgorithmFixture.QueryFor(sessions, outbound.Context)),
-            weakness: weakness);
+            weakness: weakness,
+            cycle: cycle);
         return new TestWorld(
             handler, visits, intents, registry, runs, fatigue, sender, closer, areas);
     }
@@ -1328,6 +1404,23 @@ public sealed class PartySelectDungeonHandlerTests
                 [new MazeCell(0, 0)] = DungeonCellDefinition.Fixed(61000),
                 [new MazeCell(1, 0)] = DungeonCellDefinition.Fixed(61001),
             });
+    }
+
+    private sealed class StubCycleEntry(
+        IDungeonVisitDomainService visits,
+        IReadOnlyList<DungeonEntryAcceptedQuest> acceptedQuests) : ICycleDungeonEntryDomainService
+    {
+        public ValueTask<CycleDungeonPreparation> PrepareAsync(SelectedSessionIdentity session, int dungeonId, int questId, CancellationToken cancellationToken) =>
+            throw new NotSupportedException();
+        public ValueTask<bool> CanAcceptAsync(AccountId accountId, CharacterId characterId, int questId, CancellationToken cancellationToken) =>
+            throw new NotSupportedException();
+        public async ValueTask<DungeonEntryAttempt> EnterAsync(DungeonEntryContext entry, CancellationToken cancellationToken)
+        {
+            var attempt = await visits.TryEnterPartyAsync(entry.Participants, entry.DungeonId, entry.Facts, cancellationToken);
+            return attempt.Entry is null
+                ? attempt
+                : attempt with { Entry = attempt.Entry with { AcceptedQuests = acceptedQuests } };
+        }
     }
 
     private sealed class RollbackRuns : DungeonRunServiceStub

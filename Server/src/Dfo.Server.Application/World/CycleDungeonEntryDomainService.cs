@@ -1,6 +1,5 @@
 using Dfo.Server.Abstractions.Characters;
 using Dfo.Server.Abstractions.Content;
-using Dfo.Server.Abstractions.DomainEvents;
 using Dfo.Server.Abstractions.Quests;
 using Dfo.Server.Abstractions.Sessions;
 using Dfo.Server.Abstractions.World;
@@ -16,7 +15,7 @@ internal sealed class CycleDungeonEntryDomainService(ISelectedSessionDomainServi
     ICharacterQuestLogDomainService quests, ICycleDungeonRuleService rules,
     IDungeonVisitDomainService visits, ICharacterDungeonDifficultyDomainService difficulties,
     IDungeonDifficultyRuleService difficultyRules, IQuestDefinitionDomainService definitions,
-    IEventService events, ILogger<CycleDungeonEntryDomainService> logger) : ICycleDungeonEntryDomainService
+    IQuestProgressDomainService questProgress, ILogger<CycleDungeonEntryDomainService> logger) : ICycleDungeonEntryDomainService
 {
     public async ValueTask<CycleDungeonPreparation> PrepareAsync(SelectedSessionIdentity session, int dungeonId, int questId,
         CancellationToken cancellationToken)
@@ -106,21 +105,23 @@ internal sealed class CycleDungeonEntryDomainService(ISelectedSessionDomainServi
         if (difficulty is null) return DungeonEntryAttempt.Refused(DungeonEntryFailure.DifficultyNotUnlocked);
         logger.LogInformation("Cycle difficulty resolved: dungeon={DungeonId} quest={QuestId} requested={Requested} actual={Actual} commonMaximum={Maximum}",
             context.DungeonId, intent.CycleQuestId, context.Facts.Difficulty, difficulty.Value, commonMaximum);
-        var accepted = new List<IQuestLog>();
+        var accepted = new List<(DungeonRunParticipant Member, IQuestLog Log, QuestAcceptance Taken)>();
         async ValueTask UndoAcceptancesAsync()
         {
-            foreach (var log in accepted)
+            foreach (var (_, log, _) in accepted)
                 if (!await log.GiveUpAsync(intent.CycleQuestId.Value, cancellationToken).ConfigureAwait(false))
                     throw new InvalidOperationException("Cycle acceptance changed inside the entry transaction.");
         }
+        QuestDefinition? definition = null;
         if (pending.Count > 0)
         {
-            var definition = await definitions.FindAsync(intent.CycleQuestId.Value, cancellationToken).ConfigureAwait(false);
+            definition = await definitions.FindAsync(intent.CycleQuestId.Value, cancellationToken).ConfigureAwait(false);
             if (definition is not { Grade: QuestGrade.Circle } || definition.EventItems is { Count: > 0 })
                 return DungeonEntryAttempt.Refused(DungeonEntryFailure.ConfigurationInvalid, "Unsupported party cycle acceptance declaration.");
-            // Only the leader receives CMD0308/001F: its Circle continuation sends 0010.
-            // Members are accepted under this entry's account leases and transaction, then
-            // receive the existing NOTI023F snapshot, whose reader does not initiate entry.
+            // A21 binds the cycle quest board only inside CMD 0x001F acceptance (RVA 0x00D38836),
+            // and guards the follow-up CMD 0x0010 entry on IsPartyLeader (RVA 0x00D38844).
+            // Newly accepted members therefore receive CMD 0x001F in their entry batch instead of
+            // an asynchronous NOTI 0x023F, which neither binds the board nor is safe before 0x001F.
             foreach (var (member, log) in pending)
             {
                 var taken = await log.AcceptAsync(definition, cancellationToken).ConfigureAwait(false);
@@ -129,7 +130,7 @@ internal sealed class CycleDungeonEntryDomainService(ISelectedSessionDomainServi
                     await UndoAcceptancesAsync().ConfigureAwait(false);
                     return new(null, DungeonEntryFailure.MissingPrerequisite, member.Slot, $"Member cycle acceptance refused: {taken.Refusal}.");
                 }
-                accepted.Add(log);
+                accepted.Add((member, log, taken));
             }
         }
         var attempt = await visits.TryEnterPartyAsync(context.Participants, context.DungeonId,
@@ -139,9 +140,24 @@ internal sealed class CycleDungeonEntryDomainService(ISelectedSessionDomainServi
             await UndoAcceptancesAsync().ConfigureAwait(false);
             return attempt;
         }
-        foreach (var (member, _) in pending)
-            await events.EnqueueAsync(new QuestProgressChanged(member.CharacterId), cancellationToken).ConfigureAwait(false);
-        return attempt;
+        if (accepted.Count == 0)
+            return attempt;
+
+        var acceptedQuestId = checked((ushort)definition!.QuestId);
+        var acceptedQuests = new List<DungeonEntryAcceptedQuest>(accepted.Count);
+        foreach (var (member, log, taken) in accepted)
+        {
+            var progress = definition.SeekingItems is { Count: > 0 }
+                ? (await questProgress.ReportAsync(
+                    member.AccountId, member.CharacterId,
+                    [new QuestHoldingsChanged()], cancellationToken).ConfigureAwait(false))
+                    .NotificationSnapshot
+                : null;
+            if (progress is null && taken.TriggerValue != definition.InitialTrigger)
+                progress = new QuestProgressSnapshot(await log.CarriedAsync(cancellationToken).ConfigureAwait(false));
+            acceptedQuests.Add(new(member.CharacterId, acceptedQuestId, definition.InitialTrigger, progress));
+        }
+        return attempt with { Entry = attempt.Entry with { AcceptedQuests = acceptedQuests } };
     }
 
     private async ValueTask<WorldContentSubject?> FactsAsync(AccountId accountId, CharacterId characterId, CancellationToken ct)
