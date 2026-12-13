@@ -33,13 +33,43 @@ namespace Dfo.Server.Application.Tests.OnlineUsers;
 public sealed class UserServiceTests
 {
     [Fact]
+    public async Task Reports_are_separate_from_the_peer_approved_for_publication()
+    {
+        await TestGameplay.RunAsync(async () =>
+        {
+            var service = CreateService(new AccountId(702));
+            var connection = new NetworkConnectionContext(new("game:peer"), NetworkEndpointKind.Game,
+                10011, System.Net.IPAddress.Parse("::ffff:203.0.113.9"));
+            var user = service.RegisterConnection(connection);
+            await service.AuthenticateForTestAsync(user.OnlineUserId);
+            var id = user.SessionIdentity;
+            var report = new SessionEndpoint(4, new(10, 1, 1, 2), new(203, 0, 113, 9), 30976, 512);
+            Assert.True(service.TryObserve(id, report));
+            Assert.Equal(report with { InnerAddress = report.OuterAddress }, service.Find(id));
+            var observation = Assert.IsType<SessionEndpointObservation>(service.State.FindEndpoint(id));
+            Assert.Equal(report, observation.Reported);
+            Assert.Equal(report.OuterAddress, observation.TcpAddress);
+            foreach (var invalid in new[] { report with { OuterAddress = new(198, 51, 100, 1) },
+                report with { NatType = 5 }, report with { NatType = 7 }, report with { Port = 0 },
+                report with { Mtu = 513 } })
+            {
+                Assert.True(service.TryObserve(id, invalid));
+                Assert.Null(service.Find(id));
+                Assert.Equal(invalid, service.State.FindEndpoint(id)!.Reported);
+            }
+            Assert.True(service.TryDisconnectConnection(connection.ConnectionId));
+            Assert.Null(service.State.FindEndpoint(id));
+        });
+    }
+
+    [Fact]
     public async Task Udp_endpoint_belongs_to_the_game_session_not_its_selected_character()
     {
         await TestGameplay.RunAsync(async () =>
         {
             var service = CreateService(new AccountId(700));
             var connection = new NetworkConnectionContext(
-                new NetworkConnectionId("Game:endpoint-owner"), NetworkEndpointKind.Game, 10011);
+                new NetworkConnectionId("Game:endpoint-owner"), NetworkEndpointKind.Game, 10011, System.Net.IPAddress.Parse("172.17.208.1"));
             var connected = service.RegisterConnection(connection);
             await service.AuthenticateForTestAsync(connected.OnlineUserId);
             var authenticated = service.GetRequired(connected.OnlineUserId);
@@ -620,7 +650,7 @@ public sealed class UserServiceTests
     }
 
     private static SessionEndpoint Endpoint(ushort port) => new(
-        NatType: 5,
+        NatType: 2,
         InnerAddress: new SessionIpv4Address(172, 17, 208, 1),
         OuterAddress: new SessionIpv4Address(172, 17, 208, 1),
         Port: port,

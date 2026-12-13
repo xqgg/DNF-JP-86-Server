@@ -311,50 +311,6 @@ internal sealed class SetUdpIpPortHandler(ICommandBus commands)
         _ = await commands.SendAsync(new GameSetUdpIpPortCommand(context, message), cancellationToken);
 }
 
-internal static class SessionEndpointObservation
-{
-    private const byte DirectNatType = 0;
-    private const uint DirectMtu = 1500;
-
-    public static SessionEndpoint FromConnection(
-        SessionEndpoint reported,
-        System.Net.IPAddress? remoteAddress)
-    {
-        ArgumentNullException.ThrowIfNull(reported);
-        if (remoteAddress is null)
-            return reported;
-
-        byte[] octets;
-        if (System.Net.IPAddress.IsLoopback(remoteAddress))
-        {
-            octets = [127, 0, 0, 1];
-        }
-        else if (remoteAddress.AddressFamily == System.Net.Sockets.AddressFamily.InterNetwork)
-        {
-            octets = remoteAddress.GetAddressBytes();
-        }
-        else if (remoteAddress.IsIPv4MappedToIPv6)
-        {
-            octets = remoteAddress.MapToIPv4().GetAddressBytes();
-        }
-        else
-        {
-            return reported;
-        }
-
-        var observed = new SessionIpv4Address(octets[0], octets[1], octets[2], octets[3]);
-        return observed.IsServerObservedUnicast
-            ? reported with
-            {
-                NatType = DirectNatType,
-                InnerAddress = observed,
-                OuterAddress = observed,
-                Mtu = DirectMtu,
-            }
-            : reported;
-    }
-}
-
 internal sealed class RequestPeerHandler(ICommandBus commands)
     : ClientMessageHandler<RequestPeerRequest>, IProtocolCommandMessageHandler<GameRequestPeerCommand>
 {

@@ -29,14 +29,16 @@ namespace Dfo.Server.Application.Users;
 /// not a disagreement between stores: <see cref="StandingOf"/> reports it.
 /// </para>
 /// </remarks>
-internal sealed class OnlineStateRegistry(IDomainTransactionAccessor transactions, SelectedSessionBindings bindings, TimeProvider clock)
+internal sealed class OnlineStateRegistry(IDomainTransactionAccessor transactions, SelectedSessionBindings bindings, TimeProvider clock,
+    SessionEndpointPolicy? endpointPolicy = null)
 {
+    private readonly SessionEndpointPolicy publication = endpointPolicy ?? new();
     private static long lastGeneration;
     private readonly object sync = new();
     private readonly Dictionary<OnlineUserId, OnlineUser> byId = [];
     private readonly Dictionary<NetworkConnectionId, OnlineUserId> byConnection = [];
     private readonly Dictionary<AccountId, Selection> selections = [];
-    private readonly Dictionary<GameSessionIdentity, SessionEndpoint> endpoints = [];
+    private readonly Dictionary<GameSessionIdentity, SessionEndpointObservation> endpoints = [];
 
     internal OnlineStateRegistry(IDomainTransactionAccessor transactions) : this(transactions, new(), TimeProvider.System) { }
 
@@ -322,8 +324,6 @@ internal sealed class OnlineStateRegistry(IDomainTransactionAccessor transaction
     {
         GameplayWriteAssertion.Writing(nameof(OnlineStateRegistry) + "." + nameof(TryObserveEndpoint));
         ArgumentNullException.ThrowIfNull(endpoint);
-        if (!endpoint.IsValid)
-            return false;
 
         lock (sync)
         {
@@ -336,12 +336,14 @@ internal sealed class OnlineStateRegistry(IDomainTransactionAccessor transaction
                 return false;
             }
 
-            endpoints[session] = endpoint;
+            if (onlineUser.Connection.EndpointKind != NetworkEndpointKind.Game)
+                return false;
+            endpoints[session] = publication.Observe(endpoint, onlineUser.Connection.RemoteAddress);
             return true;
         }
     }
 
-    public SessionEndpoint? FindEndpoint(GameSessionIdentity session)
+    public SessionEndpointObservation? FindEndpoint(GameSessionIdentity session)
     {
         lock (sync)
         {

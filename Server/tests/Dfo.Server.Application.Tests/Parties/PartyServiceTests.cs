@@ -516,11 +516,11 @@ public sealed class PartyServiceTests
             var connection = new NetworkConnectionContext(
                 new NetworkConnectionId("party-session-endpoint"),
                 NetworkEndpointKind.Game,
-                10011);
+                10011, System.Net.IPAddress.Parse("172.17.208.1"));
             var connected = onlineUsers.RegisterConnection(connection);
             state.Authenticate(connected.OnlineUserId, new AccountId(42));
             var authenticated = onlineUsers.GetRequired(connected.OnlineUserId);
-            var endpoint = Endpoint(30_976);
+            var endpoint = Endpoint(30_976) with { NatType = 2, Mtu = 1472 };
             Assert.True(sessionEndpoints.TryObserve(authenticated.SessionIdentity, endpoint));
 
             var selected = SelectedSessionIdentity.Create(

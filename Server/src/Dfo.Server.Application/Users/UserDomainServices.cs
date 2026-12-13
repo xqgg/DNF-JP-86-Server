@@ -39,5 +39,5 @@ internal sealed class GameSessionEndpointDomainService(OnlineStateRegistry state
     public bool TryObserve(GameSessionIdentity session, SessionEndpoint endpoint) =>
         state.TryObserveEndpoint(session, endpoint);
 
-    public SessionEndpoint? Find(GameSessionIdentity session) => state.FindEndpoint(session);
+    public SessionEndpoint? Find(GameSessionIdentity session) => state.FindEndpoint(session)?.Published;
 }
