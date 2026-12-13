@@ -16,7 +16,6 @@ using Dfo.Server.Protocol.Game.RosterFollowUp;
 using Dfo.Server.Application.Commands;
 using Dfo.Server.Application.Inventory;
 using Dfo.Server.Application.Tests.Inventory;
-using Dfo.Server.Protocol.Game.SessionMetrics;
 using Dfo.Server.Protocol.Game.TaggedIdReport;
 using Microsoft.Extensions.Logging;
 using Dfo.Server.Data.Inventory;
@@ -25,63 +24,12 @@ using Dfo.Server.Testing;
 namespace Dfo.Server.Application.Tests.Game;
 
 /// <summary>
-/// The three logging-only handlers added for the frames surrounding a normal client exit:
-/// SESSION_METRICS (0x00FA), the tagged id report (0x008F) and the roster follow-up (0x02A8).
+/// The protocol handlers surrounding a normal client exit:
+/// the tagged id report (0x008F) and the roster follow-up (0x02A8).
+/// SESSION_METRICS (0x00FA) is now handled by <c>Dfo.Server.Telemetry</c>.
 /// </summary>
 public sealed class ExitFlushHandlerTests
 {
-    [Fact]
-    public async Task SessionMetrics_ReportsNothingSampledForTheObservedAllZeroBody()
-    {
-        var logger = new RecordingLogger<SessionMetricsHandler>();
-        var online = Attributed(out var context);
-
-        await LightweightMessageDispatch.Send(context, AllZeroMetrics(), online, logger);
-
-        var entry = Assert.Single(logger.Entries);
-        Assert.Equal(LogLevel.Information, entry.Level);
-        Assert.Contains("account=12", entry.Message);
-        // Seven zero means say "the client measured nothing", which must not read as seven zeroes.
-        Assert.Contains("7tags nothing-sampled", entry.Message);
-        Assert.Contains("section7=empty", entry.Message);
-        Assert.Contains("section8=empty", entry.Message);
-    }
-
-    [Fact]
-    public async Task SessionMetrics_DistinguishesMeasuredMeansFromUnsampledOnes()
-    {
-        var logger = new RecordingLogger<SessionMetricsHandler>();
-        var online = Unattributed(out var context);
-        var means = Enumerable.Range(0, 7)
-            .Select(index => new SessionMetricMean((ushort)index, index == 2 ? 480u : 0u))
-            .ToArray();
-
-        await LightweightMessageDispatch.Send(context,
-            new SessionMetricsReportRequest(new(1, 0x00FA, 0, 1), means, [], []), online, logger);
-
-        var entry = Assert.Single(logger.Entries);
-        Assert.Contains("unattributed", entry.Message);
-        Assert.Contains("0:-,1:-,2:480,3:-", entry.Message);
-    }
-
-    [Fact]
-    public async Task SessionMetrics_RendersPopulatedSections()
-    {
-        var logger = new RecordingLogger<SessionMetricsHandler>();
-        var online = Unattributed(out var context);
-        var report = new SessionMetricsReportRequest(
-            new(1, 0x00FA, 0, 1),
-            [.. Enumerable.Range(0, 7).Select(index => new SessionMetricMean((ushort)index, 0))],
-            [new SessionMetricRecord(1, 2, 3, 4, 5)],
-            [new SessionMetricRecord(9, 8, 7, 6, 5), new SessionMetricRecord(0, 0, 0, 0, 1)]);
-
-        await LightweightMessageDispatch.Send(context, report, online, logger);
-
-        var entry = Assert.Single(logger.Entries);
-        Assert.Contains("section7=1/2/3/4/5", entry.Message);
-        Assert.Contains("section8=9/8/7/6/5;0/0/0/0/1", entry.Message);
-    }
-
     /// <remarks>
     /// Answered, not merely logged. The reference server acknowledges every flag change, and that
     /// acknowledgement is where a tutorial step's rewards travel; a flag that gives nothing is
@@ -437,12 +385,6 @@ public sealed class ExitFlushHandlerTests
             CancellationToken cancellationToken) =>
             outbound.Game.SendExplicitAsync(requiredDirectConnectionId, delivery, cancellationToken);
     }
-
-    private static SessionMetricsReportRequest AllZeroMetrics() => new(
-        new GameMessageMetadata(0x01, 0x00FA, 0xF7BFEDE4, 9),
-        [.. Enumerable.Range(0, 7).Select(index => new SessionMetricMean((ushort)index, 0))],
-        [],
-        []);
 
     private static IOnlineUserQueryDomainService Attributed(out NetworkDispatchContext context)
     {

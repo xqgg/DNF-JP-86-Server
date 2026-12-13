@@ -5,7 +5,6 @@ using Dfo.Server.Data.Networking;
 using Dfo.Server.Protocol.Game;
 using Dfo.Server.Protocol.Game.MoveItemSpace;
 using Dfo.Server.Protocol.Game.TutorialLevelUp;
-using Dfo.Server.Protocol.Game.UnansweredReports;
 using Dfo.Server.Protocol.Game.HiddenCharacterInfo;
 using Dfo.Server.Protocol.Game.MapEntryReports;
 using Dfo.Server.Protocol.Game.SelectCharacter;

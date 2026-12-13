@@ -3,6 +3,7 @@ using System.Net;
 using System.Reflection;
 using Dfo.Server.Abstractions.Execution;
 using Dfo.Server.Abstractions.Networking;
+using Dfo.Server.Abstractions.Telemetry;
 using Dfo.Server.Application.Execution;
 using Dfo.Server.Data.Networking;
 using Dfo.Server.Networking.Runtime;
@@ -151,7 +152,7 @@ public sealed class ConnectionCallbackBoundaryTests
     {
         var services = new ServiceCollection().BuildServiceProvider();
         return new GameNetworkPlugin(connections, lifecycle, new NoDispatcher(),
-            new GameMessageDecoderRegistry([], services), NullLogger<GameNetworkPlugin>.Instance);
+            new GameMessageDecoderRegistry([], [], services), new NoOpGameTelemetryIngress(), NullLogger<GameNetworkPlugin>.Instance);
     }
 
     private static TouchSocketTransportDrain Drain(

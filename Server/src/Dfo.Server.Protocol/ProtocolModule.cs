@@ -99,9 +99,6 @@ using Dfo.Server.Protocol.Game.CharacterName;
 using Dfo.Server.Protocol.Game.CharacterRename;
 using Dfo.Server.Protocol.Game.CharacterSlotChange;
 using Dfo.Server.Protocol.Game.InformNotice;
-using Dfo.Server.Protocol.Game.ClientHardwareDetail;
-using Dfo.Server.Protocol.Game.ClientSpecProfile;
-using Dfo.Server.Protocol.Game.ClientSpecStatistic;
 using Dfo.Server.Protocol.Game.ConnectionCheck;
 using Dfo.Server.Protocol.Game.ContentsPlayInfo;
 using Dfo.Server.Protocol.Game.CreateCharacter;
@@ -164,7 +161,6 @@ using Dfo.Server.Protocol.Game.LuckyCharacter;
 using Dfo.Server.Protocol.Game.ShopPurchaseCount;
 using Dfo.Server.Protocol.Game.SecretShop;
 using Dfo.Server.Protocol.Game.TutorialLevelUp;
-using Dfo.Server.Protocol.Game.UnansweredReports;
 using Dfo.Server.Protocol.Game.CardReward;
 using Dfo.Server.Protocol.Game.DungeonClear;
 using Dfo.Server.Protocol.Game.GroundPickup;
@@ -205,7 +201,6 @@ using Dfo.Server.Protocol.Game.StateSynchronization;
 using Dfo.Server.Protocol.Game.TerraRace;
 using Dfo.Server.Protocol.Game.SessionDeparture;
 using Dfo.Server.Protocol.Game.TownProjection;
-using Dfo.Server.Protocol.Game.SessionMetrics;
 using Dfo.Server.Protocol.Game.QuestAcceptance;
 using Dfo.Server.Protocol.Game.QuestGiveUp;
 using Dfo.Server.Protocol.Game.QuestCompletion;
@@ -235,6 +230,8 @@ public sealed class ProtocolModule : IServerModule
     {
         ArgumentNullException.ThrowIfNull(services);
         ArgumentNullException.ThrowIfNull(configuration);
+        services.TryAddSingleton<Dfo.Server.Abstractions.Telemetry.ITelemetryCollector,
+            Dfo.Server.Abstractions.Telemetry.NoOpTelemetryCollector>();
         services.TryAddSingleton(Game.DropMaterialization.DropMaterializationProtocolCapabilities.Limits);
         services.AddDarkElfRuinsSlice();
         services.AddTerraRaceSlice();
@@ -386,10 +383,6 @@ public sealed class ProtocolModule : IServerModule
         services.AddLoginSlice();
         services.AddReturnToSelectionSlice();
         services.AddExitSlice();
-        services.AddClientSpecStatisticSlice();
-        services.AddClientHardwareDetailSlice();
-        services.AddClientSpecProfileSlice();
-        services.AddSessionMetricsSlice();
         services.AddQuestAcceptanceSlice();
         services.AddGameNotiMessageEncoder<Game.StoryBook.StoryBookInfoMessage,
             GameNotiStateSynchronizationEncoder<Game.StoryBook.StoryBookInfoMessage>>();
@@ -449,7 +442,6 @@ public sealed class ProtocolModule : IServerModule
         services.AddFinishLoadingSlice();
         services.AddIllusionTowerStageSlice();
         services.AddTutorialLevelUpSlice();
-        services.AddUnansweredReportsSlice();
         services.AddMoveItemSpaceSlice();
         services.AddChangeKnightShieldDeckSlice();
         services.AddLearnSkillSlice();

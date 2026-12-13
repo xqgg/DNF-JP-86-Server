@@ -1,6 +1,7 @@
 using System.Runtime.CompilerServices;
 using Dfo.Server.Abstractions.Execution;
 using Dfo.Server.Abstractions.Networking;
+using Dfo.Server.Abstractions.Telemetry;
 using Dfo.Server.Data.Networking;
 using Dfo.Server.Networking.Framing;
 using Microsoft.Extensions.Logging;
@@ -150,6 +151,7 @@ internal sealed class GameNetworkPlugin(
     INetworkConnectionLifecycleDispatcher lifecycle,
     INetworkMessageDispatcher dispatcher,
     GameMessageDecoderRegistry decoders,
+    IGameTelemetryIngress telemetryIngress,
     ILogger<GameNetworkPlugin> logger)
     : NetworkPluginBase(connections, lifecycle, NetworkEndpointKind.Game), ITcpReceivedPlugin
 {
@@ -164,6 +166,19 @@ internal sealed class GameNetworkPlugin(
             var connection = Connections.Get(connectionId).Context;
             var (ordinal, fresh) = frameCounters.GetValue(connection,
                 _ => new GameInboundFrameCounter()).Observe(frame.Sequence);
+            if (telemetryIngress.TryAccept(
+                frame.Selector,
+                frame.Type,
+                frame.Checksum,
+                frame.Sequence,
+                ordinal,
+                fresh,
+                frame.Body.Span,
+                connection))
+            {
+                await e.InvokeNext();
+                return;
+            }
             if (Decode(frame, connectionId, ordinal, fresh) is { } message)
             {
                 try

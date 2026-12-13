@@ -1,60 +1,9 @@
-using Dfo.Server.Application.Dispatching;
-using Dfo.Server.Application.Commands;
-using System.Buffers.Binary;
 using Dfo.Server.Abstractions.Networking;
-using Dfo.Server.Abstractions.OnlineUsers;
+using Dfo.Server.Application.Commands;
+using Dfo.Server.Application.Dispatching;
 using Dfo.Server.Data.Networking;
-using Microsoft.Extensions.Logging;
 
 namespace Dfo.Server.Protocol.Game.MapEntryReports;
-
-/// <summary>
-/// The fire-and-forget reports the client sends once the entry batch has been accepted and it
-/// begins loading into a town.
-/// </summary>
-/// <remarks>
-/// Grouped as a family rather than split into five folders. They share a trigger (the map-entry
-/// handshake), none carries domain semantics, none is answered -- the client registers no CMD
-/// receive handler for any of them -- and most have a body whose fields are still unknown. The
-/// protocols in that same handshake that carry real state -- ENTER_SELECT_DUNGEON, SELECT_DUNGEON
-/// and SET_USER_POSITION, whose coordinates the server has to keep -- live on their own.
-///
-/// Every layout below is pinned by a capture taken 2026-08-17; see
-/// protocol/game/client-to-server/ for the per-protocol documents and samples.
-///
-/// The shared handler is typed on this marker rather than on
-/// <see cref="IClientNetworkMessage"/> so the dispatcher's <c>CanHandle</c> guard still rejects a
-/// message routed here by mistake; typed on the base interface it would accept anything.
-/// </remarks>
-public interface IMapEntryReport : IClientNetworkMessage;
-
-internal static class MapEntryReportFamily
-{
-    /// <summary>Rejects a body that cannot be this protocol, naming the protocol in the message.</summary>
-    public static void RequireExactly(string name, ReadOnlySpan<byte> body, int expected)
-    {
-        if (body.Length != expected)
-        {
-            throw new InvalidDataException(
-                $"{name} requires exactly {expected} body bytes; received '{body.Length}'.");
-        }
-    }
-
-    public static void RequireAtLeast(string name, ReadOnlySpan<byte> body, int minimum)
-    {
-        if (body.Length < minimum)
-        {
-            throw new InvalidDataException(
-                $"{name} requires at least {minimum} body bytes; received '{body.Length}'.");
-        }
-    }
-}
-
-/// <summary>CMD 0x003F <c>CERA</c>: an empty body. The type itself is the whole message.</summary>
-public sealed record CeraQueryReport(GameMessageMetadata Metadata) : IMapEntryReport
-{
-    public ClientMessageType MessageType => ClientMessageType.GameCeraQuery;
-}
 
 /// <summary>
 /// CMD 0x0252 <c>SECURITY_STATUS</c>: eight bytes in the capture (<c>0F0000007F000001</c>).
@@ -63,66 +12,31 @@ public sealed record CeraQueryReport(GameMessageMetadata Metadata) : IMapEntryRe
 /// The static census reports "at least 12" for this type. The capture says eight, so the census
 /// figure is wrong here -- a walked builder path that counted fields the real send does not write.
 /// The sample wins: a decoder built to the census would reject every real frame.
+/// <para>
+/// Unlike the one-way map-entry reports (<c>0x003F CERA</c>, <c>0x02B3 STATICS_RUNTIME_TING</c>)
+/// which were migrated into <c>Dfo.Server.Telemetry</c>, <c>SECURITY_STATUS</c> stays in the
+/// gameplay protocol slice because A21 expects a six-byte zero acknowledgement on the wire.
+/// </para>
 /// </remarks>
 public sealed record SecurityStatusReport(
     GameMessageMetadata Metadata,
-    byte[] Body) : IMapEntryReport
+    byte[] Body) : IClientNetworkMessage
 {
     public ClientMessageType MessageType => ClientMessageType.GameSecurityStatus;
-}
-
-/// <summary>CMD 0x02B3 <c>STATICS_RUNTIME_TING</c>: a single byte, 0 in the capture.</summary>
-public sealed record RuntimeTingStatisticReport(
-    GameMessageMetadata Metadata,
-    byte Value) : IMapEntryReport
-{
-    public ClientMessageType MessageType => ClientMessageType.GameRuntimeTingStatistic;
-}
-
-internal sealed class CeraQueryDecoder : IGameMessageDecoder
-{
-    public IClientNetworkMessage? Decode(GameMessageMetadata metadata, ReadOnlySpan<byte> body)
-    {
-        MapEntryReportFamily.RequireExactly("CERA", body, 0);
-        return new CeraQueryReport(metadata);
-    }
 }
 
 internal sealed class SecurityStatusDecoder : IGameMessageDecoder
 {
     public IClientNetworkMessage? Decode(GameMessageMetadata metadata, ReadOnlySpan<byte> body)
     {
-        MapEntryReportFamily.RequireAtLeast("SECURITY_STATUS", body, 8);
+        if (body.Length < 8)
+        {
+            throw new InvalidDataException(
+                $"SECURITY_STATUS requires at least 8 body bytes; received '{body.Length}'.");
+        }
+
         return new SecurityStatusReport(metadata, body.ToArray());
     }
-}
-
-internal sealed class RuntimeTingStatisticDecoder : IGameMessageDecoder
-{
-    public IClientNetworkMessage? Decode(GameMessageMetadata metadata, ReadOnlySpan<byte> body)
-    {
-        MapEntryReportFamily.RequireExactly("STATICS_RUNTIME_TING", body, 1);
-        return new RuntimeTingStatisticReport(metadata, body[0]);
-    }
-}
-
-/// <summary>
-/// Consumes the map-entry reports and logs them. One handler for the family: none of the ones it
-/// still owns has a response or a domain effect, so several near-identical classes
-/// would carry no information that this one does not.
-/// </summary>
-/// <remarks>
-/// SECURITY_STATUS left the family on 2026-08-25. It is decoded here still -- the body is opaque
-/// either way -- but A21 answers it, so it is handled by <see cref="SecurityStatusHandler"/>
-/// instead. Keeping it here would have meant giving the whole family a sender for one member's
-/// sake, and the family's point is that its members have no reply.
-/// </remarks>
-public sealed class MapEntryReportHandler(ICommandBus commands)
-    : ClientMessageHandler<IMapEntryReport>, IProtocolCommandMessageHandler<GameMapEntryReportCommand>
-{
-    protected override async ValueTask HandleMessageAsync(NetworkDispatchContext context,
-        IMapEntryReport message, CancellationToken cancellationToken) =>
-        _ = await commands.SendAsync(new GameMapEntryReportCommand(context, message), cancellationToken).ConfigureAwait(false);
 }
 
 /// <summary>Answers CMD 0x0252 <c>SECURITY_STATUS</c> with the six zero bytes A21 expects.</summary>
@@ -149,7 +63,7 @@ internal sealed class SecurityStatusAcknowledgementEncoder
         OnePayload(message, ObservedBody);
 }
 
-/// <summary>Logs the report and answers it.</summary>
+/// <summary>Logs the report, records telemetry, and answers it.</summary>
 public sealed class SecurityStatusHandler(ICommandBus commands)
     : ClientMessageHandler<SecurityStatusReport>, IProtocolCommandMessageHandler<GameSecurityStatusCommand>
 {

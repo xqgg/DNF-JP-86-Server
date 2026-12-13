@@ -29,12 +29,14 @@ ALLOWED_PROJECT_REFERENCES = {
         "Dfo.Server.HttpApi",
         "Dfo.Server.Infrastructure",
         "Dfo.Server.Persistence",
+        "Dfo.Server.Telemetry",
     ),
     "Dfo.Server.HttpApi": (*CONTRACTS, "Dfo.Server.Application"),
     "Dfo.Server.Infrastructure": (*CONTRACTS, "Dfo.Pvf"),
     "Dfo.Server.Networking": CONTRACTS,
     "Dfo.Server.Persistence": CONTRACTS,
     "Dfo.Server.Protocol": (*CONTRACTS, "Dfo.Server.Application", "Dfo.Server.Networking"),
+    "Dfo.Server.Telemetry": CONTRACTS,
     "Dfo.Server.Utilities": (),
 }
 

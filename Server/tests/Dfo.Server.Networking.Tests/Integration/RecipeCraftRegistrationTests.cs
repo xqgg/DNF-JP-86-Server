@@ -19,7 +19,7 @@ public sealed class RecipeCraftRegistrationTests
         using var provider = services.BuildServiceProvider();
         var registrations = provider.GetServices<GameMessageDecoderRegistration>()
             .Where(x => x.Selector == 1 && x.Type == 0x0019);
-        var decoder = new GameMessageDecoderRegistry(registrations, provider).Find(1, 0x0019);
+        var decoder = new GameMessageDecoderRegistry(registrations, [], provider).Find(1, 0x0019);
         Assert.NotNull(decoder);
         Assert.NotNull(decoder.Decode(GameMessageMetadata.Empty,
             Convert.FromHexString("650000000001000001")));

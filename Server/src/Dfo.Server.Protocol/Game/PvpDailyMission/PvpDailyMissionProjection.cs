@@ -6,7 +6,6 @@ using Dfo.Server.Application.Dispatching;
 using Dfo.Server.Data.Channel;
 using Dfo.Server.Data.Networking;
 using Dfo.Server.Data.World;
-using Dfo.Server.Protocol.Game.UnansweredReports;
 using Dfo.Server.Protocol.Game.PvpColosseum;
 using Microsoft.Extensions.DependencyInjection;
 
@@ -68,6 +67,7 @@ internal static class PvpDailyMissionRegistration
             new ProtocolCommandMessageBinding(ClientMessageType.GamePvpMissionWinPose, typeof(PvpDailyWinPoseReport)));
         services.RegisterProtocolMessageHandler<PvpDailyWinPoseReportHandler, PvpDailyWinPoseReport, GamePvpDailyWinPoseCommand>(
             ClientMessageType.GamePvpMissionWinPose);
+        services.AddGameCmdMessageDecoder<UseSkillDecoder>(ClientMessageType.GameUseSkill);
         services.AddProtocolCommandHandler<GamePvpDailySkillCommand, bool, PvpDailySkillCommandHandler>(
             new ProtocolCommandMessageBinding(ClientMessageType.GameUseSkill, typeof(UseSkillReport)));
         services.RegisterProtocolMessageHandler<PvpDailySkillReportHandler, UseSkillReport, GamePvpDailySkillCommand>(

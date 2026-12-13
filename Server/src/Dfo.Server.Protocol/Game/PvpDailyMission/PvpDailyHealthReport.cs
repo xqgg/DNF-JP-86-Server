@@ -7,7 +7,6 @@ using Dfo.Server.Abstractions.Sessions;
 using Dfo.Server.Application.Commands;
 using Dfo.Server.Application.Dispatching;
 using Dfo.Server.Data.Networking;
-using Dfo.Server.Protocol.Game.UnansweredReports;
 
 namespace Dfo.Server.Protocol.Game.PvpDailyMission;
 
