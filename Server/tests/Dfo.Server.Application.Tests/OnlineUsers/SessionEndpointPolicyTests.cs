@@ -1,35 +1,40 @@
 using System.Net;
 using Dfo.Server.Application.Users;
 using Dfo.Server.Data.OnlineUsers;
-using Microsoft.Extensions.Configuration;
 
 namespace Dfo.Server.Application.Tests.OnlineUsers;
 
 public sealed class SessionEndpointPolicyTests
 {
     [Fact]
-    public void A_split_exit_needs_the_exact_approved_pair_and_port()
+    public void Valid_reports_keep_both_candidates_across_dynamic_udp_exits_and_ports()
     {
-        var policy = new SessionEndpointPolicy(new ConfigurationBuilder().AddInMemoryCollection(
-            new Dictionary<string, string?>
-            {
-                ["Networking:TrustedPeerRoutes:0:Tcp"] = "203.0.113.9",
-                ["Networking:TrustedPeerRoutes:0:Inner"] = "192.168.1.9",
-                ["Networking:TrustedPeerRoutes:0:Outer"] = "198.51.100.7",
-                ["Networking:TrustedPeerRoutes:0:Port"] = "5064",
-            }).Build());
-        var report = new SessionEndpoint(3, new(192, 168, 1, 9), new(198, 51, 100, 7), 5064, 512);
         var tcp = IPAddress.Parse("203.0.113.9");
-        Assert.Equal(report, policy.Observe(report, tcp).Published);
-        Assert.Null(policy.Observe(report with { Port = 5065 }, tcp).Published);
-        Assert.Null(policy.Observe(report with { InnerAddress = new(10, 1, 1, 1) }, tcp).Published);
-        Assert.Null(policy.Observe(report, IPAddress.Parse("203.0.113.8")).Published);
-        Assert.Null(policy.Observe(report, IPAddress.IPv6Any).Published);
-        Assert.Null(policy.Observe(report, null).Published);
-        Assert.Null(policy.Observe(report with { Port = 0 }, IPAddress.Loopback).Published);
+        var report = new SessionEndpoint(3, new(192, 168, 1, 9), new(198, 51, 100, 7), 5064, 512);
+        foreach (var current in new[] { report, report with { Port = 5065 },
+            report with { OuterAddress = new(198, 51, 100, 8) },
+            report with { OuterAddress = new(203, 0, 113, 9) } })
+        {
+            var observation = SessionEndpointPolicy.Observe(current, tcp);
+            Assert.Equal(current, observation.Published);
+            Assert.Equal(current, observation.Reported);
+            Assert.Equal(new SessionIpv4Address(203, 0, 113, 9), observation.TcpAddress);
+        }
+    }
+
+    [Fact]
+    public void Unusable_addresses_stay_unpublished_and_local_instances_keep_their_own_ports()
+    {
+        var tcp = IPAddress.Parse("203.0.113.9");
+        var report = new SessionEndpoint(3, new(192, 168, 1, 9), new(198, 51, 100, 7), 5064, 512);
+        Assert.Null(SessionEndpointPolicy.Observe(report with { InnerAddress = default }, tcp).Published);
+        Assert.Null(SessionEndpointPolicy.Observe(report with { OuterAddress = new(230, 0, 0, 1) }, tcp).Published);
+        Assert.Null(SessionEndpointPolicy.Observe(report, IPAddress.IPv6Any).Published);
+        Assert.Null(SessionEndpointPolicy.Observe(report, null).Published);
+        Assert.Null(SessionEndpointPolicy.Observe(report with { Port = 0 }, IPAddress.Loopback).Published);
         foreach (ushort port in new ushort[] { 5063, 5064 })
         {
-            var local = policy.Observe(report with { NatType = 5, Port = port }, IPAddress.IPv6Loopback);
+            var local = SessionEndpointPolicy.Observe(report with { NatType = 5, Port = port }, IPAddress.IPv6Loopback);
             Assert.Equal(new SessionEndpoint(0, new(127, 0, 0, 1), new(127, 0, 0, 1), port, 1500),
                 local.Published);
         }

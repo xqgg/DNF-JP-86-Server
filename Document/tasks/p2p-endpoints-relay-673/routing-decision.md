@@ -1,8 +1,7 @@
 ﻿# 第一阶段实施边界
 
 - TaskContract: [Document/tasks/p2p-endpoints-relay-673/TaskContract.md](TaskContract.md)
-- Contract revision: 1
-- [独立审查](task-contract-review.md) 已通过。
+- [独立审查](task-contract-review.md) 对应根契约第 1 版。第 2 版按用户要求取消直连地址白名单，中继授权和验收分工不变。
 - 基线提交为 `df75d8d65ef62423eb25f058382df36fe9ffa110`。
 
 ## SDD Readiness

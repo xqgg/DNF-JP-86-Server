@@ -11,21 +11,10 @@
 | Game | 保持 `Networking:Enabled=true`，`Game:EndpointHost` 为两台客户端均能访问的 IPv4，按原部署设置 `Networking:TcpBindAddress`。 |
 | 发现 | 保持 `Networking:UdpDiscoveryEnabled=true` 及 UDP 12311、12312。不要与在用进程争用这两个固定端口。 |
 | 中继 | `Networking:PartyRelayEnabled` 默认 false。启用时监听 `GameLogin:EndpointPortA` 的 TCP，默认 17200。保持外部与内部端口一致。`EndpointPortB` 仍按原配置下发，默认也为 17200，未另开 UDP 转发。启动日志应有 `A21 party relay listening`。 |
-| 特例 | `Networking:TrustedPeerRoutes` 默认空。只有确知同一用户的 TCP 来源、内外地址、UDP 端口归属时才配置完整组合。示例见下。UDP 端口或出口变动需要重新核对。普通同出口不需要配置。 |
+| 直连 | 无需逐个配置地址或端口。普通 IPv4 会话即使 UDP 和 TCP 出口不同，符合发布规则的内外地址和端口也按上报值进入队伍通知。 |
 | 停用 | 将 `Networking:PartyRelayEnabled` 设回 false，重启隔离 Game 宿主并重新登录。原 Game 会话关闭后，端点和授权一并失效。端口占用时记录警告并保留原登录字段，不保证中继可用。没有在线热切换或数据库操作。 |
 
-以下保留地址仅作格式演示，不应直接部署。
-
-```json
-{
-  "Networking": {
-    "PartyRelayEnabled": true,
-    "TrustedPeerRoutes": [
-      { "Tcp": "203.0.113.9", "Inner": "192.168.1.9", "Outer": "198.51.100.7", "Port": 5064 }
-    ]
-  }
-}
-```
+在可控的多出口环境中，对比同一会话的 `CMD 0x0002` 和队友收到的 `NOTI 0x000B`。应保留内外地址、网络序端口、NAT 和 MTU。只改变外网 IP 或只改变端口时分别补发一次，重复报告不补发。未验证地址归属，错误报告也可能让队友向无关地址发起探测。
 
 握手限时 5 秒，帧头等待限时 2 分钟，帧体与转发共用 5 秒限时。每个连接最多一帧在处理，总长 13–8192 字节，监听器最多接纳 1024 条并发连接（含未握手）。登录标识来自原生 4 字节字段，服务端使用随机正整数并校验 Game TCP 来源。中继 TCP 走另一公网出口时会拒绝。该字段不能提供加密信道的保证，勿记录或分享原始登录和中继帧。
 
@@ -58,6 +47,8 @@ Party relay bound session=A connection=R3
 accepted 表示会话接受报告，published 表示有可下发值。服务端无法仅凭这些事件认定客户端最终选路、对端实际收到帧或画面流畅。详细质量统计和持久化由遥测模块负责。
 
 ## 自动验证
+
+根契约第 2 版的 Release 定向回归通过 485 项（应用层 225、协议层 224、网络层 27、宿主架构 9），无跳过。覆盖不同出口、端口变化、队伍快照、同机回环及中继转发授权。未重跑扩大回归中已在基线复现的街头争霸旁观人数断言。
 
 在本工作区使用开发 PVF，网络测试自行分配测试端口和临时 SQLite。可独立运行以下命令。其余回归和基线差异见[端点结果](attempts/spec-001-session-endpoints/result.md)及[中继结果](attempts/spec-002-native-relay/result.md)。
 

@@ -1,28 +1,12 @@
 using System.Net;
 using System.Net.Sockets;
 using Dfo.Server.Data.OnlineUsers;
-using Microsoft.Extensions.Configuration;
 
 namespace Dfo.Server.Application.Users;
 
-internal sealed class SessionEndpointPolicy
+internal static class SessionEndpointPolicy
 {
-    private readonly HashSet<(SessionIpv4Address Tcp, SessionIpv4Address Inner, SessionIpv4Address Outer, ushort Port)> routes = [];
-
-    internal SessionEndpointPolicy(IConfiguration? configuration = null)
-    {
-        if (configuration is null) return;
-        foreach (var item in configuration.GetSection("Networking:TrustedPeerRoutes").GetChildren())
-        {
-            if (Parse(item["Tcp"]) is { IsUsableUnicast: true } tcp
-                && Parse(item["Inner"]) is { IsUsableUnicast: true } inner
-                && Parse(item["Outer"]) is { IsUsableUnicast: true } outer
-                && ushort.TryParse(item["Port"], out var port) && port != 0)
-                routes.Add((tcp, inner, outer, port));
-        }
-    }
-
-    internal SessionEndpointObservation Observe(SessionEndpoint report, IPAddress? remote)
+    internal static SessionEndpointObservation Observe(SessionEndpoint report, IPAddress? remote)
     {
         var tcp = Address(remote);
         SessionEndpoint? published = null;
@@ -31,21 +15,14 @@ internal sealed class SessionEndpointPolicy
             // Multiple local A21 instances can report a virtual adapter after discovery times out.
             published = new(0, local, local, report.Port, 1500);
         }
-        else if (tcp is { IsUsableUnicast: true } source && report.NatType is <= 6 and not 5
-            && report.Port != 0 && SessionEndpoint.IsValidClientMtu(report.Mtu))
+        else if (tcp is { IsUsableUnicast: true } && report.NatType is <= 6 and not 5
+            && report.IsValidClientReport)
         {
-            // Discovery has no authenticated link to a Game connection. A foreign UDP exit or
-            // private adapter needs an exact deployment grant, even when its syntax is valid.
-            if (routes.Contains((source, report.InnerAddress, report.OuterAddress, report.Port)))
-                published = report;
-            else if (report.OuterAddress == source)
-                published = report with { InnerAddress = source };
+            // TCP and UDP may leave through different networks. Keep the reported pair intact.
+            published = report;
         }
         return new(report, tcp, published);
     }
-
-    private static SessionIpv4Address? Parse(string? value) =>
-        IPAddress.TryParse(value, out var address) ? Address(address) : null;
 
     private static SessionIpv4Address? Address(IPAddress? address)
     {

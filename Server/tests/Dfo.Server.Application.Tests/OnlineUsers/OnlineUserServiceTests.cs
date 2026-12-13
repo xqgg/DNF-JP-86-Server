@@ -62,7 +62,7 @@ public sealed class UserServiceTests
     }
 
     [Fact]
-    public async Task Reports_are_separate_from_the_peer_approved_for_publication()
+    public async Task Session_publishes_udp_changes_independently_of_tcp_and_withdraws_invalid_reports()
     {
         await TestGameplay.RunAsync(async () =>
         {
@@ -74,11 +74,14 @@ public sealed class UserServiceTests
             var id = user.SessionIdentity;
             var report = new SessionEndpoint(4, new(10, 1, 1, 2), new(203, 0, 113, 9), 30976, 512);
             Assert.True(service.TryObserve(id, report));
-            Assert.Equal(report with { InnerAddress = report.OuterAddress }, service.Find(id));
+            Assert.Equal(report, service.Find(id));
+            var split = report with { OuterAddress = new(198, 51, 100, 1) };
+            Assert.True(service.TryObserve(id, split));
+            Assert.Equal(split, service.Find(id));
             var observation = Assert.IsType<SessionEndpointObservation>(service.State.FindEndpoint(id));
-            Assert.Equal(report, observation.Reported);
+            Assert.Equal(split, observation.Reported);
             Assert.Equal(report.OuterAddress, observation.TcpAddress);
-            foreach (var invalid in new[] { report with { OuterAddress = new(198, 51, 100, 1) },
+            foreach (var invalid in new[] { report with { OuterAddress = default },
                 report with { NatType = 5 }, report with { NatType = 7 }, report with { Port = 0 },
                 report with { Mtu = 513 } })
             {

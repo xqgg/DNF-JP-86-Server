@@ -145,7 +145,6 @@ public sealed class ApplicationModule : IServerModule
         services.TryAddSingleton<Dfo.Server.Abstractions.Benefits.IGameplayBenefitRegistry, Benefits.GameplayBenefitRegistry>();
         services.TryAddSingleton(typeof(Benefits.GameplayBenefitsQuery<>));
         services.AddExperience(configuration);
-        services.AddSingleton(new SessionEndpointPolicy(configuration));
         services.AddUsers();
         services.AddQuests();
         services.TryAddSingleton<IQuestHelperGroundBonusDomainService, QuestHelperGroundBonusDomainService>();

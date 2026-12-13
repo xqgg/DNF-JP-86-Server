@@ -29,8 +29,7 @@ namespace Dfo.Server.Application.Users;
 /// not a disagreement between stores: <see cref="StandingOf"/> reports it.
 /// </para>
 /// </remarks>
-internal sealed class OnlineStateRegistry(IDomainTransactionAccessor transactions, SelectedSessionBindings bindings, TimeProvider clock,
-    SessionEndpointPolicy publication)
+internal sealed class OnlineStateRegistry(IDomainTransactionAccessor transactions, SelectedSessionBindings bindings, TimeProvider clock)
 {
     private static long lastGeneration;
     private readonly object sync = new();
@@ -41,10 +40,10 @@ internal sealed class OnlineStateRegistry(IDomainTransactionAccessor transaction
     private readonly Dictionary<int, (GameSessionIdentity Session, Guid Listener)> relayGrants = [];
     private readonly Dictionary<GameSessionIdentity, int> relayIdentities = [];
 
-    internal OnlineStateRegistry(IDomainTransactionAccessor transactions) : this(transactions, new(), TimeProvider.System, new()) { }
+    internal OnlineStateRegistry(IDomainTransactionAccessor transactions) : this(transactions, new(), TimeProvider.System) { }
 
     internal OnlineStateRegistry(IDomainTransactionAccessor transactions, SelectedSessionBindings bindings)
-        : this(transactions, bindings, TimeProvider.System, new()) { }
+        : this(transactions, bindings, TimeProvider.System) { }
 
     public void PrepareAuthentication(OnlineUserId onlineUserId, AccountId accountId)
     {
@@ -375,7 +374,7 @@ internal sealed class OnlineStateRegistry(IDomainTransactionAccessor transaction
 
             if (onlineUser.Connection.EndpointKind != NetworkEndpointKind.Game)
                 return false;
-            endpoints[session] = publication.Observe(endpoint, onlineUser.Connection.RemoteAddress);
+            endpoints[session] = SessionEndpointPolicy.Observe(endpoint, onlineUser.Connection.RemoteAddress);
             return true;
         }
     }
