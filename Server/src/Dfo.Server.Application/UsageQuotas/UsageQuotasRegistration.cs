@@ -74,6 +74,12 @@ internal static class UsageQuotasRegistration
             Dfo.Server.Application.UsageQuotas.UsageQuotaDomainService>();
         services.AddRuntimeEventSubscriber<Dfo.Server.Abstractions.UsageQuotas.RoundTableStageCleared,
             Dfo.Server.Application.UsageQuotas.UsageQuotaDomainService>();
+        services.AddRuntimeEventSubscriber<Dfo.Server.Abstractions.UsageQuotas.AntonConquestStageCleared,
+            Dfo.Server.Application.UsageQuotas.UsageQuotaDomainService>();
+        services.AddRuntimeEventSubscriber<Dfo.Server.Abstractions.UsageQuotas.AntonConquestMonsterDropRecorded,
+            Dfo.Server.Application.UsageQuotas.UsageQuotaDomainService>();
+        services.AddRuntimeEventSubscriber<Dfo.Server.Abstractions.UsageQuotas.AntonConquestRewardClaimed,
+            Dfo.Server.Application.UsageQuotas.UsageQuotaDomainService>();
         return services;
     }
 }

@@ -151,6 +151,11 @@ public sealed record DungeonRunCapabilities(
             DrawsClearCards = false, UnlocksDifficulty = false, AllowsOrdinaryRechallenge = false,
             Revival = DungeonRevivalPolicy.AntonRaidSquad,
         },
+        DungeonRunKind.AntonConquest => OrdinaryRun with
+        {
+            UnlocksDifficulty = false, AllowsOrdinaryRechallenge = false,
+            QuotaFamily = UsageQuotaFamily.AntonConquest,
+        },
         DungeonRunKind.Tournament => OrdinaryRun with
         {
             EndsOnBossClear = false, AllowsOrdinaryRechallenge = false, Revival = DungeonRevivalPolicy.TournamentLife,

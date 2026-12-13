@@ -61,6 +61,7 @@ internal static class DungeonEntryRouteDriver
             p.GetService<IEpicRoadDomainService>() ?? ProtocolAlgorithmFixture.Default<IEpicRoadDomainService>(),
 
             p.GetService<ITreasureCityDomainService>() ?? ProtocolAlgorithmFixture.Default<ITreasureCityDomainService>(),
+            p.GetService<IAntonConquestDomainService>() ?? ProtocolAlgorithmFixture.Default<IAntonConquestDomainService>(),
             p.GetServices<IDungeonEntryRoute>());
         internal ValueTask<DungeonEntryAttempt> Enter(DungeonEntryContext entry, CancellationToken token) => router.EnterAsync(entry, token);
     }

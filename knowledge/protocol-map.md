@@ -14,7 +14,7 @@
 | `0x0003` | [0x0003.md](../protocol/game/client-to-server/0x0003.md) | [传输帧、协议切片与失谐边界规范](architecture/networking-and-protocol-slices.md), [宿主运行时、执行器、时钟与周期规范](architecture/runtime-and-clock.md), [角色、经验、技能与外观总览](domains/character/README.md) |
 | `0x0004` | [0x0004.md](../protocol/game/client-to-server/0x0004.md) | [传输帧、协议切片与失谐边界规范](architecture/networking-and-protocol-slices.md), [宿主运行时、执行器、时钟与周期规范](architecture/runtime-and-clock.md), [角色、经验、技能与外观总览](domains/character/README.md) |
 | `0x0005` | [0x0005.md](../protocol/game/client-to-server/0x0005.md) | [角色、经验、技能与外观总览](domains/character/README.md) |
-| `NOTI-0x0005` | [NOTI-0x0005.md](../protocol/game/server-to-client/NOTI-0x0005.md) | [地下城与副本域总览](domains/dungeon/README.md) |
+| `NOTI-0x0005` | [NOTI-0x0005.md](../protocol/game/server-to-client/NOTI-0x0005.md) | [地下城与副本域总览](domains/dungeon/README.md), [特殊副本模式（深渊、塔、循环、异界与团本）](domains/dungeon/special-modes.md) |
 | `0x0006` | [0x0006.md](../protocol/game/client-to-server/0x0006.md) | [角色、经验、技能与外观总览](domains/character/README.md) |
 | `0x0007` | [0x0007.md](../protocol/game/client-to-server/0x0007.md) | [角色、经验、技能与外观总览](domains/character/README.md) |
 | `NOTI-0x0007` | [NOTI-0x0007.md](../protocol/game/server-to-client/NOTI-0x0007.md) | [组队、匹配与 P2P](domains/party-p2p/README.md), [决斗场与 PVP 系统总览](domains/pvp/README.md), [玩家面交交易与个人商店](domains/shop/trade-and-private-store.md) |
@@ -251,6 +251,7 @@
 | `NOTI-0x00FB` | [NOTI-0x00FB.md](../protocol/game/server-to-client/NOTI-0x00FB.md) | [背包与物品总览](domains/inventory/README.md), [装备穿戴、分解与养成操作](domains/inventory/equipment-and-disjoint.md), [仓库、容器分区与自动整理](domains/inventory/storage-and-sorting.md) |
 | `0x00FE` | [0x00FE.md](../protocol/game/client-to-server/0x00FE.md) | [角色、经验、技能与外观总览](domains/character/README.md) |
 | `NOTI-0x00FE` | [NOTI-0x00FE.md](../protocol/game/server-to-client/NOTI-0x00FE.md) | [地下城与副本域总览](domains/dungeon/README.md) |
+| `NOTI-0x00FF` | [NOTI-0x00FF.md](../protocol/game/server-to-client/NOTI-0x00FF.md) | [特殊副本模式（深渊、塔、循环、异界与团本）](domains/dungeon/special-modes.md) |
 | `0x0104` | [0x0104.md](../protocol/game/client-to-server/0x0104.md) | [角色、经验、技能与外观总览](domains/character/README.md), [技能树、SP/TP 账本、洗点与转职觉醒](domains/character/skills-and-progression.md) |
 | `0x0105` | [0x0105.md](../protocol/game/client-to-server/0x0105.md) | [公会、结婚婚房与社交](domains/guild-social/README.md) |
 | `NOTI-0x0105` | [NOTI-0x0105.md](../protocol/game/server-to-client/NOTI-0x0105.md) | [任务系统总览](domains/quest/README.md) |
@@ -414,7 +415,7 @@
 | `NOTI-0x0259` | [NOTI-0x0259.md](../protocol/game/server-to-client/NOTI-0x0259.md) | [特殊副本模式（深渊、塔、循环、异界与团本）](domains/dungeon/special-modes.md) |
 | `0x025A` | [0x025A.md](../protocol/game/client-to-server/0x025A.md) | [副职业、制作与跨栏位存取专题](domains/inventory/expert-jobs-and-crafting.md) |
 | `NOTI-0x025A` | [NOTI-0x025A.md](../protocol/game/server-to-client/NOTI-0x025A.md) | [特殊副本模式（深渊、塔、循环、异界与团本）](domains/dungeon/special-modes.md) |
-| `NOTI-0x025B` | [NOTI-0x025B.md](../protocol/game/server-to-client/NOTI-0x025B.md) | [扩展特殊地下城与专题玩法](domains/dungeon/extended-dungeons.md) |
+| `NOTI-0x025B` | [NOTI-0x025B.md](../protocol/game/server-to-client/NOTI-0x025B.md) | [扩展特殊地下城与专题玩法](domains/dungeon/extended-dungeons.md), [特殊副本模式（深渊、塔、循环、异界与团本）](domains/dungeon/special-modes.md) |
 | `0x025C` | [0x025C.md](../protocol/game/client-to-server/0x025C.md) | [装备合成、卡片升级与衍生道具玩法](domains/inventory/synthesis-and-cards.md) |
 | `NOTI-0x025C` | [NOTI-0x025C.md](../protocol/game/server-to-client/NOTI-0x025C.md) | [扩展特殊地下城与专题玩法](domains/dungeon/extended-dungeons.md) |
 | `NOTI-0x025F` | [NOTI-0x025F.md](../protocol/game/server-to-client/NOTI-0x025F.md) | [公会、结婚婚房与社交](domains/guild-social/README.md) |
@@ -506,6 +507,7 @@
 | `0x0312` | [0x0312.md](../protocol/game/client-to-server/0x0312.md) | [公会、结婚婚房与社交](domains/guild-social/README.md) |
 | `0x0313` | [0x0313.md](../protocol/game/client-to-server/0x0313.md) | [副职业、制作与跨栏位存取专题](domains/inventory/expert-jobs-and-crafting.md) |
 | `0x0314` | [0x0314.md](../protocol/game/client-to-server/0x0314.md) | [邮箱系统总览](domains/mail/README.md) |
+| `NOTI-0x0319` | [NOTI-0x0319.md](../protocol/game/server-to-client/NOTI-0x0319.md) | [特殊副本模式（深渊、塔、循环、异界与团本）](domains/dungeon/special-modes.md) |
 | `NOTI-0x031A` | [NOTI-0x031A.md](../protocol/game/server-to-client/NOTI-0x031A.md) | [决斗场与 PVP 系统总览](domains/pvp/README.md) |
 | `NOTI-0x031B` | [NOTI-0x031B.md](../protocol/game/server-to-client/NOTI-0x031B.md) | [决斗场与 PVP 系统总览](domains/pvp/README.md) |
 | `NOTI-0x031C` | [NOTI-0x031C.md](../protocol/game/server-to-client/NOTI-0x031C.md) | [决斗场与 PVP 系统总览](domains/pvp/README.md) |
@@ -534,7 +536,7 @@
 | `0x0358` | [0x0358.md](../protocol/game/client-to-server/0x0358.md) | [公会、结婚婚房与社交](domains/guild-social/README.md) |
 | `NOTI-0x035B` | [NOTI-0x035B.md](../protocol/game/server-to-client/NOTI-0x035B.md) | [扩展特殊地下城与专题玩法](domains/dungeon/extended-dungeons.md) |
 | `NOTI-0x035C` | [NOTI-0x035C.md](../protocol/game/server-to-client/NOTI-0x035C.md) | [扩展特殊地下城与专题玩法](domains/dungeon/extended-dungeons.md) |
-| `0x035D` | [0x035D.md](../protocol/game/client-to-server/0x035D.md) | [扩展特殊地下城与专题玩法](domains/dungeon/extended-dungeons.md) |
+| `0x035D` | [0x035D.md](../protocol/game/client-to-server/0x035D.md) | [扩展特殊地下城与专题玩法](domains/dungeon/extended-dungeons.md), [特殊副本模式（深渊、塔、循环、异界与团本）](domains/dungeon/special-modes.md) |
 | `NOTI-0x035D` | [NOTI-0x035D.md](../protocol/game/server-to-client/NOTI-0x035D.md) | [扩展特殊地下城与专题玩法](domains/dungeon/extended-dungeons.md) |
 | `0x035E` | [0x035E.md](../protocol/game/client-to-server/0x035E.md) | [决斗场与 PVP 系统总览](domains/pvp/README.md) |
 | `0x035F` | [0x035F.md](../protocol/game/client-to-server/0x035F.md) | [决斗场与 PVP 系统总览](domains/pvp/README.md) |

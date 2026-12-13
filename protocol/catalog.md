@@ -369,7 +369,7 @@ CurrentImplementation。DGN 3706 复用 [033F](game/server-to-client/NOTI-0x033F
 
 ### 2026-11-30 普通征伐与觉醒安徒恩（#78，待玩法线证）
 
-**ClientStatic / CurrentImplementation。** [C2S CMD 0x035D](game/client-to-server/0x035D.md) 查询一个序列 key，客户端用 [S2C NOTI 0x025B](game/server-to-client/NOTI-0x025B.md#a21-静态复核与主线投影) 填充对应缓存。主线的 0x035D/0x025B 当前仅覆盖圆桌、三国与选角快照，尚未接入安徒恩序列 28/41。觉醒专用 [S2C NOTI 0x0319](game/server-to-client/NOTI-0x0319.md) 按成员标识分发奖励行。两条安徒恩路径均待接入，下一轮需取证普通阶段推进和队伍权限、觉醒奖励与 [S2C NOTI 0x00FF](game/server-to-client/NOTI-0x00FF.md) 的结算线序。[任务契约及采样顺序](../Document/tasks/a21-followup-78/TaskContract.md)
+**ClientStatic / CurrentImplementation。** [C2S CMD 0x035D](game/client-to-server/0x035D.md) 与 [S2C NOTI 0x025B](game/server-to-client/NOTI-0x025B.md#a21-静态复核与主线投影) 已接入安徒恩普通序列 `28` 与觉醒序列 `41`（进度非空时附发 [NOTI 0x0005](game/server-to-client/NOTI-0x0005.md)）。觉醒 `247` 免费翻牌揭晓后已接入 [S2C NOTI 0x0319](game/server-to-client/NOTI-0x0319.md) 与 [S2C NOTI 0x00FF](game/server-to-client/NOTI-0x00FF.md) 编码与推送（按成员标识分发，满包转邮件，跨 `06:00` 归属入场日）。编码与真实 PVF 自动测试已通过，A21 实机表现与线序待验收。[任务契约及验收顺序](../Document/tasks/a21-followup-78/TaskContract.md)
 
 ## 2026-11-29 NPC 晶体赠礼（#420，实机验收通过）
 

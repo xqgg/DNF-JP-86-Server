@@ -55,6 +55,6 @@ BodyLength = 未知（字段集合已知不完整）
 
 **ClientStatic / S4A21Reference**。[NOTI `0x0319`](NOTI-0x0319.md) 在 RVA `0x00D57720` 读条数及奖励行，按队伍席位分发。参照服 `1870c8586` 的个人和队伍觉醒结算均先投影奖励数据 `0x0319`，再追加正文全零的四字节 `0x00FF`。队伍路径在标准结算、翻牌屏障就绪且奖励投影非空时发送，之后才排实际奖励发放。普通征伐用权限与顺序副本状态。
 
-**ContentStatic / CurrentImplementation**。dev PVF 的普通征伐地图为 `225–229/231/233`，觉醒为 `243–247`，多人攻坚为 `210–216/218–224`。本地 `d949b066c` 已接多人攻坚过场、选牌与相关推送，[攻坚契约](../../../Document/tasks/anton-raid/delivery/TaskContract.md#L27)明确普通、觉醒另立范围。没有找到 `0x00FF` 或 `0x0319` 安图恩原帧，`0x00FF` 的必要性归 #78 觉醒结算从属验收。
+**ContentStatic / CurrentImplementation**。dev PVF 的普通征伐地图为 `225–226/228–229/231`（`227`/`233` 仅剧情任务可见），觉醒为 `243–247`，多人攻坚为 `210–216/218–224`。[`ExerciseModeClearMessage` / `ExerciseModeClearEncoder`](../../../Server/src/Dfo.Server.Protocol/Game/AntonConquest/AntonConquestRewardSlice.cs) 已注册为 4 字节 `u32`（觉醒 `247` 结算紧接 `NOTI 0x0319` 发送全零 4 字节），A21 实机表现及必要性待 #78 联调验收。
 
 只读复核的登记 A21 RVA 镜像基址为 `0x00400000`，SHA-256 分别为 `aaae24216e0e260afa528445775e767d104f658fd68fdad21ec7bb601b9c8a3d` 和 `52a9d002eb15ab6301069a954d84b77a122b9b6928f8886a1b0653054428ac72`。所核注册、接收器与存储窗口一致。

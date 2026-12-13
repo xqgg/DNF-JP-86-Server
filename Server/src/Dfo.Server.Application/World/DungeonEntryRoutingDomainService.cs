@@ -37,6 +37,7 @@ public sealed class DungeonEntryRoutingDomainService(
     ITerraRaceDomainService terraRace,
     ITownAreaDomainService townAreas, IEpicRoadDomainService epicRoad,
     ITreasureCityDomainService treasureCity,
+    IAntonConquestDomainService antonConquest,
     IEnumerable<IDungeonEntryRoute> routes) : IDungeonEntryRoutingDomainService
 {
     private readonly FrozenDictionary<int, IDungeonEntryRoute> routes = Index(routes);
@@ -56,6 +57,7 @@ public sealed class DungeonEntryRoutingDomainService(
         : entry.IsRaidChannel || entry.Facts.Intent.Kind == DungeonEntryIntentKind.AntonRaid
             || raids.SupportsDungeon(entry.DungeonId)
             ? raids.EnterAsync(entry, ct)
+        : antonConquest.SupportsDungeon(entry.DungeonId) ? antonConquest.EnterAsync(entry, ct)
         : threeKingdoms.Supports(entry.DungeonId) ? threeKingdoms.EnterAsync(entry, ct)
         : roundTable.Supports(entry.DungeonId) || RoundTableDungeonRuleService.IsEventGate(entry.Facts.Intent.SelectionOrigin)
             ? roundTable.EnterAsync(entry, ct)

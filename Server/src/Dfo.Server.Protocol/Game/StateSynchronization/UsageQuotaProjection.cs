@@ -99,6 +99,21 @@ internal sealed class UsageQuotaViewChangedHandler(IUsageQuotaSnapshotDomainServ
                 snapshot.Entitlements ?? throw new InvalidDataException("Missing premium quota snapshot."), snapshot.PremiumUsage, snapshot.At)],
             UsageQuotaFamily.MirrorDungeon => [new MirrorDungeonQuotaMessage(
                 (snapshot.Mirror ?? throw new InvalidDataException("Missing mirror quota snapshot.")).Entries)],
+            UsageQuotaFamily.AntonConquest => ProjectAntonConquest(snapshot.AntonConquest),
         };
+    }
+
+    private static IReadOnlyList<IServerNetworkMessage> ProjectAntonConquest(
+        IReadOnlyList<AntonConquestSyncState> states)
+    {
+        if (states.Count == 0) return [];
+        var messages = new List<IServerNetworkMessage>(states.Count * 2);
+        foreach (var state in states)
+        {
+            if (state.Permissions.Count > 0)
+                messages.Add(new DungeonPermissionStateMessage(state.Permissions));
+            messages.Add(new SequentialDungeonInfoMessage(state.SequenceKey, state.Progress, state.RouteMask));
+        }
+        return messages;
     }
 }

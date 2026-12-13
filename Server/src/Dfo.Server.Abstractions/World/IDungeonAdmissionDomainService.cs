@@ -42,7 +42,8 @@ public sealed record DungeonAdmissionQuota(UsageQuotaFamily Family, DateOnly Per
             or UsageQuotaFamily.GoldSilverHorn or UsageQuotaFamily.LostLand or UsageQuotaFamily.MoroLaboratory or UsageQuotaFamily.RoundTable
             or UsageQuotaFamily.BattleshipGracia or UsageQuotaFamily.ThreeKingdoms or UsageQuotaFamily.GothicParty or UsageQuotaFamily.TreasureCity => true,
         UsageQuotaFamily.Consumable or UsageQuotaFamily.Premium or UsageQuotaFamily.ReviveCoin
-            or UsageQuotaFamily.GiantDragonCrystalExchange or UsageQuotaFamily.AncientGate or UsageQuotaFamily.DailyBossTower or UsageQuotaFamily.EpicRoad => false,
+            or UsageQuotaFamily.GiantDragonCrystalExchange or UsageQuotaFamily.AncientGate or UsageQuotaFamily.DailyBossTower or UsageQuotaFamily.EpicRoad
+            or UsageQuotaFamily.AntonConquest => false,
     };
 
     /// <summary>The stored counter an entry of this family charges.</summary>
@@ -65,6 +66,7 @@ public sealed record DungeonAdmissionQuota(UsageQuotaFamily Family, DateOnly Per
         UsageQuotaFamily.TreasureCity => UsageQuotaKey.TreasureCity("entries", Period),
         UsageQuotaFamily.Consumable or UsageQuotaFamily.Premium or UsageQuotaFamily.ReviveCoin
             or UsageQuotaFamily.GiantDragonCrystalExchange or UsageQuotaFamily.AncientGate or UsageQuotaFamily.DailyBossTower or UsageQuotaFamily.EpicRoad
+            or UsageQuotaFamily.AntonConquest
             => throw new InvalidOperationException($"{Family} is not an entry quota."),
     };
 

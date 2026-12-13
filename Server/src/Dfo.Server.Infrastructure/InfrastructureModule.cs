@@ -53,6 +53,7 @@ public sealed class InfrastructureModule : IServerModule
         services.TryAddSingleton<Dfo.Server.Abstractions.World.ILostLandDropContentSource, PvfLostLandDropContentSource>();
         services.TryAddSingleton<Dfo.Server.Abstractions.World.ILostLandConsumableDefinitionSource, PvfLostLandConsumableDefinitionSource>();
         services.TryAddSingleton<Dfo.Server.Abstractions.Raids.IAntonRaidRewardContentSource, PvfAntonRaidRewardContentSource>();
+        services.TryAddSingleton<Dfo.Server.Abstractions.World.IAntonConquestContentSource, PvfAntonConquestContentSource>();
         services.TryAddSingleton<Dfo.Server.Abstractions.World.IDespairTowerContentSource, PvfDespairTowerContentSource>();
         services.TryAddSingleton<Dfo.Server.Abstractions.World.ITournamentDungeonContentSource, PvfTournamentDungeonContentSource>();
         services.TryAddSingleton<Dfo.Server.Abstractions.Characters.IFatigueBurningDungeonContentSource, PvfFatigueBurningDungeonContentSource>();
@@ -257,6 +258,7 @@ public sealed class InfrastructureModule : IServerModule
         .AddContentWarmup<Dfo.Server.Abstractions.Pvp.IPvpDailyMissionDefinitionSource>()
         .AddContentWarmup<Dfo.Server.Abstractions.Raids.IAntonRaidContentSource>()
         .AddContentWarmup<Dfo.Server.Abstractions.Raids.IAntonRaidRewardContentSource>()
+        .AddContentWarmup<Dfo.Server.Abstractions.World.IAntonConquestContentSource>()
         .AddContentWarmup<Dfo.Server.Abstractions.Inventory.IGuildCompoundContentSource>()
         .AddContentWarmup<Dfo.Server.Abstractions.Guilds.IGuildDungeonContentSource>()
         .AddContentWarmup<Dfo.Server.Abstractions.Guilds.IGuildEconomySource>()

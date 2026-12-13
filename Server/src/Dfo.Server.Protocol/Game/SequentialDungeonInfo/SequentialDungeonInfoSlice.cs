@@ -5,6 +5,7 @@ using Dfo.Server.Abstractions.World;
 using Dfo.Server.Application.Commands;
 using Dfo.Server.Application.Dispatching;
 using Dfo.Server.Data.Networking;
+using Dfo.Server.Protocol.Game.StateSynchronization;
 using Microsoft.Extensions.DependencyInjection;
 
 namespace Dfo.Server.Protocol.Game.SequentialDungeonInfo;
@@ -54,6 +55,7 @@ public sealed class SequentialDungeonInfoHandler(ICommandBus commands) : ClientM
 
 internal sealed class GameSequentialDungeonInfoCommandHandler(ISelectedSessionDomainService sessions,
     IRoundTableDungeonDomainService roundTable, IThreeKingdomsDungeonDomainService threeKingdoms,
+    IAntonConquestDomainService antonConquest,
     ICommandWorkUnits units, IGameCommandOutbox outbox, TimeProvider clock)
     : ICommandHandler<GameSequentialDungeonInfoCommand, bool>
 {
@@ -62,9 +64,25 @@ internal sealed class GameSequentialDungeonInfoCommandHandler(ISelectedSessionDo
     {
         var connection = command.Dispatch.Connection;
         var sequenceKey = command.Input.SequenceKey;
-        if (sequenceKey is not (RoundTableDungeonState.NormalSequence or RoundTableDungeonState.GuildSequence or ThreeKingdomsProgress.SequenceKey)
+        var isAntonConquest = antonConquest.SupportsSequence(sequenceKey);
+        if ((!isAntonConquest && sequenceKey is not (RoundTableDungeonState.NormalSequence or RoundTableDungeonState.GuildSequence or ThreeKingdomsProgress.SequenceKey))
             || sessions.FindByConnection(connection.ConnectionId) is not { } session || !sessions.IsInWorld(session))
             return false;
+
+        if (isAntonConquest)
+        {
+            var antonState = await units.ReadOnlyAsync(execution, new("anton-conquest-progress", []), async token =>
+                await antonConquest.ReadSyncStateAsync(session.CharacterId, sequenceKey, clock.GetUtcNow(), token).ConfigureAwait(false)
+                    ?? new AntonConquestSyncState(sequenceKey, 0, 0, []),
+                ct).ConfigureAwait(false);
+            List<IGameServerMessage> frames = [];
+            if (antonState.Permissions.Count > 0)
+                frames.Add(new DungeonPermissionStateMessage(antonState.Permissions));
+            frames.Add(new SequentialDungeonInfoMessage(sequenceKey, antonState.Progress, antonState.RouteMask));
+            await outbox.RegisterSessionExplicitAsync(session, new GameExplicitMessageDelivery(frames, []), ct)
+                .ConfigureAwait(false);
+            return true;
+        }
 
         var progress = await units.ReadOnlyAsync(execution, new("sequential-dungeon-progress", []), async token =>
         {

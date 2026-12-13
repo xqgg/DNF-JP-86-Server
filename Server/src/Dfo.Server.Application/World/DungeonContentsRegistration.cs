@@ -123,6 +123,10 @@ internal static class DungeonContentsRegistration
             (kingdoms, visit, ct) => kingdoms.CanAccessShopAsync(visit.Session, visit.NpcId, visit.At, ct));
         services.AddSingleton<IDungeonBossClearHook>(sp => sp.GetRequiredService<IThreeKingdomsDungeonDomainService>());
 
+        services.TryAddSingleton<IAntonConquestRuleService, AntonConquestRuleService>();
+        services.TryAddSingleton<IAntonConquestDomainService, AntonConquestDomainService>();
+        services.AddSingleton<IDungeonBossClearHook>(sp => sp.GetRequiredService<IAntonConquestDomainService>());
+
 
         services.TryAddSingleton<ICaptureObjectMissionDomainService, CaptureObjectMissionDomainService>();
         services.AddCaptureAntonie(configuration);

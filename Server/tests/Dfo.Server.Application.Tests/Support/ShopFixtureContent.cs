@@ -19,7 +19,7 @@ internal sealed class ShopFixtureContent : IGoldCarryLimitSource, IPremiumServic
     ITownDefinitionSource, IDespairTowerContentSource, IEpicBookDefinitionSource,
     ICollectionBoxDefinitionSource, IDungeonDefinitionSource, IAltarDungeonContentSource,
     ITournamentDungeonContentSource, IGoldSilverHornContentSource, IDimensionDungeonContentSource, ILuckyStarRentalContentSource,
-    IExtraDropContentSource, IAntonRaidContentSource, IGuildRedPacketRuleSource, IEpicPieceShopContentSource
+    IExtraDropContentSource, IAntonRaidContentSource, IAntonConquestContentSource, IGuildRedPacketRuleSource, IEpicPieceShopContentSource
 {
     internal static void Register(IServiceCollection services)
     {
@@ -47,6 +47,7 @@ internal sealed class ShopFixtureContent : IGoldCarryLimitSource, IPremiumServic
         services.AddSingleton<IGoldSilverHornContentSource>(content);
         services.AddSingleton<IExtraDropContentSource>(content);
         services.AddSingleton<IAntonRaidContentSource>(content);
+        services.AddSingleton<IAntonConquestContentSource>(content);
         services.AddSingleton<IGuildRedPacketRuleSource>(content);
         services.AddSingleton<ICreatureEquipmentLifetimeSource, StubCreatureEquipmentLifetimeSource>();
     }
@@ -74,6 +75,7 @@ internal sealed class ShopFixtureContent : IGoldCarryLimitSource, IPremiumServic
         services.AddSingleton<IGoldSilverHornContentSource, PvfGoldSilverHornContentSource>();
         services.AddSingleton<IExtraDropContentSource, PvfExtraDropContentSource>();
         services.AddSingleton<IAntonRaidContentSource, PvfAntonRaidContentSource>();
+        services.AddSingleton<IAntonConquestContentSource, PvfAntonConquestContentSource>();
         services.AddSingleton<IGuildRedPacketRuleSource, PvfGuildRedPacketRuleSource>();
         services.AddSingleton<ICreatureEquipmentLifetimeSource, PvfCreatureEquipmentLifetimeSource>();
     }
@@ -83,6 +85,7 @@ internal sealed class ShopFixtureContent : IGoldCarryLimitSource, IPremiumServic
         new Dictionary<(DropItemKind, int, ExtraDropDungeonType), DropItemPool>(), new Dictionary<int, ExtraDropDungeonType>(), 0);
 
     AntonRaidRules IAntonRaidContentSource.Load() => new(4, 20, default, default, default, 0, 0, 0, 0, []);
+    AntonConquestCatalog IAntonConquestContentSource.Read() => new([]);
     GuildRedPacketRules? IGuildRedPacketRuleSource.Read() => null;
 
     LuckyStarRentalCatalog ILuckyStarRentalContentSource.Load() => new(400, 100_000, 0, new HashSet<int>(), []);

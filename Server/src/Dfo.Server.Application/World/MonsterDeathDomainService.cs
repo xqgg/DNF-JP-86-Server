@@ -21,7 +21,7 @@ public sealed class MonsterDeathDomainService(IDomainTransactionAccessor transac
     ILogger<MonsterDeathDomainService> logger, ITournamentDungeonDomainService tournaments,
     IEventService events, IEnumerable<IDungeonBossClearHook> clearHooks,
     IDungeonSettlementRuleService settlementRules, IAncientGateGuardianRewardDomainService ancientGateRewards,
-    IAncientGateRuleService ancientGateRules) : IMonsterDeathDomainService
+    IAncientGateRuleService ancientGateRules, IAntonConquestDomainService antonConquest) : IMonsterDeathDomainService
 {
     private readonly IReadOnlyDictionary<DungeonRunKind, IDungeonBossClearHook> clearHooksByKind =
         clearHooks.ToDictionary(hook => hook.Kind);
@@ -148,6 +148,11 @@ public sealed class MonsterDeathDomainService(IDomainTransactionAccessor transac
         {
             var levels = result.ToDictionary(member => member.Session.CharacterId, member => member.Progress.Level);
             pending.DeathTimeLoot = await ancientGateRewards.PrepareAsync(death, levels, ct).ConfigureAwait(false);
+        }
+        else if (kill.IsMonster && run.Layout.Mode is DungeonRunMode.AntonConquest)
+        {
+            var levels = result.ToDictionary(member => member.Session.CharacterId, member => member.Progress.Level);
+            pending.DeathTimeLoot = await antonConquest.PrepareDailyMonsterDropsAsync(death, levels, ct).ConfigureAwait(false);
         }
         if (clearsMap && run.IsBossRoom && clearHooksByKind.TryGetValue(run.Layout.Mode.Kind, out var clearHook))
             await clearHook.CompleteClearAsync(death, request.Participants, ct).ConfigureAwait(false);

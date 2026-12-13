@@ -17,11 +17,14 @@
 
 地区和年代校验采用列表归属及公告日期。PVF 另有团队神经细胞日常任务 `anton_limit_01.qst`、`dungeon/Event/chn_*` 和 `event/raidbuffevent.evt` 等资源。2019 年日服将多种模式整合为「アントン討伐戦」，其六图、全队最低进度与终奖规则属于更晚的版本。 [2019 整合公告](https://arad.nexon.co.jp/update/season7_act2/2_1/)
 
-**CurrentImplementation。** 基线已含攻坚合并提交 `cada01a0e`（#386）。[入场路由](../../../Server/src/Dfo.Server.Application/World/DungeonEntryRoutingDomainService.cs) 识别攻坚频道、入场意图和攻坚地图，主线没有普通与觉醒的专用路由或进度所有者。通用 [PVF 拆解](../../../Server/src/Dfo.Server.Infrastructure/Content/PvfDungeonDefinitionSource.cs#L310)、[准入及扣费](../../../Server/src/Dfo.Server.Application/World/DungeonAdmissionDomainService.cs)、[物品交付](../../../Server/src/Dfo.Server.Application/Inventory/ItemDeliveryDomainService.cs) 是后续复用点。入场材料检查属于通用能力，序列准入、日结与奖励资格由各玩法持有。选角已能发 0x025B，当前字段来自角色序列快照以外的既有存储。通用入场、队伍和结算覆盖不了本 Issue 的专用状态与奖励，详见协议页。
+**CurrentImplementation。** 基线已含攻坚合并提交 `cada01a0e`（#386），本分支已落地普通征伐（序列 `28`：`225→226→228→229→231`）与觉醒安徒恩（序列 `41`：`243→244→245→246→247`）服务端实现，复用统一 [PVF 拆解](../../../Server/src/Dfo.Server.Infrastructure/Content/PvfDungeonDefinitionSource.cs#L310)、[准入及扣费](../../../Server/src/Dfo.Server.Application/World/DungeonAdmissionDomainService.cs)与[物品交付](../../../Server/src/Dfo.Server.Application/Inventory/ItemDeliveryDomainService.cs)：
+- **内容源与规则**：[`PvfAntonConquestContentSource`](../../../Server/src/Dfo.Server.Infrastructure/Content/PvfAntonConquestContentSource.cs) 读取 `etc/sequential_dungeon_info.etc`、`[anton dungeon]` / `[designate dungeon difficulty]` 与 `[upgradable legacy]` 奖池 `10157831–10157834`；[`AntonConquestRules`](../../../Server/src/Dfo.Server.Application/World/AntonConquestRules.cs) 与 [`AntonConquestRuleService`](../../../Server/src/Dfo.Server.Application/World/AntonConquestRuleService.cs) 负责解锁任务 `2682`、前置顺序、权限与 `routeMask` 计算及两阶段加权抽奖。`worldmap/AntonNormal.wdm` 已确证 `227`/`233` 仅在剧情任务 `2498`/`2527` 进行中可见，归普通副本路由。
+- **领域、持久与每日限制**：[`AntonConquestDomainService`](../../../Server/src/Dfo.Server.Application/World/AntonConquestDomainService.cs) 通过 `DungeonRunKind.AntonConquest` 路由入场（1–4 人、固定难度 2、85 级、开局 8 疲劳、觉醒前置 `2682` 与 5 魔刹石、全队顺序准入检查），冻结入场游戏日 `EntryDay`（跨 `06:00` 归入场日）；Boss 清场经 `IDungeonBossClearHook` 记录当日阶段通关；`[monster index check]` 精英与领主将独立掉落延迟至击杀事务按角色每日首次生成并记账；觉醒 `247` 免费翻牌揭晓后按入场日每角色每日发奖一次（`InventoryThenMail` 满包转邮件）。所有配额经 `UsageQuotaFamily.AntonConquest` 复用 `character_daily_counters`，未升级数据库 Schema。
+- **协议与投影**：`SequentialDungeonInfoSlice` 处理 `CMD 0x035D(28/41)`，进度非空时先发 `NOTI 0x0005` 再发 `NOTI 0x025B`；`UsageQuotaProjection` 与 `SelectedSessionRefreshTopic.AntonConquest` 在通关及在线跨 `06:00` 时同步；`GameCardCommandHandler` 在觉醒 `247` 免费翻牌揭晓后先发 `NOTI 0x0319`（仅列合格成员）再发 `NOTI 0x00FF(0)` 与背包增量。
 
-## 实现阻塞与实机顺序
+## 待实机验收顺序
 
-生产接线暂缓，当前已确认两条功能缺口。普通的例外地图、全队准入与每日重置语义仍缺 A21 玩法证据。觉醒的奖池和官方日结边界已经明确，仍需确认 247 的例外开放条件、合格成员的包形及动画与入账线序。接线时使用同一玩法执行器的入场和结算事务，把资格消费与实际入账同事务提交，按角色归属投影已提交结果。觉醒日结资格与普通、攻坚各自独立。具体保存键和清理策略由实机证据确定。
+服务端代码与真实 PVF／SQLite 自动测试已完成，A21 实机验收待按以下顺序确认：
 
 1. 普通频道使用 85 级或以上角色到苍穹贵族号 area 2。记录首开选图、重开、入场及 `225` 首通回城的 `CMD 0x035D` key 与 `NOTI 0x0005/0x025B` 的顺序、值和选图状态。尝试跳过下一阶段，然后通完整序列并重登，记录 227、233 的可见和可进条件，以及同日重进和日切后的首次状态。
 2. 用两个普通序列进度不同的角色组队，交换队长，记录下一图准入、掉队或掉线后的进度与状态推送。用镇魂区域的查询作区分，确认查询缓存的 key 作用域。
@@ -30,6 +33,5 @@
 
 ## 自动验证
 
-使用本工作树的 `artifacts/a21-followup-78` 保存构建、日志和临时库。只读扫描 dev PVF、登记的 A21 b1 和已归档线证。PVF 与 A21 静态断言通过，覆盖两条序列、入场材料、奖励组和协议读写指令。通用入场扣费、选图接线、选角编码和攻坚边界的基线回归通过 **88/88**。普通征伐、觉醒领卡和跨日路径待原生线证。
-
-协议对账脚本自检通过。全量对账在原基线与本次 catalog 上输出逐字节一致，均有 786 项失败，其中解析器扫描 Protocol 工程，未读到 Data 工程中的消息枚举。新增文档的本地链接可解析，catalog 的已登记身份集合一致。
+- 真实 dev PVF + 隔离 SQLite 端到端集成测试（`AntonConquestTests` 5/5）与纯规则单测（`AntonConquestRulesTests` 6/6）、协议编码／配额投影单测（`AntonConquestProtocolTests` 3/3）均通过：覆盖 `28`/`41` 序列加载与 4 组奖池、普通顺序与 `0x035D`→`0x0005`+`0x025B`、每日 `06:00` 重置、觉醒 `2682` 任务与 5 魔刹石扣费、双人混合进度拦截、精英／领主独立掉落每日一次限制、觉醒 `247` 跨 `06:00` 归属入场日、`NOTI 0x0319`+`NOTI 0x00FF` 发送顺序、双人混合资格与满包转邮件、同日不重发。
+- 架构守卫与全量 Unit 测试验证通过。A21 实机线证与 UI 表现待用户联调确认。

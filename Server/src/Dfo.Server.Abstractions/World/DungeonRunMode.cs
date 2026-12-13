@@ -56,6 +56,7 @@ public enum DungeonRunKind : byte
     EpicRoad,
     TreasureCity,
     SeaChase,
+    AntonConquest,
 }
 
 /// <summary>
@@ -97,7 +98,7 @@ public abstract record DungeonRunMode
                     or DungeonRunKind.GiantDragon or DungeonRunKind.LostLand or DungeonRunKind.DarkElfRuins
                     or DungeonRunKind.AntonRaid or DungeonRunKind.GuildDungeon or DungeonRunKind.AncientGate
                     or DungeonRunKind.MoroLaboratory or DungeonRunKind.RoundTable or DungeonRunKind.BattleshipGracia or DungeonRunKind.GothicParty or DungeonRunKind.Kronos or DungeonRunKind.YundyRun or DungeonRunKind.TerraRace or DungeonRunKind.AdventurerVacation or DungeonRunKind.EpicRoad
-                    or DungeonRunKind.TreasureCity or DungeonRunKind.SeaChase => throw new ArgumentException(
+                    or DungeonRunKind.TreasureCity or DungeonRunKind.SeaChase or DungeonRunKind.AntonConquest => throw new ArgumentException(
                         $"{kind} runs carry an entry plan.", nameof(kind)),
             };
         }
@@ -235,6 +236,11 @@ public abstract record DungeonRunMode
     public sealed record AntonRaid(AntonRaidEntryIdentity Identity) : DungeonRunMode
     {
         public override DungeonRunKind Kind => DungeonRunKind.AntonRaid;
+    }
+
+    public sealed record AntonConquest(AntonConquestRunPlan Plan) : DungeonRunMode
+    {
+        public override DungeonRunKind Kind => DungeonRunKind.AntonConquest;
     }
 
     public sealed record GuildDungeon(GuildDungeonAdmission Admission) : DungeonRunMode
