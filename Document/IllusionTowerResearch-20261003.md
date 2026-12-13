@@ -19,13 +19,13 @@
 | CurrentImplementation / Confirmed | 本仓库 `task/warehouse-storage`，研究前 HEAD `bd029df3` | 当前代码的能力和限制 |
 | Unknown | 下文显式列出的缺口 | 尚未建立足够证据，不填默认答案 |
 
-所有二进制输入路径和完整 SHA-256 见 [inputs.json](outputs/illusion-tower-20261003/inputs.json)。主要工件：
+所有二进制输入路径和完整 SHA-256 见 [inputs.json](https://github.com/Gloria-GK-406/DNF-JP-86-Server/blob/eacd6d2797318ef9acf926cf1ac6019a2e47a135/Document/outputs/illusion-tower-20261003/inputs.json)。主要工件：
 
-- [PVF 原文与逐层表](outputs/illusion-tower-20261003/pvf.md)：DGN、ETC、15 个 MAP、固定 APC 和通用日补充表。
-- [A21 静态反汇编](outputs/illusion-tower-20261003/client.md)：塔通知注册、处理器、`0x009F` 构包与宽度原语。
-- [70 参考函数](outputs/illusion-tower-20261003/tw70-functions.md)与[符号/直接调用索引](outputs/illusion-tower-20261003/tw70-calls.md)。直接调用索引不是完整动态调用图。
-- [本次源码摘录](outputs/illusion-tower-20261003/source-excerpts.md)：关键当前代码和对照代码的带行号快照及文件哈希。
-- [离线采集脚本](outputs/illusion-tower-20261003/collect.py)：`python collect.py --workspace E:/Project/DNF`，依赖 Python 的 `capstone`、`pyelftools` 和该工作区已构建的 `Tool/PvfProbe`。输出到脚本所在目录；只读取源工件，不启动游戏。完整文件身份以 inputs 为准。
+- [PVF 原文与逐层表](https://github.com/Gloria-GK-406/DNF-JP-86-Server/blob/eacd6d2797318ef9acf926cf1ac6019a2e47a135/Document/outputs/illusion-tower-20261003/pvf.md)：DGN、ETC、15 个 MAP、固定 APC 和通用日补充表。
+- [A21 静态反汇编](https://github.com/Gloria-GK-406/DNF-JP-86-Server/blob/eacd6d2797318ef9acf926cf1ac6019a2e47a135/Document/outputs/illusion-tower-20261003/client.md)：塔通知注册、处理器、`0x009F` 构包与宽度原语。
+- [70 参考函数](https://github.com/Gloria-GK-406/DNF-JP-86-Server/blob/eacd6d2797318ef9acf926cf1ac6019a2e47a135/Document/outputs/illusion-tower-20261003/tw70-functions.md)与[符号/直接调用索引](https://github.com/Gloria-GK-406/DNF-JP-86-Server/blob/eacd6d2797318ef9acf926cf1ac6019a2e47a135/Document/outputs/illusion-tower-20261003/tw70-calls.md)。直接调用索引不是完整动态调用图。
+- [本次源码摘录](https://github.com/Gloria-GK-406/DNF-JP-86-Server/blob/eacd6d2797318ef9acf926cf1ac6019a2e47a135/Document/outputs/illusion-tower-20261003/source-excerpts.md)：关键当前代码和对照代码的带行号快照及文件哈希。
+- [离线采集脚本](https://github.com/Gloria-GK-406/DNF-JP-86-Server/blob/eacd6d2797318ef9acf926cf1ac6019a2e47a135/Document/outputs/illusion-tower-20261003/collect.py)：`python collect.py --workspace E:/Project/DNF`，依赖 Python 的 `capstone`、`pyelftools` 和该工作区已构建的 `Tool/PvfProbe`。输出到脚本所在目录；只读取源工件，不启动游戏。完整文件身份以 inputs 为准。
 
 本次没有新增 WireCaptured 或 ClientVerified 证据。没有查询/刷新远端代码；对照版本是本地快照。
 

@@ -57,7 +57,7 @@
 | A21 `dnf-dump-20260922-194214-883-23144/DNF-memory-rva.bin` | `AAAE24216E0E260AFA528445775E767D104F658FD68FDAD21EC7BB601B9C8A3D` |
 | 70 `df_game_r` | `CF45F4E8514C3BF560DD322C146F8441249F6C28246EC8566DCF9EBC4E1B2EB7` |
 
-静态指令与复现脚本：[A21](outputs/warehouse-storage-20261002/a21-capacity-and-upgrade.asm.txt)、[70](outputs/warehouse-storage-20261002/tw70-capacity-and-upgrade.asm.txt)、[extract-evidence.py](outputs/warehouse-storage-20261002/extract-evidence.py)。输出同时记录 VA/RVA；A21 基址 `0x00400000`，页面旧构包地址为 RVA。以上证据不含本轮真实客户端抓包。
+静态指令与复现脚本：[A21](https://github.com/Gloria-GK-406/DNF-JP-86-Server/blob/eacd6d2797318ef9acf926cf1ac6019a2e47a135/Document/outputs/warehouse-storage-20261002/a21-capacity-and-upgrade.asm.txt)、[70](https://github.com/Gloria-GK-406/DNF-JP-86-Server/blob/eacd6d2797318ef9acf926cf1ac6019a2e47a135/Document/outputs/warehouse-storage-20261002/tw70-capacity-and-upgrade.asm.txt)、[extract-evidence.py](https://github.com/Gloria-GK-406/DNF-JP-86-Server/blob/eacd6d2797318ef9acf926cf1ac6019a2e47a135/Document/outputs/warehouse-storage-20261002/extract-evidence.py)。输出同时记录 VA/RVA；A21 基址 `0x00400000`，页面旧构包地址为 RVA。以上证据不含本轮真实客户端抓包。
 
 ## 实现与验证
 
@@ -75,7 +75,7 @@ dotnet test Server/tests/Dfo.Server.Application.Tests/Dfo.Server.Application.Tes
 ```
 
 
-最终全量结果：**5429通过、0失败、2跳过**（真实PVF已启用）。跳过项为 `Dfo.Server.Infrastructure.Tests.Content.PvfTownDefinitionSourceTests.A_missing_archive_fails_rather_than_yielding_an_empty_town_catalog`、`Dfo.Server.Infrastructure.Tests.Content.PvfQuestDefinitionSourceTests.A_missing_archive_fails_with_an_actionable_message`，均非新增仓库测试。逐程序集结果与复跑说明见[验证记录](outputs/warehouse-storage-20261002/test-results.md)；TRX与日志保留在工作树上述artifacts目录。
+最终全量结果：**5429通过、0失败、2跳过**（真实PVF已启用）。跳过项为 `Dfo.Server.Infrastructure.Tests.Content.PvfTownDefinitionSourceTests.A_missing_archive_fails_rather_than_yielding_an_empty_town_catalog`、`Dfo.Server.Infrastructure.Tests.Content.PvfQuestDefinitionSourceTests.A_missing_archive_fails_with_an_actionable_message`，均非新增仓库测试。逐程序集结果与复跑说明见[验证记录](https://github.com/Gloria-GK-406/DNF-JP-86-Server/blob/eacd6d2797318ef9acf926cf1ac6019a2e47a135/Document/outputs/warehouse-storage-20261002/test-results.md)；TRX与日志保留在工作树上述artifacts目录。
 
 自动化重点是持久行为：阶段边界、重复购买/满级不扣费、材料不足不变更、后续失败整笔回滚、金币上限、同账号跨角色共享及跨账号隔离、装备 UID 与细节守恒、扩容前后所有到达路径一致。
 

@@ -6,7 +6,7 @@
 
 - 开发使用任务分支，经 PR 合并到 `main`；用户明确指定直接修改主干并推送的任务按其授权执行。
 - 创建 PR 前先按 [创建 PR 前同步主干](#创建-pr-前同步主干) 拉取主干，有更新则变基并处理冲突。
-- 所有 PR 都必须通过下面的 [Codex 审核闭环](#codex-审核闭环) 及当前提交 CI 后才合并，合并后按 [合并与清理](#合并与清理) 收尾。新功能另须先完成 [新功能开发流程](FeatureDevelopment.md) 中的用户测试。
+- 所有 PR 都必须通过下面的 [Codex 审核闭环](#codex-审核闭环) 及当前提交 CI 后才合并，合并后按 [合并与清理](#合并与清理) 收尾。新功能另须先完成 [新功能开发流程](https://github.com/Gloria-GK-406/DNF-JP-86-Server/blob/eacd6d2797318ef9acf926cf1ac6019a2e47a135/Document/FeatureDevelopment.md) 中的用户测试。
 - PR 面向 main 时运行 CI；合并产生 main push 后再次运行 CI。
 - 当前版本的唯一声明位于 `Server/Directory.Build.props` 的 `VersionPrefix`，修改权限见下面的版本规则。
 - 日常构建及 CI 候选包使用源码版本，程序集信息保留提交标识。修改版本本身不打 tag、不创建 Release；只有用户明确要求发布时才走下面的 tag 流程。
@@ -147,7 +147,7 @@ PR Linux 单元任务预算 15 分钟，Release Windows 总任务预算 90 分�
 ## 传输兼容与验证边界
 
 TouchSocket 的监听启动、快速重连及有序关闭存在版本相关边界；实现约束和升级验证要求统一见
-[玩法执行与传输兼容](GameplayExecution.md#物理关闭与框架兼容)。
+[玩法执行与传输兼容](https://github.com/Gloria-GK-406/DNF-JP-86-Server/blob/eacd6d2797318ef9acf926cf1ac6019a2e47a135/Document/GameplayExecution.md#物理关闭与框架兼容)。
 启动冒烟不替代实际客户端对 Linux 部署的验收。
 
 Windows checkout 通过进程级 Git 配置启用 `core.longpaths`，以保留较深的验收资料路径。

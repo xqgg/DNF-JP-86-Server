@@ -6,4 +6,4 @@ ClientVerified限于本角色、本次初始化投影及用户显示观察，不
 
 下一轮仅把第一字段改188，保持第二188、第三0；先确认显示0，再尝试蜘蛛洞穴入场。若客户端仍发0010，现有后端可能放行，应记录为当前实现缺口，不冒充正确服务端拒绝。
 
-样本：[t06-first-field187.jsonl](t06-first-field187.jsonl)，SHA256 `2aaa1370a3c1da91d41bde3115bd94c7edfed8661bc7ddaa3554b85b8687f7fe`。
+样本：[t06-first-field187.jsonl](https://github.com/Gloria-GK-406/DNF-JP-86-Server/blob/eacd6d2797318ef9acf926cf1ac6019a2e47a135/Document/outputs/issue-101/live/t06-first-field187.jsonl)，SHA256 `2aaa1370a3c1da91d41bde3115bd94c7edfed8661bc7ddaa3554b85b8687f7fe`。

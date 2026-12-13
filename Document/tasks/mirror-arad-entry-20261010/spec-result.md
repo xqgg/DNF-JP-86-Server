@@ -29,7 +29,7 @@
 
 审查后定向新鲜验证：领域94/94、协议61/61、真实PVF镜像/地图/循环4/4，全部无跳过。不同运行之间有重叠，不能将次数累加为新增测试数量。
 
-既有失败：`PvfQuestEnemyRewardTests.A21_APC_object_and_repeated_candidate_declarations_are_preserved` 与 `PvfQuestDefinitionSourceTests.Projects_every_neutral_eligibility_input_from_the_real_archive`，预期2814任务、当前资源实际3252。用b9717c65原始reader隔离重跑，两个用例同样失败；未为了全绿修改这些资源快照断言。[证据清单](verification/evidence-manifest.md)、[契约覆盖](verification/completion-evidence.md)、[独立审查](reviews/change-review.md)。
+既有失败：`PvfQuestEnemyRewardTests.A21_APC_object_and_repeated_candidate_declarations_are_preserved` 与 `PvfQuestDefinitionSourceTests.Projects_every_neutral_eligibility_input_from_the_real_archive`，预期2814任务、当前资源实际3252。用b9717c65原始reader隔离重跑，两个用例同样失败；未为了全绿修改这些资源快照断言。[证据清单](https://github.com/Gloria-GK-406/DNF-JP-86-Server/blob/eacd6d2797318ef9acf926cf1ac6019a2e47a135/Document/tasks/mirror-arad-entry-20261010/verification/evidence-manifest.md)、[契约覆盖](https://github.com/Gloria-GK-406/DNF-JP-86-Server/blob/eacd6d2797318ef9acf926cf1ac6019a2e47a135/Document/tasks/mirror-arad-entry-20261010/verification/completion-evidence.md)、[独立审查](https://github.com/Gloria-GK-406/DNF-JP-86-Server/blob/eacd6d2797318ef9acf926cf1ac6019a2e47a135/Document/tasks/mirror-arad-entry-20261010/reviews/change-review.md)。
 
 ## 未覆盖与待实机
 

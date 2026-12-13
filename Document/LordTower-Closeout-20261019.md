@@ -6,7 +6,7 @@
 
 完整服务端实现及原生happy path已接受。运行代码为`caab34e29478b8cd8b89413231f145b327855834`，包括原生002D双255标记误拒绝的修复。现服日志同一run `aa56b6a8-291d-41a7-b7b6-43ff7fca2ee5`显示依次推进第2～8层，随后发送0335奖励通知；用户确认是原生happy path接受的权威依据。
 
-不将总体确认扩为多人、断线、全灭、满包、故障回滚、日切、全部随机奖励与协议未知字段逐项ClientVerified。原始[完整清单](LordTower-Acceptance-20261019.md)保留为扩展测试参考；服务端自动回归与实机证据继续分开。开始下一个任务按钮回城由#119跟踪，绝望塔100层循环由#174跟踪，均保留独立范围。
+不将总体确认扩为多人、断线、全灭、满包、故障回滚、日切、全部随机奖励与协议未知字段逐项ClientVerified。原始[完整清单](https://github.com/Gloria-GK-406/DNF-JP-86-Server/blob/eacd6d2797318ef9acf926cf1ac6019a2e47a135/Document/LordTower-Acceptance-20261019.md)保留为扩展测试参考；服务端自动回归与实机证据继续分开。开始下一个任务按钮回城由#119跟踪，绝望塔100层循环由#174跟踪，均保留独立范围。
 
 ## 检查
 
@@ -20,4 +20,4 @@
 
 普通checkout `E:/Project/DNF/DNF-JP-86-Server`切回本轮汇总分支，删除已合并的本地`task/lord-tower-20261019`。本任务没有独立linked worktree，远端也没有该任务分支；另一个`E:/Project/DNF/DNF-JP-86-Server-docsync`工作区和其他分支保留。18项既有未跟踪文件哈希不变。
 
-现服保持`artifacts/lord-tower-move-fix-20261019/runtime/Dfo.Server.Host.exe`，版本`0.2.7+caab34e29478b8cd8b89413231f145b327855834`。收尾不替换运行产物或重启；玩家数据库、PVF、SQLite备份、历史runtime和有效取证资料保留。首次部署快照见[部署记录](LordTower-Deployment-20261019.md)，最新运行身份与数据库审计在`artifacts/lord-tower-move-fix-20261019/`。
+现服保持`artifacts/lord-tower-move-fix-20261019/runtime/Dfo.Server.Host.exe`，版本`0.2.7+caab34e29478b8cd8b89413231f145b327855834`。收尾不替换运行产物或重启；玩家数据库、PVF、SQLite备份、历史runtime和有效取证资料保留。首次部署快照见[部署记录](https://github.com/Gloria-GK-406/DNF-JP-86-Server/blob/eacd6d2797318ef9acf926cf1ac6019a2e47a135/Document/LordTower-Deployment-20261019.md)，最新运行身份与数据库审计在`artifacts/lord-tower-move-fix-20261019/`。

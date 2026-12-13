@@ -1,6 +1,6 @@
 # #371 A21 动作入口取证
 
-服务端基线 `eb0efd126`，底层实现与 `aae13ba82` 相同。客户端内容和 dev PVF 的 SHA-256 与 [调查快照](source-manifest.json)一致。静态取证使用 `debug:20261115.3` 的 `DNF.unpacked-b1-full.exe`，SHA-256 `e13d6ea97bf81ae9f15249b639f69a5bbff578e64bb8c7ba64478a9ed93cbdfc`，ImageBase `0x00400000`。本页地址均为 RVA。
+服务端基线 `eb0efd126`，底层实现与 `aae13ba82` 相同。客户端内容和 dev PVF 的 SHA-256 与 [调查快照](https://github.com/Gloria-GK-406/DNF-JP-86-Server/blob/eacd6d2797318ef9acf926cf1ac6019a2e47a135/Document/tasks/consumable-actions-371/evidence/source-manifest.json)一致。静态取证使用 `debug:20261115.3` 的 `DNF.unpacked-b1-full.exe`，SHA-256 `e13d6ea97bf81ae9f15249b639f69a5bbff578e64bb8c7ba64478a9ed93cbdfc`，ImageBase `0x00400000`。本页地址均为 RVA。
 
 ## 动作字段的来源
 
@@ -21,7 +21,7 @@
 
 ## 首批路径核对样本
 
-内容取自 [PVF 扫描](pvf-actions.json)。材料为脚本声明，实际消耗时点随客户端最终操作取证。
+内容取自 [PVF 扫描](https://github.com/Gloria-GK-406/DNF-JP-86-Server/blob/eacd6d2797318ef9acf926cf1ac6019a2e47a135/Document/tasks/consumable-actions-371/evidence/pvf-actions.json)。材料为脚本声明，实际消耗时点随客户端最终操作取证。
 
 | 矩阵 | 代表 ID | PVF 事实 | 需要记录的 A21 观察 |
 |---|---:|---|---|

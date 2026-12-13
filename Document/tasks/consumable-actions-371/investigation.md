@@ -2,7 +2,7 @@
 
 ## 1. 证据与本轮边界
 
-调查时间：2026-11-17。范围以 [issue 快照](evidence/issue-371.json) 为准，原 issue 为 [GitHub #371](https://github.com/Gloria-GK-406/DNF-JP-86-Server/issues/371)。该快照仍为 OPEN，未分配负责人、无评论；前一轮只读查询未发现关联 PR，timeline 只有标签与 #372/#373/#374 的交叉引用。未从 issue 状态推断所有本地工作状态。
+调查时间：2026-11-17。范围以 [issue 快照](https://github.com/Gloria-GK-406/DNF-JP-86-Server/blob/eacd6d2797318ef9acf926cf1ac6019a2e47a135/Document/tasks/consumable-actions-371/evidence/issue-371.json) 为准，原 issue 为 [GitHub #371](https://github.com/Gloria-GK-406/DNF-JP-86-Server/issues/371)。该快照仍为 OPEN，未分配负责人、无评论；前一轮只读查询未发现关联 PR，timeline 只有标签与 #372/#373/#374 的交叉引用。未从 issue 状态推断所有本地工作状态。
 
 | 来源 | 当前身份 | 本轮实际核对 | 证据效力 |
 |---|---|---|---|
@@ -15,7 +15,7 @@
 | 第三方 | `Research/third-party-s4a21-v3.3/decompiled/DfoServer`；相关文件哈希见证据 | 宠物、期限券、幸运星、故事簿、塔券、觉醒冷却、公会与小游戏处理 | ThirdPartyReference，仅提供线索；且多处仅支持少数ID |
 | 70参考 | `Research/1995chen-dnf/other/等级补丁/70/df_game_r`，SHA-256 `cf45f4e8514c3bf560dd322c146f8441249f6c28246ec8566dcf9ebc4e1b2eb7` | 本轮读取已有70专项调查，并对79个标签作原文件字符串存在性核对 | 70Reference；不移植16B请求或旧枚举 |
 
-本轮没有启动/attach游戏，没有新抓包，没有读写当前玩家库，没有读取线上日志。当前客户端清单、活动开启情况及数据库路径不能由旧记录推定。原始盘点资料位于主工作区未入库目录，文件身份见 [source-manifest.json](evidence/source-manifest.json)；本任务以重新扫描和独立保存的scope为主要输入。
+本轮没有启动/attach游戏，没有新抓包，没有读写当前玩家库，没有读取线上日志。当前客户端清单、活动开启情况及数据库路径不能由旧记录推定。原始盘点资料位于主工作区未入库目录，文件身份见 [source-manifest.json](https://github.com/Gloria-GK-406/DNF-JP-86-Server/blob/eacd6d2797318ef9acf926cf1ac6019a2e47a135/Document/tasks/consumable-actions-371/evidence/source-manifest.json)；本任务以重新扫描和独立保存的scope为主要输入。
 
 ## 2. 本仓为什么拒绝，以及不能怎样修
 
@@ -30,11 +30,11 @@
 - 不能把请求offset7当物品ID。物品必须从当前精确会话的权威槽位取得，再校验PVF动作及目标。
 - 不能把未支持类型回成功并扣量；否则会把 #371 的“用不了”变成 #374 的“白扣”。
 
-权威协议事实继续由 [0x0204](../../../protocol/game/client-to-server/0x0204.md) 维护。本轮静态摘录在 [client-static.json](evidence/client-static.json)，没有新增完整动作映射，故本轮未把候选枚举写成协议事实，也未升级 catalog 成熟度。
+权威协议事实继续由 [0x0204](../../../protocol/game/client-to-server/0x0204.md) 维护。本轮静态摘录在 [client-static.json](https://github.com/Gloria-GK-406/DNF-JP-86-Server/blob/eacd6d2797318ef9acf926cf1ac6019a2e47a135/Document/tasks/consumable-actions-371/evidence/client-static.json)，没有新增完整动作映射，故本轮未把候选枚举写成协议事实，也未升级 catalog 成熟度。
 
 ## 3. 原盘点与验收必须修正的地方
 
-以下为现行PVF直接可复核内容，完整路径、文案和参数在 [scope.json](evidence/scope.json)，不是照标签名称推测：
+以下为现行PVF直接可复核内容，完整路径、文案和参数在 [scope.json](https://github.com/Gloria-GK-406/DNF-JP-86-Server/blob/eacd6d2797318ef9acf926cf1ac6019a2e47a135/Document/tasks/consumable-actions-371/evidence/scope.json)，不是照标签名称推测：
 
 | 物品/动作 | 观察 | 实现与验收影响 |
 |---|---|---|
@@ -128,4 +128,4 @@
 - 客户端界面存在但本服缺玩法，结果是“本服未实现”；活动没开启、当前点不出请求或缺资源，都不能单独证明A21完全不支持。
 - 暂时拒绝可以作为安全中间态，但不能满足原issue“能用或有证据不支持”的最终条件。最终关单需逐行完成，或由用户明确调整issue范围/验收。
 
-建议采用[实现方案](implementation-plan.md)的分批路线，并将只读UI不消费、额外材料按实际操作扣除、玩法缺口不冒充不支持作为方案评审时首先确认的规则。
+建议采用[实现方案](https://github.com/Gloria-GK-406/DNF-JP-86-Server/blob/eacd6d2797318ef9acf926cf1ac6019a2e47a135/Document/tasks/consumable-actions-371/implementation-plan.md)的分批路线，并将只读UI不消费、额外材料按实际操作扣除、玩法缺口不冒充不支持作为方案评审时首先确认的规则。

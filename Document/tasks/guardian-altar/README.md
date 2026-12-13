@@ -2,7 +2,7 @@
 
 适用：A21 守护者祭坛（Advance Altar），DGN3511–3523。它与无尽／极限祭坛11006／11007的状态、调度和协议分别归属。
 
-功能分支：`codex/168-guardian-altar`；收尾基线、验证与集成状态见[收尾记录](closeout.md)。
+功能分支：`codex/168-guardian-altar`；收尾基线、验证与集成状态见[收尾记录](https://github.com/Gloria-GK-406/DNF-JP-86-Server/blob/eacd6d2797318ef9acf926cf1ac6019a2e47a135/Document/tasks/guardian-altar/closeout.md)。
 用户授权独立会话实现 #168，入口由本会话探查并提出解决方案。关联需求：
 [#168](https://github.com/Gloria-GK-406/DNF-JP-86-Server/issues/168)、
 [#170](https://github.com/Gloria-GK-406/DNF-JP-86-Server/issues/170)，2026-10-27已读取正文；#168无评论。
@@ -63,7 +63,7 @@
 `--xrefs`输出的是字节扫描候选，只有重新解码调用者函数确认后的调用路径才能作为证据。
 未从有效函数边界起始的候选反汇编片段也不作为证明；正文只引用已核实路径。
 原始摘录见本目录`client-*.txt`、`70-*.txt`，每份均带输入哈希。
-入口PVF扫描由[探针](probe/Program.cs)生成，分别保存`entrance-pvf-current.txt`和`entrance-pvf-scan.txt`。
+入口PVF扫描由[探针](https://github.com/Gloria-GK-406/DNF-JP-86-Server/blob/eacd6d2797318ef9acf926cf1ac6019a2e47a135/Document/tasks/guardian-altar/probe/Program.cs)生成，分别保存`entrance-pvf-current.txt`和`entrance-pvf-scan.txt`。
 
 ## 当前实现
 
@@ -102,8 +102,8 @@
 
 ## 验证及部署
 
-本目录[验证记录](verification.md)列出最终自动检查、失败身份和实机边界；
-[实机验收](acceptance.md)给出编号步骤；[部署准备](deployment.md)记录隔离产物及切换前置条件。
+本目录[验证记录](https://github.com/Gloria-GK-406/DNF-JP-86-Server/blob/eacd6d2797318ef9acf926cf1ac6019a2e47a135/Document/tasks/guardian-altar/verification.md)列出最终自动检查、失败身份和实机边界；
+[实机验收](acceptance.md)给出编号步骤；[部署准备](https://github.com/Gloria-GK-406/DNF-JP-86-Server/blob/eacd6d2797318ef9acf926cf1ac6019a2e47a135/Document/tasks/guardian-altar/deployment.md)记录隔离产物及切换前置条件。
 功能已在默认端口使用主干实际玩家库部署并完成本轮实机反馈；备份与数据完整性见部署manifest。
 客户端及PVF未修改；当前运行身份与源码HEAD分开记录。
 

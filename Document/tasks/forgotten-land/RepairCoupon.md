@@ -7,7 +7,7 @@ decision: manual_required
 
 修理券扣量与单件耐久修复已通过离线验证和A21实机总体验收，用户反馈“修理券测试没问题”。日志对应角色8两次成功操作：目标装备12、17，材料源槽108，结果None。未单独反馈的边界不扩为逐项实机通过。
 分支为`codex/77-forgotten-land`；整项功能仍在验收，保留未提交改动，不创建PR或调整版本。
-修理规则唯一正文见[物品与容器](../../ItemContainers.md#装备修理与修理券)。部署沿用原玩家库、保留10分钟；部署核对时2026-10-29游戏日自然剩余1/1，角色8有7张券，没有重置次数或发放物品。这些数值不代表验收后的余额。
+修理规则唯一正文见[物品与容器](https://github.com/Gloria-GK-406/DNF-JP-86-Server/blob/eacd6d2797318ef9acf926cf1ac6019a2e47a135/Document/ItemContainers.md#装备修理与修理券)。部署沿用原玩家库、保留10分钟；部署核对时2026-10-29游戏日自然剩余1/1，角色8有7张券，没有重置次数或发放物品。这些数值不代表验收后的余额。
 
 ## 原因与证据
 
@@ -17,7 +17,7 @@ decision: manual_required
   成功接收函数VA01122C40读取金币、目标列表／槽和耐久更新控制字段；不把最后一个u16改成修理券源槽。
   [有界指令摘录](evidence/client-repair-coupon-paths.txt)保留来源和地址，未附加客户端进程。
 - ClientStatic／内容：10093456为`[repair coupon]`，限定地下城4000和`[dungeon]`，可以免费修理一件装备。
-  [脚本原文](evidence/chaser-other-items.txt)与实际PVF内容测试一致。
+  [脚本原文](https://github.com/Gloria-GK-406/DNF-JP-86-Server/blob/eacd6d2797318ef9acf926cf1ac6019a2e47a135/Document/tasks/forgotten-land/evidence/chaser-other-items.txt)与实际PVF内容测试一致。
 - 服务日志：上一轮三次CMD0017失败响应，修理券未被消耗。没有成对原始请求／响应体，不能将静态字段核对当成WireCaptured。
 
 ## 离线验证

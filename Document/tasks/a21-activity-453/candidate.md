@@ -19,7 +19,7 @@
 
 ## 隔离演练
 
-用本分支构建 Host。使用全新临时 SQLite，或在主线数据库的隔离副本上运行 `Tool/DbMigrate` 迁到 v80。用 `dotnet run --project Tool/PvfPhantomAnvilNpcPatch -c Release -- <dev.pvf> <新派生.pvf>` 派生实验档案，经独立 ClientStore 登记后让服务端和客户端使用同哈希的 PVF。补丁登记铁砧资源和小地图传送目标，移除未经托管的交换菜单，给领取列表中的 29 件武器绑定专用强化表。按 [Host 的构建与配置说明](../../BuildAndTest.md) 配置独立端口与数据库。开启下面两个宿主配置，再在 GM 托管活动设置 `2453` 的有效期和启停。使用同一期次时，账号领取记录继续生效。
+用本分支构建 Host。使用全新临时 SQLite，或在主线数据库的隔离副本上运行 `Tool/DbMigrate` 迁到 v80。用 `dotnet run --project Tool/PvfPhantomAnvilNpcPatch -c Release -- <dev.pvf> <新派生.pvf>` 派生实验档案，经独立 ClientStore 登记后让服务端和客户端使用同哈希的 PVF。补丁登记铁砧资源和小地图传送目标，移除未经托管的交换菜单，给领取列表中的 29 件武器绑定专用强化表。按 [Host 的构建与配置说明](https://github.com/Gloria-GK-406/DNF-JP-86-Server/blob/eacd6d2797318ef9acf926cf1ac6019a2e47a135/Document/BuildAndTest.md) 配置独立端口与数据库。开启下面两个宿主配置，再在 GM 托管活动设置 `2453` 的有效期和启停。使用同一期次时，账号领取记录继续生效。
 
 ```powershell
 $env:PhantomAnvil__Enabled = 'true'

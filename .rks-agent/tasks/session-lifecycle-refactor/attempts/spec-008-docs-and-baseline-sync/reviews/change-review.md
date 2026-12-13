@@ -22,7 +22,7 @@ target: 29eafdf1138abfdaf967272814ab2e7283ebc3b1
 
 - `SessionEntryFailures.CanUseFallback` 贯穿出勤面板及进入协调者，普通面板读取 IOException 仍给空面板并继续。结果不明及栅栏错误沿常规失败传播。`Context.Refuse` 与 `Decline` 也拒绝把结构异常转成普通拒绝或放弃。剩余独立 `GuildDailyContributionDelivery` 用于聊天。
 - `GuildAttendanceEntryParticipantTests` 覆盖实际栅栏入口与注入的结果不明，锁定回滚、无投影及跳过日贡献；修复前两例按预期失败，修复后定向 147 项通过。复审者核对已有证据，完成验证由实施方另外执行。
-- [会话生命周期](../../../../../../Document/GameplayExecution.md#会话生命周期)准确保留持久化保障、断线拆除和具名清理。未发现直接重大回归。
+- [会话生命周期](https://github.com/Gloria-GK-406/DNF-JP-86-Server/blob/eacd6d2797318ef9acf926cf1ac6019a2e47a135/Document/GameplayExecution.md#会话生命周期)准确保留持久化保障、断线拆除和具名清理。未发现直接重大回归。
 
 ## 注释复审
 

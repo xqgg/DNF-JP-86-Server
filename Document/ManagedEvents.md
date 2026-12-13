@@ -1,6 +1,6 @@
 # 托管活动开发指南
 
-托管活动是由 GM 配置有效期和启停、由服务端按查询时刻判定开放的运营功能，例如周签到、骑士马战和定时副本入口。角色在交易、副本或决斗中的运行态占用由 [角色活动准入](CurrentCharacterFacts.md#活动准入与同频道) 管理。
+托管活动是由 GM 配置有效期和启停、由服务端按查询时刻判定开放的运营功能，例如周签到、骑士马战和定时副本入口。角色在交易、副本或决斗中的运行态占用由 [角色活动准入](https://github.com/Gloria-GK-406/DNF-JP-86-Server/blob/eacd6d2797318ef9acf926cf1ac6019a2e47a135/Document/CurrentCharacterFacts.md#活动准入与同频道) 管理。
 
 ## 新增托管活动
 
@@ -31,7 +31,7 @@
 
 ## 城镇活动 NPC 显隐
 
-新增或调整活动 NPC 时，按专项规范选择放置方式，接入活动状态并验收。 [城镇活动 NPC 显隐规范](TownEventNpcVisibility.md)
+新增或调整活动 NPC 时，按专项规范选择放置方式，接入活动状态并验收。 [城镇活动 NPC 显隐规范](https://github.com/Gloria-GK-406/DNF-JP-86-Server/blob/eacd6d2797318ef9acf926cf1ac6019a2e47a135/Document/TownEventNpcVisibility.md)
 
 ## 回归录制
 
@@ -53,7 +53,7 @@ UPDATE_MANAGED_EVENT_BASELINE=1 dotnet test Server/tests/Dfo.Server.Host.Tests -
 
 声明 `DefaultNewSeasonDurationDays` 的活动从停用状态启用时，新建期次、设定有效期和冻结规则在同一事务提交。GM 页面可提交完整的起止时间。仅携带启用动作时，如有未使用且尚未过期的配置有效期则沿用，否则用服务端当前时间和声明的默认天数。默认保留旧期次玩法数据。需要清理旧进度的活动通过 `IManagedEventSeasonReset` 在换期事务中清理自己的记录，已发奖励仍按原来的归属保存。
 
-`IEventPeriodRuleService` 计算包含开始、排除结束的有效区间。开放判断还检查声明是否可用。通知协调进度与玩法实际生效分开，见 [托管活动通知](EventsAndNotifications.md#托管活动通知)。
+`IEventPeriodRuleService` 计算包含开始、排除结束的有效区间。开放判断还检查声明是否可用。通知协调进度与玩法实际生效分开，见 [托管活动通知](https://github.com/Gloria-GK-406/DNF-JP-86-Server/blob/eacd6d2797318ef9acf926cf1ac6019a2e47a135/Document/EventsAndNotifications.md#托管活动通知)。
 
 ## 扩展点
 
@@ -71,7 +71,7 @@ UPDATE_MANAGED_EVENT_BASELINE=1 dotnet test Server/tests/Dfo.Server.Host.Tests -
 | 机制 | 类型 | 登记点 | 键与唯一性 | 活动提供 |
 |---|---|---|---|---|
 | 通关结算奖励 | 贡献 | `IDungeonClearRewardContribution` | 按 `Order` 排序 | 结算事务内发放并返回物品回执 |
-| 通关后进度 | 观察 | `AddManagedEventClearProgress<TEvent, TSubscriber>()` | 每个活动一个可靠订阅者 | 接受条件与记录，见 [托管活动通知](EventsAndNotifications.md#托管活动通知) |
+| 通关后进度 | 观察 | `AddManagedEventClearProgress<TEvent, TSubscriber>()` | 每个活动一个可靠订阅者 | 接受条件与记录，见 [托管活动通知](https://github.com/Gloria-GK-406/DNF-JP-86-Server/blob/eacd6d2797318ef9acf926cf1ac6019a2e47a135/Document/EventsAndNotifications.md#托管活动通知) |
 | NPC 商店准入 | 认领 | `AddNpcShopParticipant<TOwner>(npcIds, shopIds, admits)`，或实现 `INpcShopParticipant` | NPC ID 与商店 ID 各自全局唯一，重复登记在构建登记表时失败 | 准入判定；需要时声明拒绝过期请求 |
 | NPC 商店限购计数 | 认领 | `INpcShopCounterScope` | 按 NPC ID 唯一 | 改写计数键，例如按期次分开 |
 | NPC 商店替代货币 | 认领 | `INpcShopPriceContribution` | 按 NPC ID 与商店 ID 唯一 | 某种材料可由另一物品代付 |
@@ -97,7 +97,7 @@ UPDATE_MANAGED_EVENT_BASELINE=1 dotnet test Server/tests/Dfo.Server.Host.Tests -
 | 疲劳消耗 | 贡献 | 实现 `IFatigueSpendParticipant`，`TryAddEnumerable` 登记 | 不需唯一；至多一个参与者给出客户端的燃烧进度 | 在扣除事务内返还部分疲劳并记录自己的进度 |
 | 经验发放 | 观察 | 实现 `IExperienceAwardObserver`，`AddSingleton` 登记 | 不需唯一 | 在发放事务内、等级变化之后记录自己的进度，不改动发放结果 |
 | 礼包开启 | 认领 | 实现 `IPackageOpeningParticipant`，`AddSingleton` 登记 | 按来源物品 ID 唯一；重复时开启该礼包失败 | 在开启写单元内改写发放内容与投递方式，并按实际回执完成自己的记录 |
-| 副本首领通关 | 贡献 | 实现 `IDungeonBossClearHook`，`AddSingleton` 登记 | 按 `DungeonRunKind` 至多一个，种类集合见 [地下城玩法种类](DungeonRunKinds.md) | 该玩法种类的首领通关奖励，与击杀同事务提交或回滚 |
+| 副本首领通关 | 贡献 | 实现 `IDungeonBossClearHook`，`AddSingleton` 登记 | 按 `DungeonRunKind` 至多一个，种类集合见 [地下城玩法种类](https://github.com/Gloria-GK-406/DNF-JP-86-Server/blob/eacd6d2797318ef9acf926cf1ac6019a2e47a135/Document/DungeonRunKinds.md) | 该玩法种类的首领通关奖励，与击杀同事务提交或回滚 |
 | 选角入场 | 贡献 | 实现 `ISessionEntryParticipant`，按 `SessionEntrySlots` 选槽位登记 | 按槽位编排，见下文选角入场说明 | 登录记录、登录发放与寄信等入场写入；只展示的帧改用客户端参与者 |
 
 活动不提供聊天文字指令。玩家操作只走客户端原生消息（NPC 菜单、活动窗口、道具使用等），聊天发送不为活动截获任何文字；以 `!` 开头的行按普通聊天发出。客户端没有原生入口的玩法不上线，不以聊天指令代替。
@@ -134,7 +134,7 @@ NPC 传送药水（`[npc teleport potion]`）属于原生传送机制：内容�
 | 疲劳投影 | 换房、疲劳刷新与副本入场发出疲劳帧后，传入精确会话和本次采样时间；帧紧接在 `AfterFatigue`，须是通知帧 | 沿用调用方的发送边界，刷新侧与疲劳帧同批登记 |
 | 城镇切区 | 切区成功后传入目的区域和本次切区时间，仅运行登记了 `AfterTownAreaArrival` 的参与者 | 共享显隐从 `IActivityTownNpcDomainService` 读取，玩法状态由对应参与者读取。通知按精确会话组帧 |
 
-活动可发出 `EventRefreshReason.EventSignal`，携带本活动 ID 和由活动定义的种类；每日重置统一使用 `EventSignal.DayResetKind`。处理该信号的参与者按 ID 与种类选择是否返回专属帧。刷新原因与通关后的刷新见 [托管活动通知](EventsAndNotifications.md#托管活动通知)。
+活动可发出 `EventRefreshReason.EventSignal`，携带本活动 ID 和由活动定义的种类；每日重置统一使用 `EventSignal.DayResetKind`。处理该信号的参与者按 ID 与种类选择是否返回专属帧。刷新原因与通关后的刷新见 [托管活动通知](https://github.com/Gloria-GK-406/DNF-JP-86-Server/blob/eacd6d2797318ef9acf926cf1ac6019a2e47a135/Document/EventsAndNotifications.md#托管活动通知)。
 
 入场栅栏保护发布前事务和快照一致性。刷新、回城与城镇切区是只读投影，允许领域读口使用自己的读快照，沿用参与者依赖守护检查事务和出站接口。
 

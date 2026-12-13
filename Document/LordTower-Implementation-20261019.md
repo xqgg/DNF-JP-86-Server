@@ -46,7 +46,7 @@ BossTowerTicketRefilled经LiveOnly订阅投影到当前精确会话库存；选�
 
 ## 原生验收与扩展边界
 
-首层走门的实机接收日志已定位误拒绝：客户端发送双255，旧实现要求parity唯一坐标。修复及回归说明见[换层修复](LordTower-MoveFix-20261019.md)。运行代码`caab34e29478b8cd8b89413231f145b327855834`部署后，用户确认领主塔happy path通过，换层问题随核心流程验收闭合。
+首层走门的实机接收日志已定位误拒绝：客户端发送双255，旧实现要求parity唯一坐标。修复及回归说明见[换层修复](https://github.com/Gloria-GK-406/DNF-JP-86-Server/blob/eacd6d2797318ef9acf926cf1ac6019a2e47a135/Document/LordTower-MoveFix-20261019.md)。运行代码`caab34e29478b8cd8b89413231f145b327855834`部署后，用户确认领主塔happy path通过，换层问题随核心流程验收闭合。
 
 原始完整验收清单仍覆盖NPC兑换、结果三按钮、零疲劳/退出/全灭、多人Ready/队长变化/断线、满包与故障回滚及06:00补票等。用户本次是happy path整体确认，未逐项报告这些扩展边界全部通过；相应用例保留自动证据及后续原生回归边界。0333练习语义、0048三按钮和002D成功无ACK的字段证据继续分级，不将happy path接受扩大为每个字段或全部分支ClientVerified。
 

@@ -35,7 +35,7 @@
 
 ## 自动证据与判断边界
 
-已有阶段自动验证见 [completion-evidence.md](verification/completion-evidence.md)，当前任务范围见 [TaskContract.md](TaskContract.md)，规则来源见 [tw70.md](evidence/tw70.md)。首次P-01发生选角断线，修复与新鲜验证见 [login-disconnect-20260930.md](verification/login-disconnect-20260930.md)；P-01至P-10均依据用户明确反馈记录为通过；孵化曾仅取得请求，随后实现并复验通过。不是由自动验证替代用户验收。
+已有阶段自动验证见 [completion-evidence.md](https://github.com/Gloria-GK-406/DNF-JP-86-Server/blob/eacd6d2797318ef9acf926cf1ac6019a2e47a135/Document/tasks/creature-system/verification/completion-evidence.md)，当前任务范围见 [TaskContract.md](https://github.com/Gloria-GK-406/DNF-JP-86-Server/blob/eacd6d2797318ef9acf926cf1ac6019a2e47a135/Document/tasks/creature-system/TaskContract.md)，规则来源见 [tw70.md](https://github.com/Gloria-GK-406/DNF-JP-86-Server/blob/eacd6d2797318ef9acf926cf1ac6019a2e47a135/Document/tasks/creature-system/evidence/tw70.md)。首次P-01发生选角断线，修复与新鲜验证见 [login-disconnect-20260930.md](https://github.com/Gloria-GK-406/DNF-JP-86-Server/blob/eacd6d2797318ef9acf926cf1ac6019a2e47a135/Document/tasks/creature-system/verification/login-disconnect-20260930.md)；P-01至P-10均依据用户明确反馈记录为通过；孵化曾仅取得请求，随后实现并复验通过。不是由自动验证替代用户验收。
 
 两项旧 `CreatureGoesBackOnTests` 失败已在本次收尾定位：测试seed以PutAsync创建没有详情的新宠物，被正确的持久化身份保护拒绝。seed改为PutNewAsync提供创建详情，真实PVF下三项全部通过，生产逻辑未改。P01–P10普通范围收尾；后续条件项和完整宠物任务仍不由此标完成，详见[当前收尾](verification/closeout-20260930.md)。
 

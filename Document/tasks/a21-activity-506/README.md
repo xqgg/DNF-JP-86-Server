@@ -78,7 +78,7 @@ dotnet test Server/tests/Dfo.Server.Application.Tests --filter FullyQualifiedNam
 
 ## A21 实机步骤
 
-1. 构建本分支，在另行安排的验收窗口启动独立 Host。使用新测试库，或从已授权的基线做 SQLite backup API 快照后派生测试库。为 Gate、GM、Channel 和各 Game listener 分配不同空闲端口，按 [隔离 Host 配置](../a21-issue-102/manual-verification.md#启动与就绪检查) 核对 PID、实际监听与客户端公布地址。用 ClientStore 新建两个 `trace` 客户端并连到本 Host，客户端和服务端均使用上述候选 PVF。真实入口和双端组队开始前核对两个客户端的版本哈希。
+1. 构建本分支，在另行安排的验收窗口启动独立 Host。使用新测试库，或从已授权的基线做 SQLite backup API 快照后派生测试库。为 Gate、GM、Channel 和各 Game listener 分配不同空闲端口，按 [隔离 Host 配置](https://github.com/Gloria-GK-406/DNF-JP-86-Server/blob/eacd6d2797318ef9acf926cf1ac6019a2e47a135/Document/tasks/a21-issue-102/manual-verification.md#启动与就绪检查) 核对 PID、实际监听与客户端公布地址。用 ClientStore 新建两个 `trace` 客户端并连到本 Host，客户端和服务端均使用上述候选 PVF。真实入口和双端组队开始前核对两个客户端的版本哈希。
 2. 先用 50 级以上角色在活动关闭时进入赛丽亚房，核对入口诸葛亮不出现。留在原处让隔离 GM 启用、停用、再启用，记录 `0x006C` 中 `4115` 的有无、实体数量，以及是否要切区或重登。点击区域移动，记录进入 `2:69` 的双向帧，从营地下方出口打开选图。验证普通、公会视图切换，记录 `0x000F`、`0x035D`、`0x025B` 和选图的 `0x0010`。另一位测试角色也准备为 50 级以上，另备 49 级门槛对照。
 3. 普通线单刷。确认进场前襄阳受限，击败张飞并回营地后襄阳可进。击败襄阳曹操，回城查看两封通关邮件，各领取 2 枚印信。用营地诸葛亮商店兑换一个馒头，核对少 1 枚印信、多 1 个馒头。第三次入场后再尝试第四次，确认次数和疲劳。
 4. 在公会视图用无公会角色单刷长坂坡和襄阳。襄阳先打曹操，再通过后方门打吕布。两名不同公会的角色组队时应拒绝且不扣次，两名同公会角色应可入场。成功通关时每人可领 4 枚印信。

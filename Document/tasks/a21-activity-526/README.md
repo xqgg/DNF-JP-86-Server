@@ -23,7 +23,7 @@
 - **历史玩法。** 2016-03 国服同期体验服攻略记录组队时活动材料及普通邀请函折半。同期活动转载记录活动地图、硬币及 8 枚成本、每日和累计任务。2015-10「荣耀挑战」记录金币换非常困难深渊，属于另一套勾选。检索了腾讯公告存档、日服 Nexon 更新公告和常见视频站，未找到可以核对本期原生窗口操作的实录。[组队省票体验服记录](https://dnf.17173.com/moregame123/ddhfssy_2.shtml) · [2016-03 活动说明](https://www.jb51.net/gonglue/438520.html) · [2015-10 华丽挑战活动说明](https://games.sina.cn/gzone/dnf/2015-10-23/details-ifxizwsf8783480.d.html?vt=4&wm=1162mp) · [日服 2015-07 另一深渊活动公告](https://arad.nexon.co.jp/news/update_view.aspx?no=6397)
 - **ContentStatic。** dev PVF SHA-256 `A97132DDA0970B3E0CE7C3DE8052ACF0BE2664F52E26C819B1D8CB6D427CFCD2`。`event/chn_event/chn_friendshiphellpartyevent.evt` 声明账号每日奖励条目 `1–5`、一次性条目键 `88` 和邮件键 `1379/1380`。专用 XUI 在 `ui/event/chn_event_2016/friendship_hellparty/friendshiphellpartywindow.xui`。`event/hellpartyevent.evt` 的 `[entrance item]` 声明 `490000707 × 8`，该物品说明支持组队折半。dev 与本地 upstream PVF 都能找到友情 EVT、XUI 和硬币。EVT 里若干数字直接作为本档案 DGN ID 时会落入教程图、其他地区或缺项，尚缺原生映射依据。
 - **ClientStatic。** [CMD 0x04C3](../../../protocol/game/client-to-server/0x04C3.md) 由 `0x35D` 活动窗口逐项发送勾选索引，[NOTI 0x049C](../../../protocol/game/server-to-client/NOTI-0x049C.md) 消费 32 字节刷新窗口。原生勾选是否改变准入或触发发奖仍待核对。[CMD 0x0413](../../../protocol/game/client-to-server/0x0413.md) 属另一地区活动勾选，原生检查 key `0x86F`。本服候选使用 [CMD 0x0010](../../../protocol/game/client-to-server/0x0010.md) 主动入口和 [NOTI 0x006C](../../../protocol/game/server-to-client/NOTI-0x006C.md) 公共活动日历。[A21 静态调查](../../abyss-research-20261007/client.md)
-- **70Reference / UpstreamImplementation。** [70 ELF 参考](../../abyss-research-20261007/70-reference.md) 的 `CheckHaveHellPartyPassItem`、`UseSealDoorItems` 提供逐成员查票和扣票对照。`ServerS4A21@5ea893b` 的 `PacketTypesA21.cs` 为友情消息登记枚举，未找到对应处理；`GameProtocolHandler.cs` 把 `0413` 接到 `Handle_ENUM_CMDPACKET_GORGEOUS_CHALLENGE_TOGGLE`。这两层参照支持入口和玩法归属对照，A21 原服奖励仍需实机。[上游深渊研究](../../abyss-research-20261007/upstream.md)
+- **70Reference / UpstreamImplementation。** [70 ELF 参考](https://github.com/Gloria-GK-406/DNF-JP-86-Server/blob/eacd6d2797318ef9acf926cf1ac6019a2e47a135/Document/abyss-research-20261007/70-reference.md) 的 `CheckHaveHellPartyPassItem`、`UseSealDoorItems` 提供逐成员查票和扣票对照。`ServerS4A21@5ea893b` 的 `PacketTypesA21.cs` 为友情消息登记枚举，未找到对应处理；`GameProtocolHandler.cs` 把 `0413` 接到 `Handle_ENUM_CMDPACKET_GORGEOUS_CHALLENGE_TOGGLE`。这两层参照支持入口和玩法归属对照，A21 原服奖励仍需实机。[上游深渊研究](https://github.com/Gloria-GK-406/DNF-JP-86-Server/blob/eacd6d2797318ef9acf926cf1ac6019a2e47a135/Document/abyss-research-20261007/upstream.md)
 
 ## 自动验证
 
@@ -33,7 +33,7 @@ Release 解决方案构建通过。定向回归通过应用层 68 项、托管�
 
 ## 城镇 NPC 显隐
 
-按[城镇活动 NPC 显隐规范](../../TownEventNpcVisibility.md)复核 dev PVF。友情 EVT 与专用 XUI 提供奖励和窗口线索，现有首版入口走地下城选图。近似资源 `npc/chn_event_npc_hellbuff.npc` 的魔石角色是 `buff VendingMachine`，声明的可见活动为 `2313`；另一份 `npc/event_npc_hellbuff.npc` 声明 `event buff 199`。dev 的 NPC 清单未找到这两个文件的登记，两者也都缺少与友情活动的绑定证据。
+按[城镇活动 NPC 显隐规范](https://github.com/Gloria-GK-406/DNF-JP-86-Server/blob/eacd6d2797318ef9acf926cf1ac6019a2e47a135/Document/TownEventNpcVisibility.md)复核 dev PVF。友情 EVT 与专用 XUI 提供奖励和窗口线索，现有首版入口走地下城选图。近似资源 `npc/chn_event_npc_hellbuff.npc` 的魔石角色是 `buff VendingMachine`，声明的可见活动为 `2313`；另一份 `npc/event_npc_hellbuff.npc` 声明 `event buff 199`。dev 的 NPC 清单未找到这两个文件的登记，两者也都缺少与友情活动的绑定证据。
 
 友情深渊的 GM 停用、重开经公共日历刷新。宿主回归核对日历条目随启停变化，整个切换过程没有发送城镇 NPC 显隐帧 `0x027F`。实机观察赛丽亚房间是否因启停而多出、移除或重复城镇 NPC，再走时空之门的选图入口。如果看到相关 NPC，记录位置、名字和开关状态，作为核对原生路径的样本。
 

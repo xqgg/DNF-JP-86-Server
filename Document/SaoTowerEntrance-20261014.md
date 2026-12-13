@@ -111,7 +111,7 @@ repeat 8:
 在 VA02736CB9..02736CEB 取得DGN，调用VA0171C4D0读取info+44C；该标记为1时，
 调用活动管理器检查0xD6（十进制214），未开启就跳到02737646退出，不添加选图行。
 活动检查VA014172D0以传入ID查询当前活动树，缺失即返回false。
-证据见 [活动过滤静态指令与只读现场](evidence/sao-visibility-gate-20261014.txt)。
+证据见 [活动过滤静态指令与只读现场](https://github.com/Gloria-GK-406/DNF-JP-86-Server/blob/eacd6d2797318ef9acf926cf1ac6019a2e47a135/Document/evidence/sao-visibility-gate-20261014.txt)。
 这里的214是活动身份；`sao aincrad event`字符串映射中的0x49D是另一种分类值，不能混为活动ID或opcode。
 
 由此，入口驱动关系补全为：

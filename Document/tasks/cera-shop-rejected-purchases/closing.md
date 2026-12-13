@@ -2,7 +2,7 @@
 
 分支基线 `ad888cf3b`，与主干 `76d8ba0f9` 之间已有第一轮商城修复。使用 ClientStore dev 的 Script.pvf，SHA-256 为 `A97132DDA0970B3E0CE7C3DE8052ACF0BE2664F52E26C819B1D8CB6D427CFCD2`。沿用[全目录工具](../../../.rks-agent/tasks/cera-shop-rejected-purchases/verification/support/ZzCeraShopCatalogAudit.cs.txt)，85 级、空背包、余额充足、每个选择组取首项。按商品号逐行对比 37,204 行，自购报价和规划拒绝由 53 降至 26，恢复 27，新增拒绝 0。此检查不覆盖所有选项组合、客户端可见性或实际付款。
 
-> 后续[权益 16 修订](premium16-observation.md)已在独立通道 cera-no16 移除海之勇者礼包中的物品 29，十款模拟购买通过，剩余 16 条拒购。下文保留原 dev 基线。
+> 后续[权益 16 修订](https://github.com/Gloria-GK-406/DNF-JP-86-Server/blob/eacd6d2797318ef9acf926cf1ac6019a2e47a135/Document/tasks/cera-shop-rejected-purchases/premium16-observation.md)已在独立通道 cera-no16 移除海之勇者礼包中的物品 29，十款模拟购买通过，剩余 16 条拒购。下文保留原 dev 基线。
 
 ## 修订版第二步 · 野生力量商品号
 
@@ -10,7 +10,7 @@
 
 仅修改 etc/cerashop.etc 的五个商品号。野生力量熊、猫、狐狸、麒麟、狮子依次使用 5308–5312，物品号依次为 52、55、53、54、56。百鬼夜行保留 5129–5133。两组售价均为 18,800 点券，服务端重复编号检查不变。
 
-全目录自购对比中，唯一商品号从 37,204 增至 37,209，原编号仅 5129–5133 恢复可购，新增五个商品均可购，其余记录不变。剩余拒购 11 条。见[十款购买检查](verification/WildAvatarCeraShopTests.cs.txt)，复跑方式同[权益清理记录](premium16-observation.md)。检查原包到账，不包括开包或 A21 客户端操作。
+全目录自购对比中，唯一商品号从 37,204 增至 37,209，原编号仅 5129–5133 恢复可购，新增五个商品均可购，其余记录不变。剩余拒购 11 条。见[十款购买检查](https://github.com/Gloria-GK-406/DNF-JP-86-Server/blob/eacd6d2797318ef9acf926cf1ac6019a2e47a135/Document/tasks/cera-shop-rejected-purchases/verification/WildAvatarCeraShopTests.cs.txt)，复跑方式同[权益清理记录](https://github.com/Gloria-GK-406/DNF-JP-86-Server/blob/eacd6d2797318ef9acf926cf1ac6019a2e47a135/Document/tasks/cera-shop-rejected-purchases/premium16-observation.md)。检查原包到账，不包括开包或 A21 客户端操作。
 
 ## 修订版第三步 · 撤下霸王之契约试用商品
 
@@ -54,7 +54,7 @@
 
 - **装扮 24 行**。295516–295527、455192–455203。dev 内联 `[avatar select ability]` 分别为完整的 0–2、0–3 属性后跟单独的 3、4。仅在连续、从零起的完整属性序列后忽略这个孤立的下一序号，不能选择它。技能、共享表、重复项和半条属性仍按原规则检查。内容可由 PvfProbe dump 物品 2688214、2740837 对应 equ 复核。2026-12-12 实机购入 295516、455192 确认无空选项且穿戴属性正常（ClientVerified，见 [user-test.md](user-test.md)）。
 - **限购 2 行**。101078、102494 声明分别为 `16 101078 1 2`、`80 102494 1 2`。[A21 静态证据](../../../protocol/game/server-to-client/NOTI-0x0344.md)与实机文案（`dstr 73149 / 73475`：「每个角色只能购买1次」/「每个角色只能购买%d次」）确认其为单角色剩余次数语义，由 schema v105 `character_purchase_restrictions` 按角色与剩余次数持久化，并在选角入场及购买后通过 `NOTI 0x0344` 下发完整快照（`2 -> 1 -> 0`），过期条目省略由客户端 `0x00B23270` 恢复 PVF 默认上限。2026-12-13 实机确认 `2 -> 1 -> 0` 实时刷新、零次禁购与同账号换角色独立额度通过（ClientVerified，见 [user-test.md](user-test.md)）。
-- **角色栏 1 行**。103660 的 2660239 见 `stackable/cash/character_slotkit.stk`，每次 +1，上限 40。[70Reference](../package-opening-328/refs/70-server.md) 的特殊物品处理器 8 与之对应。ServerS4A21 的 CharacterSlotPolicy 用账号上限控制建角，其缺省 17 不适用于本仓。保留本仓 32 栏基础值，v104 记录增量，旧库用 [DbMigrate](../../DatabaseSchemaMigration.md) 离线升级。商城与扣费同事务比较旧值并写入增量，角色列表、换位、建角共用新容量。未增发协议，回选时更新。2026-12-12 ~ 2026-12-13 实机确认 32→33 立即显示、32 满栏扩容新建第 33 角色、扩至 40 上限后继续购买拒购且不扣点（ClientVerified，见 [user-test.md](user-test.md)）。
+- **角色栏 1 行**。103660 的 2660239 见 `stackable/cash/character_slotkit.stk`，每次 +1，上限 40。[70Reference](https://github.com/Gloria-GK-406/DNF-JP-86-Server/blob/eacd6d2797318ef9acf926cf1ac6019a2e47a135/Document/tasks/package-opening-328/refs/70-server.md) 的特殊物品处理器 8 与之对应。ServerS4A21 的 CharacterSlotPolicy 用账号上限控制建角，其缺省 17 不适用于本仓。保留本仓 32 栏基础值，v104 记录增量，旧库用 [DbMigrate](../../DatabaseSchemaMigration.md) 离线升级。商城与扣费同事务比较旧值并写入增量，角色列表、换位、建角共用新容量。未增发协议，回选时更新。2026-12-12 ~ 2026-12-13 实机确认 32→33 立即显示、32 满栏扩容新建第 33 角色、扩至 40 上限后继续购买拒购且不扣点（ClientVerified，见 [user-test.md](user-test.md)）。
 
 ## 保留拒购的 26 行
 

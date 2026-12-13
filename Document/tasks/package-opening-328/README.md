@@ -6,7 +6,7 @@
 
 ## 范围与裁定
 
-#328 只修服务端代码缺陷，也就是普查中的第 1–8 类，原始分类见 [survey-20261114.md](survey-20261114.md)。其余各类另开 issue：
+#328 只修服务端代码缺陷，也就是普查中的第 1–8 类，原始分类见 [survey-20261114.md](https://github.com/Gloria-GK-406/DNF-JP-86-Server/blob/eacd6d2797318ef9acf926cf1ac6019a2e47a135/Document/tasks/package-opening-328/survey-20261114.md)。其余各类另开 issue：
 - 第 9–12 类改 PVF：零散格式、缺失物品、缺宠物种类、过期奖励，见 #340；
 - 第 13 类：其他开箱物品，见 #341。
 
@@ -20,9 +20,9 @@
 | 资料 | 内容 |
 |---|---|
 | [refs/a21-client.md](refs/a21-client.md) | A21 客户端解析与自选窗口（ClientStatic） |
-| [refs/a21-duplicate-fields.md](refs/a21-duplicate-fields.md) | 五个单值字段重复时后者覆盖（ClientStatic） |
-| [refs/70-server.md](refs/70-server.md) | 70 df_game_r 的解析与发放（70Reference） |
-| [refs/csharp-reference.md](refs/csharp-reference.md) | 上游与第三方 C# 参照 |
+| [refs/a21-duplicate-fields.md](https://github.com/Gloria-GK-406/DNF-JP-86-Server/blob/eacd6d2797318ef9acf926cf1ac6019a2e47a135/Document/tasks/package-opening-328/refs/a21-duplicate-fields.md) | 五个单值字段重复时后者覆盖（ClientStatic） |
+| [refs/70-server.md](https://github.com/Gloria-GK-406/DNF-JP-86-Server/blob/eacd6d2797318ef9acf926cf1ac6019a2e47a135/Document/tasks/package-opening-328/refs/70-server.md) | 70 df_game_r 的解析与发放（70Reference） |
+| [refs/csharp-reference.md](https://github.com/Gloria-GK-406/DNF-JP-86-Server/blob/eacd6d2797318ef9acf926cf1ac6019a2e47a135/Document/tasks/package-opening-328/refs/csharp-reference.md) | 上游与第三方 C# 参照 |
 
 ## 实现
 

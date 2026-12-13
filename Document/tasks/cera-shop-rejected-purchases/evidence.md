@@ -40,7 +40,7 @@
 
 ### 70 服务端参考（70Reference）
 
-来源：[70 df_game_r 礼包参照](../package-opening-328/refs/70-server.md) 第 7 节，反汇编确认。
+来源：[70 df_game_r 礼包参照](https://github.com/Gloria-GK-406/DNF-JP-86-Server/blob/eacd6d2797318ef9acf926cf1ac6019a2e47a135/Document/tasks/package-opening-328/refs/70-server.md) 第 7 节，反汇编确认。
 
 - 商城发放礼包组件走 `_processItem → ProcessSpecialItem`：先查 premium 表，命中的契约直接生效，不进背包；礼包嵌套时递归展开。
 - `IsSpecialItem` 的硬编码表把 821 映射到 skill tree 处理器（编号 10）。映射本身经反汇编确认，处理器的业务含义是根据命名推测的。

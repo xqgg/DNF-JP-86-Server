@@ -26,4 +26,4 @@ terminal_stage: verification
 
 ## Artifacts
 
-[功能与实机步骤](../../../Document/地下城虚弱与自然恢复.md)。
+[功能与实机步骤](https://github.com/Gloria-GK-406/DNF-JP-86-Server/blob/eacd6d2797318ef9acf926cf1ac6019a2e47a135/Document/地下城虚弱与自然恢复.md)。

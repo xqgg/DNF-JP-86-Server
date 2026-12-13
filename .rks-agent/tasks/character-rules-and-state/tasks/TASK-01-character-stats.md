@@ -12,7 +12,7 @@
 
 - **Changed:** 在基线 `8b19eaac9863e23da4703fa644bfd0cb882b6cd6` 上完成职业值、完整 PVF 属性声明、共享属性规则、创建接入及 Host 初始化。唯一写入工作树为 `E:/Project/DNF/DNF-JP-86-Server/.worktrees/character-rules-and-state`，无提交。14 个源码/测试/说明文件的实际 SHA-256 清单在 [owned-files.sha256](../verification/task01/owned-files.sha256)；本任务记录与验证工件不包含在源码清单中。
 - **Why:** Career 只检查 job 字节、转职/觉醒 nibble 结构范围，PVF 支持性由规则表单独判断；协议低四位/高四位与既有技能来源一致。保留成长原始精度直到最终 ×10 投影，避免分数增量逐级量化丢失。采用完整准备后一次发布的私有 FrozenDictionary，返回不可变共享结果。Host 只在档案存在时预热，缺档案继续原有启动行为。参考服务端只用于分段算法，未作为实机证明。
-- **Checks:** 真实 A21 PVF job 0—13、174 个声明组合、14,964 等级结果和每行 19 属性均通过独立 token→文本/正则解析及闭式分段 oracle；重复查询对象共享、未声明组合拒绝、256 个 packed 往返、非法结构、等级边界、小数成长、不同觉醒和取消后重试均通过。完整说明见 [CharacterBaseStatRules.md](../../../../Document/CharacterBaseStatRules.md)。
+- **Checks:** 真实 A21 PVF job 0—13、174 个声明组合、14,964 等级结果和每行 19 属性均通过独立 token→文本/正则解析及闭式分段 oracle；重复查询对象共享、未声明组合拒绝、256 个 packed 往返、非法结构、等级边界、小数成长、不同觉醒和取消后重试均通过。完整说明见 [CharacterBaseStatRules.md](https://github.com/Gloria-GK-406/DNF-JP-86-Server/blob/eacd6d2797318ef9acf926cf1ac6019a2e47a135/Document/CharacterBaseStatRules.md)。
 - **Remaining:** 无本 TASK 已知实现缺口。等待主控安排独立 quick review；后续技能/当前角色接入属于 TASK-02/03。本执行者未修改执行 YAML 或写审查结论。
 
 ### TDD 与验证命令

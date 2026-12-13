@@ -24,7 +24,7 @@
 
 ## 主线缺口与实现边界
 
-**CurrentImplementation**。主线已有托管活动日历和原生 NPC 商店购买。现有商店内容读取器可解析萌萌鲨货架和升级券价格。[日历编码器](../../../Server/src/Dfo.Server.Protocol/Game/ManagedEvents/ManagedEventMessages.cs) 发空 extra 表，无活动 2361 声明，尚无 `0x04DF` 注册、`0x049D` 投影、浮潜进度与发奖。#371 的已合入 [PR #473](https://github.com/Gloria-GK-406/DNF-JP-86-Server/pull/473) 不含浮潜道具分派，[A066/A067](../consumable-actions-371/action-matrix.md) 仍待实测。#98 是独立的竞速、追逐和海战范围，其本地 `task/a21-activity-98@f8bdc0e45` 只交付取证记录，没有需要先集成的浮潜依赖。DGN6005 也没有与 2361 或 `0x04DF` 的关联证据。
+**CurrentImplementation**。主线已有托管活动日历和原生 NPC 商店购买。现有商店内容读取器可解析萌萌鲨货架和升级券价格。[日历编码器](../../../Server/src/Dfo.Server.Protocol/Game/ManagedEvents/ManagedEventMessages.cs) 发空 extra 表，无活动 2361 声明，尚无 `0x04DF` 注册、`0x049D` 投影、浮潜进度与发奖。#371 的已合入 [PR #473](https://github.com/Gloria-GK-406/DNF-JP-86-Server/pull/473) 不含浮潜道具分派，[A066/A067](https://github.com/Gloria-GK-406/DNF-JP-86-Server/blob/eacd6d2797318ef9acf926cf1ac6019a2e47a135/Document/tasks/consumable-actions-371/action-matrix.md) 仍待实测。#98 是独立的竞速、追逐和海战范围，其本地 `task/a21-activity-98@f8bdc0e45` 只交付取证记录，没有需要先集成的浮潜依赖。DGN6005 也没有与 2361 或 `0x04DF` 的关联证据。
 
 **CurrentImplementation（#510 工作树）**。已接入 [托管活动](../../ManagedEvents.md)、原生动作、账号季与每日进度、票券、邮件结算以及三个期次的商店和 PVF。按用户确认固定启用夏日装扮状态和奖励组。[实现与 PVF](implementation.md) · [实机验收](user-test.md)
 

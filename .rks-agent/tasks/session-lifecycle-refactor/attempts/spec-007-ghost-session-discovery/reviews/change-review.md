@@ -10,7 +10,7 @@ reviewed_head: 193d3c3fdb720187d626551059f1930f9c6650df
 
 ## 范围
 
-`/root/final_spec_review` 按 reviewing-work 的代码准则复核子项基线至 `fd3403ce040d7bdd5a83e967debcf1b94b0fe632` 的核心变更。依据子合同第 4 版、两条控制器裁定及仓库的职责与执行规则。`/root/fixture_final_recheck` 独立复核之后的两个测试夹具提交，覆盖本记录署明的最终候选。两名评审者独立于规划和实现。 [子合同](../TaskContract.md) [控制器裁定](../controller-ruling.md) [架构漂移审核](../../../../../../Document/ArchitectureReview.md) [玩法执行](../../../../../../Document/GameplayExecution.md)
+`/root/final_spec_review` 按 reviewing-work 的代码准则复核子项基线至 `fd3403ce040d7bdd5a83e967debcf1b94b0fe632` 的核心变更。依据子合同第 4 版、两条控制器裁定及仓库的职责与执行规则。`/root/fixture_final_recheck` 独立复核之后的两个测试夹具提交，覆盖本记录署明的最终候选。两名评审者独立于规划和实现。 [子合同](../TaskContract.md) [控制器裁定](../controller-ruling.md) [架构漂移审核](https://github.com/Gloria-GK-406/DNF-JP-86-Server/blob/eacd6d2797318ef9acf926cf1ac6019a2e47a135/Document/ArchitectureReview.md) [玩法执行](https://github.com/Gloria-GK-406/DNF-JP-86-Server/blob/eacd6d2797318ef9acf926cf1ac6019a2e47a135/Document/GameplayExecution.md)
 
 ## 结论
 

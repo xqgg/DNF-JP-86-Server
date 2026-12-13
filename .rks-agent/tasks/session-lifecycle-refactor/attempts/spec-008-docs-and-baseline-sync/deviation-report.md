@@ -1,6 +1,6 @@
 # 会话生命周期差异偏离复查
 
-- 范围为根基线 `7a9925f86` 到本报告所在的实施候选。前序子项最后的激活基线为 `08a7368b3`。以已接受的 [架构基线决策](../../../../../Document/ArchitectureBaseline.md#decision-log) 和 [原报告](../../deviation-report.md) 为比对依据。
+- 范围为根基线 `7a9925f86` 到本报告所在的实施候选。前序子项最后的激活基线为 `08a7368b3`。以已接受的 [架构基线决策](https://github.com/Gloria-GK-406/DNF-JP-86-Server/blob/eacd6d2797318ef9acf926cf1ac6019a2e47a135/Document/ArchitectureBaseline.md#decision-log) 和 [原报告](../../deviation-report.md) 为比对依据。
 - 检查根差异及相邻入口、同类写方和读方。测试用于识别实际依赖和路径。未重审基线外的客户端、协议知识库或数据库迁移设计。
 
 ## 结论
@@ -21,7 +21,7 @@ D-02、D-06、D-07 的结构成因均已消除。根差异中的新增协调、�
 
 ## 十二处基线修正
 
-编号对应[原报告的基线问题](../../deviation-report.md#baseline-issues)顺序。下表的 C 编号及主线对应 [基线](../../../../../Document/ArchitectureBaseline.md)。
+编号对应[原报告的基线问题](../../deviation-report.md#baseline-issues)顺序。下表的 C 编号及主线对应 [基线](https://github.com/Gloria-GK-406/DNF-JP-86-Server/blob/eacd6d2797318ef9acf926cf1ac6019a2e47a135/Document/ArchitectureBaseline.md)。
 
 | 序号 | 修订与当前证据 | 归属 |
 |---|---|---|
@@ -31,11 +31,11 @@ D-02、D-06、D-07 的结构成因均已消除。根差异中的新增协调、�
 | 4 | 范围边界与 C7 写明 `DbMigrate` 是直接建表契约调用者。`Dfo.Server.Persistence.csproj` 的 `InternalsVisibleTo` 和 `Tool/DbMigrate/Migrator.cs` 的 `Declare*` 为证。 | 补齐对外接缝，D-08 保留 |
 | 5 | C10 写明 Game 根及切片双向引用，以及带领域后缀的协议态实现。搜索根的 `GamePartyTransitionCommandHandler` 和切片 `PvpRoomProjection` 可见双向路径。`DungeonRunDeliveryRegistry`、离场投影队列和组队投影状态是原 D-04 的例子。 | D-03／D-04 归 D6 |
 | 6 | C12 列实际协议入口、固定组帧，C16 承接进出编排。对照旧 `SelectCharacterPreparationService`、`SelectedSessionCleanupNotificationPlan`、`GameReturnToSelectionCommand`、`CleanupNotificationDelivery` 及旧 49 参：准备职责拆成具名服务，回选仍在；清理计划和旧交付换为领域通知及 C16 接缝。现选角 CMD handler 只注入协调者。 | 旧接口清单已失效 |
-| 7 | D3 现与[协议规则](../../../../../Document/ProtocolCommands.md#selectcharacter接受与状态同步)及[补票规则](../../../../../Document/DailyRefillSettings.md#在线补票的注册与触发)一致。`CommandHandlerArchitectureTests` 允许选角协调者且拒绝 CMD 直接持有参与者集合；`SessionEntryStructureTests` 核对实际注册。 | 原冲突已解除 |
-| 8 | 信息权威表具名 `IDungeonParticipationDomainService` 的副本占位。实际 `TryClaim`、`Release`、`ReleaseCommitted` 途径由该 owner 写三种活动，占领事实与准入的查询层边界见[副本文档](../../../../../Document/DungeonRunKinds.md#是否在副本中)。 | 补齐现有 owner |
+| 7 | D3 现与[协议规则](https://github.com/Gloria-GK-406/DNF-JP-86-Server/blob/eacd6d2797318ef9acf926cf1ac6019a2e47a135/Document/ProtocolCommands.md#selectcharacter接受与状态同步)及[补票规则](https://github.com/Gloria-GK-406/DNF-JP-86-Server/blob/eacd6d2797318ef9acf926cf1ac6019a2e47a135/Document/DailyRefillSettings.md#在线补票的注册与触发)一致。`CommandHandlerArchitectureTests` 允许选角协调者且拒绝 CMD 直接持有参与者集合；`SessionEntryStructureTests` 核对实际注册。 | 原冲突已解除 |
+| 8 | 信息权威表具名 `IDungeonParticipationDomainService` 的副本占位。实际 `TryClaim`、`Release`、`ReleaseCommitted` 途径由该 owner 写三种活动，占领事实与准入的查询层边界见[副本文档](https://github.com/Gloria-GK-406/DNF-JP-86-Server/blob/eacd6d2797318ef9acf926cf1ac6019a2e47a135/Document/DungeonRunKinds.md#是否在副本中)。 | 补齐现有 owner |
 | 9 | 移除 `EntryAllowanceItemDomainService.cs` 的误报。命中的常量位于同文件 `EntryAllowanceItemRuleService`，条目及规则输入归其责任。保留祭坛、婚房等原有待查点。 | 旧误报修订 |
-| 10 | [架构与分层](../../../../../Document/Architecture.md#项目与依赖) 用 `PersistenceModule` 的实际解析替换旧理由：`SqliteDatabase` 取 `IDomainTransactionAccessor`，物品与生物存储取 `IInventoryContentsEventDomainService`。两者均为 Application 实现的 Abstractions 契约。 | 旧表述修订 |
-| 11 | [离开通知](../../../../../Document/EventsAndNotifications.md#离开通知) 按 `SessionDepartureNoticeSegments.Ordered` 列现行十段，`SessionDepartureNoticeDelivery` 通过具名段和有序组登记。旧清理的六／九段描述已不适用。 | 旧规则替换 |
+| 10 | [架构与分层](https://github.com/Gloria-GK-406/DNF-JP-86-Server/blob/eacd6d2797318ef9acf926cf1ac6019a2e47a135/Document/Architecture.md#项目与依赖) 用 `PersistenceModule` 的实际解析替换旧理由：`SqliteDatabase` 取 `IDomainTransactionAccessor`，物品与生物存储取 `IInventoryContentsEventDomainService`。两者均为 Application 实现的 Abstractions 契约。 | 旧表述修订 |
+| 11 | [离开通知](https://github.com/Gloria-GK-406/DNF-JP-86-Server/blob/eacd6d2797318ef9acf926cf1ac6019a2e47a135/Document/EventsAndNotifications.md#离开通知) 按 `SessionDepartureNoticeSegments.Ordered` 列现行十段，`SessionDepartureNoticeDelivery` 通过具名段和有序组登记。旧清理的六／九段描述已不适用。 | 旧规则替换 |
 | 12 | Layers 引用 `check.py` 和实际 PR Unit 守护，D4 更新依据。`.github/workflows/ci.yml` 先检查项目引用再跑 `Category=Unit`；`DependencyGraphArchitectureTests`、`CommandHandlerArchitectureTests`、`PartyBoundaryArchitectureTests`、`ItemIdentityArchitectureTests` 都标记 Unit。写入口、状态普查、物品生命周期另跑。 | PR 架构门禁已落地，非 Unit 既有差异单独核对 |
 
 ## 代码收尾及剩余边界

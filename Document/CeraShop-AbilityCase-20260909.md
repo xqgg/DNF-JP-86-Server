@@ -12,7 +12,7 @@
 
 原实现只读取装备内联 `[avatar select ability]`，遗漏公共表，使非零合法选择被误拒绝。新解析同时支持四字段数值属性和五字段技能属性，按声明ID验证、保存；缺失/重复/不闭合的公共表及不完整选项整体拒绝，不接收部分解析结果。此处保存时装属性选项，不直接给角色购买技能等级。
 
-真实PVF与SQLite回归：修复前属性2/40失败、属性0意外通过；修复后三种期限与不同选择均通过。证据在 [Verification/CeraShop-AbilityCase-20260909](Verification/CeraShop-AbilityCase-20260909)。
+真实PVF与SQLite回归：修复前属性2/40失败、属性0意外通过；修复后三种期限与不同选择均通过。证据在 [Verification/CeraShop-AbilityCase-20260909](https://github.com/Gloria-GK-406/DNF-JP-86-Server/tree/eacd6d2797318ef9acf926cf1ac6019a2e47a135/Document/Verification/CeraShop-AbilityCase-20260909)。
 
 ## 客户端等待标记
 
@@ -47,7 +47,7 @@ ctest --test-dir ClientHack/out/cera-feedback-win32 -C Release -R clienthack_cer
 ## 完整验证与已知限制
 
 - 全解决方案Debug测试首次：2664通过、1失败、2条件跳过。唯一失败为 `DarkKnightComboBookTests.WhatIsAnsweredIsWhatTheRowsHold` 在SQLite初始化时出现ObjectDisposedException；失败原始TRX保留，不声称首次全量通过，也不认定它已是已知仓库缺陷。
-- 该失败用例单独复测通过；随后整个Application项目独立复检1246/1246通过。本次变更相关测试均通过，其他项目首次均通过；结果汇总见 [verification-summary.json](Verification/CeraShop-AbilityCase-20260909/verification-summary.json)。SQLite异常根因尚未证明。
+- 该失败用例单独复测通过；随后整个Application项目独立复检1246/1246通过。本次变更相关测试均通过，其他项目首次均通过；结果汇总见 [verification-summary.json](https://github.com/Gloria-GK-406/DNF-JP-86-Server/blob/eacd6d2797318ef9acf926cf1ac6019a2e47a135/Document/Verification/CeraShop-AbilityCase-20260909/verification-summary.json)。SQLite异常根因尚未证明。
 - 原生插件测试1/1通过，覆盖ABI参数转发、地址不匹配拒绝、成功不改等待标记、失败解除等待、空上下文。
 - Host Release构建0警告、0错误。重启前SQLite一致备份通过integrity_check：`Server/src/Dfo.Server.Host/bin/Debug/net10.0/Data/backups/before-cera-abilitycase-20260909-215341.db`。未重置余额或已购宠物蛋。
 - 新Host PID34072，21:54:16启动；监听7001/10010/10011，标准错误为空。运行日志 `Server/src/Dfo.Server.Host/bin/Release/net10.0/Logs/server-20260909-215416.stdout.log`，仍使用原玩家数据库和A21 PVF。

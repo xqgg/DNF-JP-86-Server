@@ -55,8 +55,8 @@ ServerS4A21 本地比对提交为 `5ea893b6056426d3e0167963d229a2a7efb7376c`。�
 
 | 场景 | 用户看到的结果 |
 |---|---|
-| 主角色远古列表 | 前三条为 `1/1` 且各自的领奖按钮可用。组奖为 ×5，底部计数 `0/4`，组按钮为灰色。[列表](acceptance-images/ancient-entries.png)、[组奖](acceptance-images/ancient-group-reward.png) |
-| 主角色镇魂曲列表 | 前四条为 `1/1` 且各自的领奖按钮可用。组奖为 ×15，底部仍为 `0/4`，组按钮为灰色。[列表](acceptance-images/requiem-entries.png)、[组奖](acceptance-images/requiem-group-reward.png) |
+| 主角色远古列表 | 前三条为 `1/1` 且各自的领奖按钮可用。组奖为 ×5，底部计数 `0/4`，组按钮为灰色。[列表](https://github.com/Gloria-GK-406/DNF-JP-86-Server/blob/eacd6d2797318ef9acf926cf1ac6019a2e47a135/Document/tasks/a21-issue-90/acceptance-images/ancient-entries.png)、[组奖](https://github.com/Gloria-GK-406/DNF-JP-86-Server/blob/eacd6d2797318ef9acf926cf1ac6019a2e47a135/Document/tasks/a21-issue-90/acceptance-images/ancient-group-reward.png) |
+| 主角色镇魂曲列表 | 前四条为 `1/1` 且各自的领奖按钮可用。组奖为 ×15，底部仍为 `0/4`，组按钮为灰色。[列表](https://github.com/Gloria-GK-406/DNF-JP-86-Server/blob/eacd6d2797318ef9acf926cf1ac6019a2e47a135/Document/tasks/a21-issue-90/acceptance-images/requiem-entries.png)、[组奖](https://github.com/Gloria-GK-406/DNF-JP-86-Server/blob/eacd6d2797318ef9acf926cf1ac6019a2e47a135/Document/tasks/a21-issue-90/acceptance-images/requiem-group-reward.png) |
 | 同账号对照角色 | 用户确认没有继承主角色进度。 |
 | 尝试领取单条奖励 | 用户点击后，测试服日志在 20:17:41–20:17:44（UTC+08:00）记录四条 `FINISH_QUEST` 请求，任务 ID 为 `14780、14779、14757、14756`，均返回 `Unusable`，发放物品数为 0。角色两组的预置完成条数仍是 3、4，组领取时间仍为空。 |
 

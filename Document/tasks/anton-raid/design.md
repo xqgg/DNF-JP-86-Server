@@ -1,14 +1,14 @@
 # 安图恩攻坚服务设计
 
-2026-11-19。A21 安图恩攻坚团本的服务端方案，覆盖领域服务、状态字段、与现有组队、副本、库存、任务的接缝，以及服务端与客户端之间的协议往来。小队容器与 `PartyService` 的边界见 [安图恩团本领域设计](../../AntonRaidDesign.md)，本文不重复。
+2026-11-19。A21 安图恩攻坚团本的服务端方案，覆盖领域服务、状态字段、与现有组队、副本、库存、任务的接缝，以及服务端与客户端之间的协议往来。小队容器与 `PartyService` 的边界见 [安图恩团本领域设计](https://github.com/Gloria-GK-406/DNF-JP-86-Server/blob/eacd6d2797318ef9acf926cf1ac6019a2e47a135/Document/AntonRaidDesign.md)，本文不重复。
 
 本文是 JP86 的实现前方案。客户端指令可确认部分字段和本地分支，帧序及 UI 效果待实机。依据见 `research/`。
 
 | 文件 | 内容 |
 | --- | --- |
 | [01-upstream-recruitment.md](research/01-upstream-recruitment.md) | 上游招募、编队、开团准备、离团、重入、断线 |
-| [02-upstream-progression.md](research/02-upstream-progression.md) | 上游攻坚进行中：地图、触发器、计时、阶段、失败 |
-| [03-upstream-rewards.md](research/03-upstream-rewards.md) | 上游门票、结算、翻牌、任务、持久化 |
+| [02-upstream-progression.md](https://github.com/Gloria-GK-406/DNF-JP-86-Server/blob/eacd6d2797318ef9acf926cf1ac6019a2e47a135/Document/tasks/anton-raid/research/02-upstream-progression.md) | 上游攻坚进行中：地图、触发器、计时、阶段、失败 |
+| [03-upstream-rewards.md](https://github.com/Gloria-GK-406/DNF-JP-86-Server/blob/eacd6d2797318ef9acf926cf1ac6019a2e47a135/Document/tasks/anton-raid/research/03-upstream-rewards.md) | 上游门票、结算、翻牌、任务、持久化 |
 | [04-jp86-protocol-client-pvf.md](research/04-jp86-protocol-client-pvf.md) | 本仓协议页、客户端静态证据、PVF 内容 |
 
 来源标签沿用 [证据规则](../../../protocol/evidence.md)：`ClientStatic`、`PvfContent`、`UpstreamStatic`、`ThirdPartyStatic`、`Unknown`。静态结论绑定 [A21 原版 exe、分析镜像和 dev PVF](research/04-jp86-protocol-client-pvf.md#0-绑定版本与标签)。本文引用上游帧序作取证参照，目前暂无 A21 团本抓包或实机记录。
@@ -25,7 +25,7 @@
 
 ## 2. 组件与职责
 
-对外只有一个攻坚领域服务。从建团到收尾，团员、小队、阶段、地图、计时、结算都是同一个攻坚实例的状态，彼此参与同一组不变量。按 [架构与分层](../../Architecture.md#接口类别与代码形状) 的判据，它们属于一个聚合，由一个领域服务对外。
+对外只有一个攻坚领域服务。从建团到收尾，团员、小队、阶段、地图、计时、结算都是同一个攻坚实例的状态，彼此参与同一组不变量。按 [架构与分层](https://github.com/Gloria-GK-406/DNF-JP-86-Server/blob/eacd6d2797318ef9acf926cf1ac6019a2e47a135/Document/Architecture.md#接口类别与代码形状) 的判据，它们属于一个聚合，由一个领域服务对外。
 
 ```
 Protocol/Game/AntonRaid/*           薄 handler → 协议 CMD → IAntonRaidDomainService；攻坚投影（NOTI 组装与受众）
@@ -47,11 +47,11 @@ Infrastructure/Content/
   PvfRaidDefinitionSource           解析 etc/raid/raid.lst、anton.etc、.buff、.symbol
 ```
 
-`AntonRaidRuleService` 和两组纯规则单独存在，是分层的要求：业务服务问规则服务「这一阶段的地图表、触发器、计时、奖池是什么」，自己不读 PVF（[领域与规则](../../Architecture.md#领域与规则)）。接入适配是现有机制规定的形状，例如截止时间调度器要一个来源、首领房清场要一个钩子。它们不持有攻坚状态，所以不算领域服务。
+`AntonRaidRuleService` 和两组纯规则单独存在，是分层的要求：业务服务问规则服务「这一阶段的地图表、触发器、计时、奖池是什么」，自己不读 PVF（[领域与规则](https://github.com/Gloria-GK-406/DNF-JP-86-Server/blob/eacd6d2797318ef9acf926cf1ac6019a2e47a135/Document/Architecture.md#领域与规则)）。接入适配是现有机制规定的形状，例如截止时间调度器要一个来源、首领房清场要一个钩子。它们不持有攻坚状态，所以不算领域服务。
 
 本仓的 `DungeonRunStore` 是一个存储加 8 个按用例拆开的领域服务接口（`World/DungeonRunRegistration.cs`）。那是因为战斗、拾取、翻牌、计时等由许多不同的 CMD 分别注入，按用例收窄依赖面。攻坚只由自己的协议切片和上面几处适配调用，用一个入口更清楚，这里有意不照搬。
 
-所有方法都在唯一执行器里运行，不加锁（[单一执行器](../../GameplayExecution.md#单一执行器与生产者)）。每个写方法返回具名结果，带上本次变化要发的投影计划（类似组队的 `PartyNotificationPlan`）。协议层按计划组装 NOTI 和受众，领域服务不碰连接。
+所有方法都在唯一执行器里运行，不加锁（[单一执行器](https://github.com/Gloria-GK-406/DNF-JP-86-Server/blob/eacd6d2797318ef9acf926cf1ac6019a2e47a135/Document/GameplayExecution.md#单一执行器与生产者)）。每个写方法返回具名结果，带上本次变化要发的投影计划（类似组队的 `PartyNotificationPlan`）。协议层按计划组装 NOTI 和受众，领域服务不碰连接。
 
 ### 2.1 对外方法
 
@@ -172,7 +172,7 @@ Infrastructure/Content/
 
 ### 4.2 组队：小队容器
 
-容器、共享归属索引、租借句柄、归还规则都以 [领域设计](../../AntonRaidDesign.md#小队容器与租借) 为准。本方案按资料补两点：
+容器、共享归属索引、租借句柄、归还规则都以 [领域设计](https://github.com/Gloria-GK-406/DNF-JP-86-Server/blob/eacd6d2797318ef9acf926cf1ac6019a2e47a135/Document/AntonRaidDesign.md#小队容器与租借) 为准。本方案按资料补两点：
 
 1. **招募时先维护编组目标。** 招募期只改 `SquadIndex` 是 JP86 的拟定做法，参考上游。实际小队在开团准备期间形成，招募阶段是否也需要队伍通知待实机。攻坚和间歇期间由团长改编的边界见领域设计。
 2. **普通组队入口按角色归属分流。** 涉及团员的普通请求交给攻坚领域服务的 `HandlePartyRequest`，由它通过租借句柄更新；其余请求走 `PartyService`。`PartyService` 拒绝直接作用于借出容器的普通操作。
@@ -216,7 +216,7 @@ A21 的 [准备通知](../../../protocol/game/server-to-client/NOTI-0x0253.md) �
 
 在 `DungeonDeadlineKind` 加 `AntonRaid`，实现 `AntonRaidDeadlineSource`。它向攻坚领域服务要最近的截止时间（`NextDeadline`），逐项提交 `AdvanceRaidDeadlineCommand(InstanceId, Key, Version)`。实例状态变化时由攻坚领域服务在提交处调用 `Wake(AntonRaid)`。
 
-截止时间随实例出现和消失，不重试、不补跑，过期项靠版本丢弃，这些都与调度器现有约定相符（[到点推进](../../DungeonRunKinds.md#一局之内的到点推进)）。唯一不同是状态所有者是攻坚实例而不是某一局，需要在该文档里补一句。
+截止时间随实例出现和消失，不重试、不补跑，过期项靠版本丢弃，这些都与调度器现有约定相符（[到点推进](https://github.com/Gloria-GK-406/DNF-JP-86-Server/blob/eacd6d2797318ef9acf926cf1ac6019a2e47a135/Document/DungeonRunKinds.md#一局之内的到点推进)）。唯一不同是状态所有者是攻坚实例而不是某一局，需要在该文档里补一句。
 
 ### 4.7 会话清理
 
@@ -226,7 +226,7 @@ A21 的 [准备通知](../../../protocol/game/server-to-client/NOTI-0x0253.md) �
 2. 团员身份转为 `Disconnected`，排到期离团；
 3. 投影成员离线。
 
-`CleanupNotificationStages` 的通知顺序见 [事件与通知](../../EventsAndNotifications.md)，攻坚投影排在队伍投影之后。
+`CleanupNotificationStages` 的通知顺序见 [事件与通知](https://github.com/Gloria-GK-406/DNF-JP-86-Server/blob/eacd6d2797318ef9acf926cf1ac6019a2e47a135/Document/EventsAndNotifications.md)，攻坚投影排在队伍投影之后。
 
 ## 5. 状态机与主要用例
 
@@ -283,7 +283,7 @@ Attacking(n) ──进攻超时──▶ Failed(n) ──▶ 收尾
 ### 6.1 门票
 
 - 在「准备完成 → 进入攻坚」的状态转换里扣，转换与扣票同成同败，全团一笔事务。
-- 理由：「全团带票开打」是一个业务事实，全部角色同在一个 SQLite 库。[玩法执行](../../GameplayExecution.md#总线与显式工作单元) 禁止把逐成员结算合成一笔，这里不是逐成员结算。这一解释已经确认。
+- 理由：「全团带票开打」是一个业务事实，全部角色同在一个 SQLite 库。[玩法执行](https://github.com/Gloria-GK-406/DNF-JP-86-Server/blob/eacd6d2797318ef9acf926cf1ac6019a2e47a135/Document/GameplayExecution.md#总线与显式工作单元) 禁止把逐成员结算合成一笔，这里不是逐成员结算。这一解释已经确认。
 - 失败不退票。PVF 的退路是 `[RETRY ITEM] 10099897`，物品说明为重置门票每日限购（`PvfContent`）。阶段失败时，JP86 按已定规则给本阶段参与者发系统邮件，键为 `raid:{InstanceId}:retry:{cid}`。客户端是否支持对应使用步骤、`[init anton raid try]` 的请求与反馈仍待取证。另有物品 10146912 使用 `[init anton raid buy item]`，两个动作各自取证。
 
 ### 6.2 资格
@@ -321,7 +321,7 @@ Attacking(n) ──进攻超时──▶ Failed(n) ──▶ 收尾
 | 同小队 | 同 `SquadIndex` 的在线团员 | 翻牌揭示 |
 | 团本频道 | 该团本频道全部在线会话 | `RAID_LIST`、`RAID_MODIFY` |
 
-现有通知受众里没有频道级人群（[事件与通知](../../EventsAndNotifications.md#消费边界)）。做法是投影层向频道在场查询取会话集合，再用 `TheseSessions` 投递，领域服务不碰连接。
+现有通知受众里没有频道级人群（[事件与通知](https://github.com/Gloria-GK-406/DNF-JP-86-Server/blob/eacd6d2797318ef9acf926cf1ac6019a2e47a135/Document/EventsAndNotifications.md#消费边界)）。做法是投影层向频道在场查询取会话集合，再用 `TheseSessions` 投递，领域服务不碰连接。
 
 发送任何带团员 uid 的帧（成员表、团长变更、申请弹窗）之前，先给收件人补发相关玩家的 `0x0002 USERINFO`，否则客户端解析不了 uid（`UpstreamStatic`）。
 

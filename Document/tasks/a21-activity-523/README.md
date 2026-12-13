@@ -29,7 +29,7 @@
 
 ## 70 与 ServerS4A21 对照
 
-**70Reference**。社区台服 70 `Research/1995chen-dnf/other/等级补丁/70/df_game_r`，SHA-256 `CF45F4E8514C3BF560DD322C146F8441249F6C28246EC8566DCF9EBC4E1B2EB7`。用仓内 [`mail_elf.py`](../../outputs/mail-system-investigation/mail_elf.py) 查看符号、指令与调用：
+**70Reference**。社区台服 70 `Research/1995chen-dnf/other/等级补丁/70/df_game_r`，SHA-256 `CF45F4E8514C3BF560DD322C146F8441249F6C28246EC8566DCF9EBC4E1B2EB7`。用仓内 [`mail_elf.py`](https://github.com/Gloria-GK-406/DNF-JP-86-Server/blob/eacd6d2797318ef9acf926cf1ac6019a2e47a135/Document/outputs/mail-system-investigation/mail_elf.py) 查看符号、指令与调用：
 
 - 旧 `importUsedFatigueGiveItemEventScript`（`0x0898491B`）与 `CUsedFatigueGiveItem` 对应 `usedfatiguegiveitem` 一族。`CUser::FatigueUp` 在 `0x08655F33` 调用 `CEventScriptMng::send_gift_fatigue_item`（`0x0810C1EA`）。该方法经过活动门槛和 `verifyApplyUser` 的职业及用户类型过滤，增加活动计数 `IncCurCharacUsedGiftFatigueQuantity` 后调用 `sendEventItemFromFatigue`（`0x081105F6`）。该函数检查跨过的阈值并调用 `process_action_send_mail`。70 在扣点时自动发信，A21 `0x0281` 由玩家确认发送领取请求。
 - `DB_LoadEtc::LoadUsedGiftFatigueInfo`（`0x08406810`）与 `DB_UpdateUserGiftFatigueQuantity::dispatch`（`0x08441D1C`）读取该活动的角色维度开关，按不同 SQL 路径处理；`GameWorld::ResetAllFatigue`（`0x086CC3EC`）有清理活动计数的分支。这些是旧活动的存储和重置线索。符号检索未找到对应 A21 `0x0281` 的原生领取 dispatcher，`UsedFatigueRewardItem` 同名结构只见解析和查找线索。

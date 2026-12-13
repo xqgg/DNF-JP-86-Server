@@ -1,6 +1,6 @@
 # #519 周年房间装饰
 
-日服七周年「纪念装扮」活动于 2013 年 9 月 4 日至 25 日开放。登录后自动收到装饰材料，累计使用九次后自动收到蛋糕帽装扮箱。A21 PVF 仍有九阶段动画且使用材料 `10000075`。旧版第九阶礼包 `10000074` 指向已不在现行装备列表内的帽子，dev 依 #340 移除了礼包及奖励项。三方协议与内容证据见[调查记录](README.md)。[日本 Nexon 官方公告](https://jp.nexon.com/news/130372) · [PVF 修订记录](../pvf-package-content-340/README.md)
+日服七周年「纪念装扮」活动于 2013 年 9 月 4 日至 25 日开放。登录后自动收到装饰材料，累计使用九次后自动收到蛋糕帽装扮箱。A21 PVF 仍有九阶段动画且使用材料 `10000075`。旧版第九阶礼包 `10000074` 指向已不在现行装备列表内的帽子，dev 依 #340 移除了礼包及奖励项。三方协议与内容证据见[调查记录](README.md)。[日本 Nexon 官方公告](https://jp.nexon.com/news/130372) · [PVF 修订记录](https://github.com/Gloria-GK-406/DNF-JP-86-Server/blob/eacd6d2797318ef9acf926cf1ac6019a2e47a135/Document/tasks/pvf-package-content-340/README.md)
 
 ## 本服规则
 

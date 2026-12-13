@@ -2,7 +2,7 @@
 
 ## 启动前
 
-在独立测试服配置 `PublicUpgrade__Enabled=true`，城镇和区域使用默认 `2/2`。使用两个 ClientStore 管理的 A21 客户端接入同一测试频道，一个主播、一个观众。可另用第三端验证房外可见范围。主播准备一件满耐久、可承担损失的装备，观众准备少量金币和无色。独立服路径和端口参考[构建与运行](../../BuildAndTest.md#构建与运行)。
+在独立测试服配置 `PublicUpgrade__Enabled=true`，城镇和区域使用默认 `2/2`。使用两个 ClientStore 管理的 A21 客户端接入同一测试频道，一个主播、一个观众。可另用第三端验证房外可见范围。主播准备一件满耐久、可承担损失的装备，观众准备少量金币和无色。独立服路径和端口参考[构建与运行](https://github.com/Gloria-GK-406/DNF-JP-86-Server/blob/eacd6d2797318ef9acf926cf1ac6019a2e47a135/Document/BuildAndTest.md#构建与运行)。
 
 ## 玩家顺序
 

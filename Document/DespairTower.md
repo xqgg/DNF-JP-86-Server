@@ -6,7 +6,7 @@
 
 每日采用现有游戏日（UTC+8 06:00）重置：第一次入场免费；同日再次入场（含失败重试、通关后挑战下一层）扣除 PVF 声明的邀请函 4473 × 1；每日最多通关三层。邀请函必须携带，不使用共享材料。首入资格在成功入场时消费，失败或放弃不推进楼层。这是当前服务器结合 70Reference 首入/重试与 A21 PVF 三层/邀请函说明采用的规则，尚不是全部原生异常路径的 ClientVerified 结论。
 
-资格、门票消费复用 [入场凭证流程](DungeonAdmission.md)。布局或房间创建失败会回滚门票、每日记录与暂存的运行态。每日计数由 UsageQuotaDomainService 通过 EventService.DirectAsync 更新；长期楼层存在 character_despair_tower。跨越每日重置的战斗归入其入场时的游戏日。
+资格、门票消费复用 [入场凭证流程](https://github.com/Gloria-GK-406/DNF-JP-86-Server/blob/eacd6d2797318ef9acf926cf1ac6019a2e47a135/Document/DungeonAdmission.md)。布局或房间创建失败会回滚门票、每日记录与暂存的运行态。每日计数由 UsageQuotaDomainService 通过 EventService.DirectAsync 更新；长期楼层存在 character_despair_tower。跨越每日重置的战斗归入其入场时的游戏日。
 
 战斗使用普通地下城 Cell/APC 机制；部分楼层没有标记 BOSS 的单个 APC，需要清空敌对目标。服务器确认通关后，在一次结算事务中发奖、推进一层、增加每日通关计数并支付现有地下城结算经验。长期楼层和 run ID 条件更新阻止重复奖励。背包满的奖励转入系统邮件，奖励和推进一起提交。
 

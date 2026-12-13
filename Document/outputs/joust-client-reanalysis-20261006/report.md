@@ -20,9 +20,9 @@
 - Image base：`00400000`；主报告下表地址使用RVA，分报告可能以VA为主，均注明。`VA = RVA + 00400000`。
 - 当前服务端比较基线：`b732e6006cf5e8dd7535cb6512ac82a9c5d0a97a`，工作树 `.worktrees/warehouse-storage`。
 - 当前ClientHack比较基线：`7ade76eef674d8c537e388dfbb01cde5168852b3`。
-- 初始化/生命周期代理：[initialization.md](initialization.md)。
-- 协议/查询/投注/历史代理：[protocol-set.md](protocol-set.md)。
-- 场景/动画/公告/字段代理：[scenes.md](scenes.md)。
+- 初始化/生命周期代理：[initialization.md](https://github.com/Gloria-GK-406/DNF-JP-86-Server/blob/eacd6d2797318ef9acf926cf1ac6019a2e47a135/Document/outputs/joust-client-reanalysis-20261006/initialization.md)。
+- 协议/查询/投注/历史代理：[protocol-set.md](https://github.com/Gloria-GK-406/DNF-JP-86-Server/blob/eacd6d2797318ef9acf926cf1ac6019a2e47a135/Document/outputs/joust-client-reanalysis-20261006/protocol-set.md)。
+- 场景/动画/公告/字段代理：[scenes.md](https://github.com/Gloria-GK-406/DNF-JP-86-Server/blob/eacd6d2797318ef9acf926cf1ac6019a2e47a135/Document/outputs/joust-client-reanalysis-20261006/scenes.md)。
 
 ## 完整功能边界
 

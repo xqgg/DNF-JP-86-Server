@@ -52,4 +52,4 @@ A21 招募实机已确认进 CH200、建团、申请、批准，以及两人编�
 ## External References
 
 - [修订后的安图恩攻坚设计](../design.md) §4–8。
-- [团本领域设计](../../../AntonRaidDesign.md) 及 [招募验收记录](../recruitment/acceptance.md)。
+- [团本领域设计](https://github.com/Gloria-GK-406/DNF-JP-86-Server/blob/eacd6d2797318ef9acf926cf1ac6019a2e47a135/Document/AntonRaidDesign.md) 及 [招募验收记录](../recruitment/acceptance.md)。

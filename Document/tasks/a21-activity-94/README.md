@@ -34,7 +34,7 @@
 }
 ```
 
-1. 在用户安排的独立 Host 配置里设专用数据库、频道、HTTP 端口与 dev PVF，启用 `Networking:Enabled` 和 `GmWeb:Enabled`。空库直接建 v91。旧库用 SQLite backup API 制作一致快照，只对副本运行 `dotnet run --project Tool/DbMigrate -- <快照路径>`。使用 ClientStore 准备 trace 客户端连接该 Host。 [Host 配置](../../BuildAndTest.md) · [GM 登录](../../gm-web-admin.md)
+1. 在用户安排的独立 Host 配置里设专用数据库、频道、HTTP 端口与 dev PVF，启用 `Networking:Enabled` 和 `GmWeb:Enabled`。空库直接建 v91。旧库用 SQLite backup API 制作一致快照，只对副本运行 `dotnet run --project Tool/DbMigrate -- <快照路径>`。使用 ClientStore 准备 trace 客户端连接该 Host。 [Host 配置](https://github.com/Gloria-GK-406/DNF-JP-86-Server/blob/eacd6d2797318ef9acf926cf1ac6019a2e47a135/Document/BuildAndTest.md) · [GM 登录](../../gm-web-admin.md)
 2. 在 GM 打开「活动」→「幸运抽签」，把当前时间放进起止区间，保存后点「启用」。用普通频道角色进城，在活动栏打开棋盘。暗黑城活动广场（城镇 2、区域 2）可从抽签 NPC 3017 打开；赛丽亚房间已有静态 NPC 的地图变体仍走原生入口。记录活动信息 `006C` 与选角时棋盘快照 `0254`。若窗口未出现，保留活动栏、所用 PVF 哈希与收发帧。
 3. 任选未翻格，核对 `0255` 给出的物品与收件箱一致，剩余次数减一（工作日仅领登录机会时 1→0）。关闭再打开，再断线重登，同账号换角色后核对同一棋盘。耗完余额后尝试另一个未翻格，应无新邮件；完成两次适级图并回城后再确认获得一次。
 4. 为了在一次会话内验证保底，可用通关获取至少两次机会，演练期把 `GuaranteedDraw` 改为 2、末档权重改为 1、首档权重改为 100000。首次抽到普通档后，下一格必须出末档。重复选同一格、在副本内尝试和 GM 停用后尝试，核对邮件与额度。用隔离时钟或测试期间跨日、跨周四复测重置。

@@ -16,7 +16,7 @@
 | A21 映射镜像 | `DNFClient-A21-debug/dumps/dnf-dump-20260912-222635-726-46724/DNF-memory-rva.bin`，SHA-256 `52A9D002EB15AB6301069A954D84B77A122B9B6928F8886A1B0653054428AC72`，ImageBase `00400000` |
 | 服务端 PVF | `artifacts/wedding-ticket-pvf-fix-20261018/Script.server.pvf`，SHA-256 `BCF99E4E4CC691D43DD89373519EF67D632B83FB0BDAD560454E101415768D63` |
 | 收集箱定义 | PVF `localization/collectbox/collectboxinfo.etc`，索引1 SAO、2生肖之灵、3三国志；现行定义与旧记录“只有1、2”不同 |
-| 复现脚本与反汇编 | [probe.py](outputs/collection-box-20261019/probe.py)、[输入身份](outputs/collection-box-20261019/inputs.json)、[有界反汇编](outputs/collection-box-20261019/a21-bounded.asm.txt) |
+| 复现脚本与反汇编 | [probe.py](https://github.com/Gloria-GK-406/DNF-JP-86-Server/blob/eacd6d2797318ef9acf926cf1ac6019a2e47a135/Document/outputs/collection-box-20261019/probe.py)、[输入身份](outputs/collection-box-20261019/inputs.json)、[有界反汇编](https://github.com/Gloria-GK-406/DNF-JP-86-Server/blob/eacd6d2797318ef9acf926cf1ac6019a2e47a135/Document/outputs/collection-box-20261019/a21-bounded.asm.txt) |
 
 所有下述地址为 RVA；反汇编中跳转操作数为 VA，减 `00400000` 后对照。证据提取为有界线性反汇编，不把内嵌跳转表当作已执行指令。
 

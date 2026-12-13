@@ -12,6 +12,6 @@ decision: pass
 | AC-3 | 用户重新启动客户端后仍看到原公会，并确认频道设置符合预期。验收库中会长、余额保留，频道保存为 CH10。独立线路探针对照了当前角色与旁观详情的公会名，以及同账号无会角色的职级和公会身份清除。 |
 | AC-4 | 修正版生产构建成功。92 项协议、71 项应用、7 项公会持久化和 12 项迁移测试通过。客户端、上游与隔离线路证据见 [实机验收记录](../a21-user-test.md) 与 [协议目录](../../../../../../protocol/catalog.md)。 |
 
-[建会代码审查](../reviews/change-review.md) 和 [频道及职级复核](../reviews/channel-and-rank-review.md) 均通过。回归中另有队伍租约写入口分类用例报告三条借还方法未分类，失败不涉及公会实现。
+[建会代码审查](https://github.com/Gloria-GK-406/DNF-JP-86-Server/blob/eacd6d2797318ef9acf926cf1ac6019a2e47a135/Document/tasks/guild-system/attempts/spec-002-create-guild-in-a21/reviews/change-review.md) 和 [频道及职级复核](https://github.com/Gloria-GK-406/DNF-JP-86-Server/blob/eacd6d2797318ef9acf926cf1ac6019a2e47a135/Document/tasks/guild-system/attempts/spec-002-create-guild-in-a21/reviews/channel-and-rank-review.md) 均通过。回归中另有队伍租约写入口分类用例报告三条借还方法未分类，失败不涉及公会实现。
 
 换角、旁观及拒绝路径的界面细节没有单独的 A21 观察，已通过线路或自动化验证的行为保留相应证据等级。后续双客户端验收可继续补充。

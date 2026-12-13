@@ -31,7 +31,7 @@
 带 `DNFadmin` 和 GBK 正文。客户端现象与投影字节一致。
 
 **用户裁定与复用边界。** 两类奖励都寄操作角色。复用主线 GM 的系统邮件来源及邮箱编解码，
-由客户端显示内置发件人。主线 [系统邮件实机记录](../mailbox-protocol/verification/closeout-20260925.md#系统发件人通过)
+由客户端显示内置发件人。主线 [系统邮件实机记录](https://github.com/Gloria-GK-406/DNF-JP-86-Server/blob/eacd6d2797318ef9acf926cf1ac6019a2e47a135/Document/tasks/mailbox-protocol/verification/closeout-20260925.md#系统发件人通过)
 已验证发件人为空，现行 `MailboxProjection` 用 UTF-8 投影正文。
 
 **修正隔离候选 / 自动验证。** 频道 48904、Game 48914，使用新库 `reference-mail.db`。

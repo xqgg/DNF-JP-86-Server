@@ -101,7 +101,7 @@
 - **Why** SQLite 用 `event_id`、`revision` 列定位配置和校验修订号，`input` JSON 保存其余通用字段。`parameters`、`state` 各用独立可空列，和通用配置在同一次写入中更新。周签到启用时冻结规则到 `state`，新期次清除该快照。GM 列表和变更请求均无状态字段。`GameplayParameters/DropDrawMultiplierParameters.cs` 集中解析和校验倍率，爆率展示和有效值查询共用它。疲劳与掉落继续经原中立接口取值。
 - **Checks**
   - `dotnet build Server/86JP.Server.slnx -c Release` 通过，0 警告、0 错误。
-  - `env -u PVF_ARCHIVE_PATH dotnet test Server/tests/Dfo.Server.Host.Tests -c Release --no-build --filter 'FullyQualifiedName~ManagedEventBaselineTests'` 通过 4 项。入场帧、刷新帧和有效玩法参数录制逐字节一致。GM 回放在 [差异清单](../../../../Document/tasks/self-registering-activities/gm-rejection-differences.md) 登记 50 行，含 4 行拒绝收紧、33 行仅文案变化、9 行仅修订号偏移和 4 行同时登记文案与修订号变化。没有拒绝变为接受。
+  - `env -u PVF_ARCHIVE_PATH dotnet test Server/tests/Dfo.Server.Host.Tests -c Release --no-build --filter 'FullyQualifiedName~ManagedEventBaselineTests'` 通过 4 项。入场帧、刷新帧和有效玩法参数录制逐字节一致。GM 回放在 [差异清单](https://github.com/Gloria-GK-406/DNF-JP-86-Server/blob/eacd6d2797318ef9acf926cf1ac6019a2e47a135/Document/tasks/self-registering-activities/gm-rejection-differences.md) 登记 50 行，含 4 行拒绝收紧、33 行仅文案变化、9 行仅修订号偏移和 4 行同时登记文案与修订号变化。没有拒绝变为接受。
   - `env -u PVF_ARCHIVE_PATH dotnet test Server/86JP.Server.slnx -c Release --no-build --filter 'Category=Unit'` 通过 2,968 项。
   - `env -u PVF_ARCHIVE_PATH dotnet test Tool/DbMigrate.Tests -c Release --no-build` 通过 87 项。`env -u PVF_ARCHIVE_PATH dotnet test Server/tests/Dfo.Server.Persistence.Tests -c Release --no-build` 通过 562 项，其中结构相关筛选 `--filter 'FullyQualifiedName~.Schema.|FullyQualifiedName~SchemaTests'` 通过 80 项。
   - `env -u PVF_ARCHIVE_PATH dotnet test Server/tests/Dfo.Server.Host.Tests -c Release --no-build --filter 'FullyQualifiedName~GmEventsHttpTests'` 通过 12 项，2 项按真实 PVF 条件跳过。

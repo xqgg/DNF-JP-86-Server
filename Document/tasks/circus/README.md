@@ -31,7 +31,7 @@
 
 本轮单人客户端 happy path 已通过，范围与未覆盖项见 [happy path验收](happy-path-acceptance.md)。
 该结论限定于受控探查，正式运行的随机抽取/一次性准入仍待接线，尚非完整功能整体验收。
-合入最新main后的验证见[提交前验证](validation.md)，包括1309个Unit和两份实际PVF各50个内容回归。
+合入最新main后的验证见[提交前验证](https://github.com/Gloria-GK-406/DNF-JP-86-Server/blob/eacd6d2797318ef9acf926cf1ac6019a2e47a135/Document/tasks/circus/validation.md)，包括1309个Unit和两份实际PVF各50个内容回归。
 
 | 检查 | 本次结果 | 证据 |
 |---|---|---|

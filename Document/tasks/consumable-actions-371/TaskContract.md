@@ -1,6 +1,6 @@
 # #371 后续取证与结算补缺
 
-基线 `d51f0f5b367f137ff3db275be73098bd74918fa8`，分支 `task/a21-followup-371`。范围以 [Issue #371](https://github.com/Gloria-GK-406/DNF-JP-86-Server/issues/371)、[更新评论](https://github.com/Gloria-GK-406/DNF-JP-86-Server/issues/371#issuecomment-7004229011)、[PR #385](https://github.com/Gloria-GK-406/DNF-JP-86-Server/pull/385) 和 [逐动作矩阵](action-matrix.md) 为准。
+基线 `d51f0f5b367f137ff3db275be73098bd74918fa8`，分支 `task/a21-followup-371`。范围以 [Issue #371](https://github.com/Gloria-GK-406/DNF-JP-86-Server/issues/371)、[更新评论](https://github.com/Gloria-GK-406/DNF-JP-86-Server/issues/371#issuecomment-7004229011)、[PR #385](https://github.com/Gloria-GK-406/DNF-JP-86-Server/pull/385) 和 [逐动作矩阵](https://github.com/Gloria-GK-406/DNF-JP-86-Server/blob/eacd6d2797318ef9acf926cf1ac6019a2e47a135/Document/tasks/consumable-actions-371/action-matrix.md) 为准。
 
 - 优先复核现行可得的物品、A21 原生动作和已有领域服务。三者明确且关键规则有依据时接入，验证扣量、资产变化、拒绝和重放。证据欠缺时记录到对应矩阵行，附可复核依据和所需样本。
 - 已合入的功能复跑相关自动化。补齐 `0x0204` 有效请求被拒绝时的槽内物品和动作号诊断，检查失败 ACK 和资产保持。
@@ -12,4 +12,4 @@
 - 克罗诺斯岛入场任务完成券 `10005434` 使用 A21 `0x0204` 动作 `126`。Lv85 起只完成券上列出的 29 项任务，跳过接取和前置要求。表外前置 `2292` 保持原状态，任务的金币、经验、道具等奖励不结算。存在新完成项才扣一张券。
 - 异界追加入场券 `10158126` 使用动作 `151`。Lv70 起可在城镇或赛丽亚房间使用，间隔 10 秒，每张增加当日额外次数 1 次。使用只扣券，`10155143 ×10` 在商店购买时兑换。副本每人先扣普通次数，额外余量沿用服务器每日重置（默认北京时间 06:00）。
 - 额外入场保留碎片、普通掉落和翻牌。混队的怪物勇者装备按使用普通次数且仍在副本内的队员职业池生成，掷骰及拾取也限这批队员。所有成员均走额外次数时，怪物勇者池关闭。
-- 两张券按各自已证实的右键入口结算。拒绝或事务失败保持资产。相同请求重放只刷新当前库存、任务或次数与冷却。其余模板按 [逐动作矩阵](action-matrix.md) 和 [后续复核](follow-up.md) 取证。
+- 两张券按各自已证实的右键入口结算。拒绝或事务失败保持资产。相同请求重放只刷新当前库存、任务或次数与冷却。其余模板按 [逐动作矩阵](https://github.com/Gloria-GK-406/DNF-JP-86-Server/blob/eacd6d2797318ef9acf926cf1ac6019a2e47a135/Document/tasks/consumable-actions-371/action-matrix.md) 和 [后续复核](follow-up.md) 取证。

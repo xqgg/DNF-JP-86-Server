@@ -7,7 +7,7 @@
 - A21 EXE SHA-256：`CA7ECA4E7A3701B7FC8E259115AEB28502778A33DF73EED3D501DDEEAE388D14`。
 - 内存镜像 SHA-256：`6BD2746DA3858E6F29B3E2D386AF4938056269BAD6C9FFF9455E133E7D953507`。
 - 所有地址均为 RVA，VA = RVA + `00400000`。
-- 执行 `python -I Document/outputs/marriage-housing-implementation-20261018/wire/probe_evidence.py`，复现 [client-static.txt](client-static.txt)。工具复用此前已提交的 `a21lib.py`；启动时会核对两个固定工件哈希。
+- 执行 `python -I Document/outputs/marriage-housing-implementation-20261018/wire/probe_evidence.py`，复现 [client-static.txt](https://github.com/Gloria-GK-406/DNF-JP-86-Server/blob/eacd6d2797318ef9acf926cf1ac6019a2e47a135/Document/outputs/marriage-housing-implementation-20261018/wire/client-static.txt)。工具复用此前已提交的 `a21lib.py`；启动时会核对两个固定工件哈希。
 - 已清理仅供搜索的无关探索窗口；结论以本文所列具体指令为准，不能仅看函数标题认定语义。
 
 ## 1. 原生进出婚房已闭合
@@ -33,7 +33,7 @@
 
 `1/0, 2/0, 3/0, 4/0, 5/0, 6/4, 9/2, 11/3, 14/3, 17/0, 18/1, 20/0, 21/0, 22/0`。
 
-每行的声明地图与实际地图见 [entry-sources.json](entry-sources.json)。源证据是此前 `pvf/evidence/towns-listed.txt`、`town-movable-area-to-101.tsv`，以及本目录 [town-list.txt](town-list.txt)。此清单来自当前列出的town，未把资源池里未启用的旧地图当当前城镇。
+每行的声明地图与实际地图见 [entry-sources.json](https://github.com/Gloria-GK-406/DNF-JP-86-Server/blob/eacd6d2797318ef9acf926cf1ac6019a2e47a135/Document/outputs/marriage-housing-implementation-20261018/wire/entry-sources.json)。源证据是此前 `pvf/evidence/towns-listed.txt`、`town-movable-area-to-101.tsv`，以及本目录 [town-list.txt](https://github.com/Gloria-GK-406/DNF-JP-86-Server/blob/eacd6d2797318ef9acf926cf1ac6019a2e47a135/Document/outputs/marriage-housing-implementation-20261018/wire/town-list.txt)。此清单来自当前列出的town，未把资源池里未启用的旧地图当当前城镇。
 
 文本全表扫描命中的 `Underfoot_GoSilvercrown.map`、婚房自身地图是数值上下文误中，不能加入来源清单。实施内容规则宜解析 `[town movable area]` 每六个数的目的 `(101,0)`，并使用已有 `(r)` 变体回退规则，避免永久硬编码这14对。
 
@@ -53,7 +53,7 @@
 
 0015普通成功形状仍为119B（尾条目数0）；不能只回一个空成功标志。03DA只是状态增量，不能代替购买CMD收尾。1207的水壶、种子、戒指券由各模板正常路由到个人背包。
 
-详见 [buy0015.txt](buy0015.txt)、[buy0015-routing.txt](buy0015-routing.txt)。
+详见 [buy0015.txt](https://github.com/Gloria-GK-406/DNF-JP-86-Server/blob/eacd6d2797318ef9acf926cf1ac6019a2e47a135/Document/outputs/marriage-housing-implementation-20261018/wire/buy0015.txt)、[buy0015-routing.txt](https://github.com/Gloria-GK-406/DNF-JP-86-Server/blob/eacd6d2797318ef9acf926cf1ac6019a2e47a135/Document/outputs/marriage-housing-implementation-20261018/wire/buy0015-routing.txt)。
 
 ## 3. 心意点材料UI有显式钱包分支
 
@@ -67,7 +67,7 @@
 
 因此03D3本角色余额更新就是商店资格和费用显示的新读取来源。此处没有发现03D3主动调用商店重绘；已打开面板是否立即重绘仍属实机UI验收，但后续点击购买不会读物理材料。严禁造10002606实物库存。
 
-证据：[shop-currency.txt](shop-currency.txt)、[confirmed-endpoints.txt](confirmed-endpoints.txt)。
+证据：[shop-currency.txt](https://github.com/Gloria-GK-406/DNF-JP-86-Server/blob/eacd6d2797318ef9acf926cf1ac6019a2e47a135/Document/outputs/marriage-housing-implementation-20261018/wire/shop-currency.txt)、[confirmed-endpoints.txt](https://github.com/Gloria-GK-406/DNF-JP-86-Server/blob/eacd6d2797318ef9acf926cf1ac6019a2e47a135/Document/outputs/marriage-housing-implementation-20261018/wire/confirmed-endpoints.txt)。
 
 ## 4. 03FE / 03DA 端点
 

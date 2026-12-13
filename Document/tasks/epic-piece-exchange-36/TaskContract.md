@@ -17,7 +17,7 @@
 
 - [NOTI 0x02E8](../../../protocol/game/server-to-client/NOTI-0x02E8.md) 记录日服 Act17 公告、NPC 1130、动态出现及客户端重置行为。[NOTI 0x02E9](../../../protocol/game/server-to-client/NOTI-0x02E9.md) 记录五格列表、PVF 配比与不同版本的候选规则。日服公告的四张原图已复核，依次显示目标与五格需求、十万金币换料确认、换得五片确认、完成弹窗。
 - [CMD 0x032E](../../../protocol/game/client-to-server/0x032E.md)、[0x032F](../../../protocol/game/client-to-server/0x032F.md)、[0x0330](../../../protocol/game/client-to-server/0x0330.md) 记录三步请求及 ACK 行为。反汇编取自两份 ClientEvidence 登记的 b1 镜像，样本搜索限于本仓 `protocol/patterns/data/traces` 和 `ClientEvidence/traces` 的可检索帧日志。这两处分别扫描 10、39 个 `.jsonl/.log/.json/.txt` 文件，未找到可用于本链的带号帧。旧捕获对空体及接收 selector 有盲区，见[证据规范](../../../protocol/evidence.md)。原生日服完整线序仍待取证。
-- **70Reference**。用仓内 `70-inspect.py` 搜索已登记的 70 `df_game_r` 的符号和字符串，`EpicPiece`、`PieceExchange`、`EpicPieceShop`、`Gabriel`、`Gbriel` 及分隔拼法均无匹配。70 的深渊流程可以对照，当前未获得同期碎片商人规则。[70 ELF 身份和探针](../../abyss-research-20261007/70-reference.md)
+- **70Reference**。用仓内 `70-inspect.py` 搜索已登记的 70 `df_game_r` 的符号和字符串，`EpicPiece`、`PieceExchange`、`EpicPieceShop`、`Gabriel`、`Gbriel` 及分隔拼法均无匹配。70 的深渊流程可以对照，当前未获得同期碎片商人规则。[70 ELF 身份和探针](https://github.com/Gloria-GK-406/DNF-JP-86-Server/blob/eacd6d2797318ef9acf926cf1ac6019a2e47a135/Document/abyss-research-20261007/70-reference.md)
 - **CurrentImplementation**。地下城运行状态持有遭遇与参与资格，参与者的已锁目标、列表和换料次数随同一副本运行管理。金币复用 `PlayingCharacter.TrySpendGoldAsync`，碎片复用 `EpicBookDomainService` 的账号余额。换料需要在扣费成功后提交新列表与次数，成交须对五笔扣除、目标增加和一次成交资格做原子处理；提交后再投影 [NOTI 0x0465](../../../protocol/game/server-to-client/NOTI-0x0465.md) 与相关 ACK。目标余额上限须在扣料之前校验，重复、并发、断线和事务失败均不能再次扣费或部分扣料。
 
 ## 独立自动验证

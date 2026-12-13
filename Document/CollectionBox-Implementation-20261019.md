@@ -1,8 +1,8 @@
 # 常驻收集箱：实现与实机验收
 
-文案更新：三套收集箱说明已改为常驻版本并同步两端PVF，见[PVF同步记录](CollectionBox-PVF-20261019.md)。
+文案更新：三套收集箱说明已改为常驻版本并同步两端PVF，见[PVF同步记录](https://github.com/Gloria-GK-406/DNF-JP-86-Server/blob/eacd6d2797318ef9acf926cf1ac6019a2e47a135/Document/CollectionBox-PVF-20261019.md)。
 
-部署更新（2026-10-19）：已合并回本轮分支并部署，当前运行身份与备份见[部署记录](CollectionBox-Deployment-20261019.md)。下文保留实现封存时的边界，原生客户端效果仍待实机验收。
+部署更新（2026-10-19）：已合并回本轮分支并部署，当前运行身份与备份见[部署记录](https://github.com/Gloria-GK-406/DNF-JP-86-Server/blob/eacd6d2797318ef9acf926cf1ac6019a2e47a135/Document/CollectionBox-Deployment-20261019.md)。下文保留实现封存时的边界，原生客户端效果仍待实机验收。
 
 日期：2026-10-19。基准提交：`bf283b868cef249ca731e5555b64d8d80202a556`。任务 #164，工作分支 `task/collection-box`。
 

@@ -6,14 +6,14 @@
 
 | 范围 | 当前结果 | 权威说明 |
 |---|---|---|
-| 容器与仓库 | 分阶段扩容、逐张非堆叠存取、共享材料统一载体、Allowed/All/Any 准入、显式默认替换与生命周期隔离 | [仓库验收](WarehouseStorageHumanTest-20261002.md)、[容器准入](tasks/container-admission-flags/spec.md) |
+| 容器与仓库 | 分阶段扩容、逐张非堆叠存取、共享材料统一载体、Allowed/All/Any 准入、显式默认替换与生命周期隔离 | [仓库验收](WarehouseStorageHumanTest-20261002.md)、[容器准入](https://github.com/Gloria-GK-406/DNF-JP-86-Server/blob/eacd6d2797318ef9acf926cf1ac6019a2e47a135/Document/tasks/container-admission-flags/spec.md) |
 | 双塔 | 迷妄与死亡独立进度和奖励；死亡塔使用内存六格塔物品容器，类型29/槽3..8；满格拒绝新种类、普通背包恢复 | [死亡塔](DeathTowerImplementation-20261004.md)、[塔快捷栏验收](TowerQuickSlots-20261005.md) |
 | GM 管理 | 全局 NotiBar；邮件与点券页面以发放记录为入口，独立弹窗；空正文采用默认文案 | [官方邮件](gm-official-mail.md)、[点券发放](gm-cera-grants.md) |
-| 初始化与每日补给 | 单份账号/角色初始化配置；统一资产授予及 SetLevel；PVF/自定义补给来源、增量/目标数量两种模式；登录一次尽力补给，满包跳过也完成当天补给 | [初始化](InitializationSettings.md)、[资产服务](AssetGrantServices.md)、[每日补给](DailyRefillSettings.md) |
-| 目录边界 | HTTP→领域→规则→PVF；物品目录脱离 GM 邮件语义，UI 不直接读取 PVF | [物品目录](ItemCatalog.md) |
-| 活动与签到 | 注册实例提供 EVENT_INFO；通用启停/有效期与活动专属弹窗分开；PVF 奖励只读并由签到服务返回名称；文本统一 UTF-8 | [签到验收边界](tasks/event-weekly-attendance/Human-Test-List.md) |
-| 骑士马战 | 查询只读，生命周期结算与公告分离，邮件系统负责收信提示；完成赛果累计期号、时间 RoundId、真实胜败；状态/攻击克制、动态赔率、封盘冻结及向下取整派奖 | [活动](JoustEvents.md)、[赔率](JoustOdds.md)、[设置](JoustSettings.md) |
-| 马战管理与代币 | 固定每日赛程只读；投注与封盘阶段可指定/取消本场冠军，开战后禁止；赛丽亚两币各买10,000/卖9,000；工具生成客户端/服务端一致 PVF | [代币配置与重现](JoustCoinShop.md) |
+| 初始化与每日补给 | 单份账号/角色初始化配置；统一资产授予及 SetLevel；PVF/自定义补给来源、增量/目标数量两种模式；登录一次尽力补给，满包跳过也完成当天补给 | [初始化](https://github.com/Gloria-GK-406/DNF-JP-86-Server/blob/eacd6d2797318ef9acf926cf1ac6019a2e47a135/Document/InitializationSettings.md)、[资产服务](https://github.com/Gloria-GK-406/DNF-JP-86-Server/blob/eacd6d2797318ef9acf926cf1ac6019a2e47a135/Document/AssetGrantServices.md)、[每日补给](https://github.com/Gloria-GK-406/DNF-JP-86-Server/blob/eacd6d2797318ef9acf926cf1ac6019a2e47a135/Document/DailyRefillSettings.md) |
+| 目录边界 | HTTP→领域→规则→PVF；物品目录脱离 GM 邮件语义，UI 不直接读取 PVF | [物品目录](https://github.com/Gloria-GK-406/DNF-JP-86-Server/blob/eacd6d2797318ef9acf926cf1ac6019a2e47a135/Document/ItemCatalog.md) |
+| 活动与签到 | 注册实例提供 EVENT_INFO；通用启停/有效期与活动专属弹窗分开；PVF 奖励只读并由签到服务返回名称；文本统一 UTF-8 | [签到验收边界](https://github.com/Gloria-GK-406/DNF-JP-86-Server/blob/eacd6d2797318ef9acf926cf1ac6019a2e47a135/Document/tasks/event-weekly-attendance/Human-Test-List.md) |
+| 骑士马战 | 查询只读，生命周期结算与公告分离，邮件系统负责收信提示；完成赛果累计期号、时间 RoundId、真实胜败；状态/攻击克制、动态赔率、封盘冻结及向下取整派奖 | [活动](JoustEvents.md)、[赔率](JoustOdds.md)、[设置](https://github.com/Gloria-GK-406/DNF-JP-86-Server/blob/eacd6d2797318ef9acf926cf1ac6019a2e47a135/Document/JoustSettings.md) |
+| 马战管理与代币 | 固定每日赛程只读；投注与封盘阶段可指定/取消本场冠军，开战后禁止；赛丽亚两币各买10,000/卖9,000；工具生成客户端/服务端一致 PVF | [代币配置与重现](https://github.com/Gloria-GK-406/DNF-JP-86-Server/blob/eacd6d2797318ef9acf926cf1ac6019a2e47a135/Document/JoustCoinShop.md) |
 | 经验修复 | 经验与等级统一角色领域实例，区分累计通知、封顶存储与溢出 | [经验修复](../protocol/game/server-to-client/NOTI-0x0025.md) |
 
 ## 明确的人工反馈
@@ -45,7 +45,7 @@
 第四轮修正提交Linux完整CI（含发布冒烟）通过；Windows八项目5,370通过/0失败/590条件跳过，TRX已保存，但整任务30分钟预算在进入发布步骤时耗尽，发布冒烟未完成，不能记为完整CI通过。Windows总预算改为45分钟，Linux维持30分钟，原3分钟单项挂起检测与全部检查保持不变；完整重跑通过才合并。
 
 - 周签到真实副本计数、领奖/跨周等仍以人工清单为准；只显示窗口不等于完整签到闭环通过。
-- 原服完整发包顺序、state5发送点、三组比赛动画、中途加入/重连的原生消费仍无完整 WireCaptured。相关静态取证保存在 [客户端重分析](outputs/joust-client-reanalysis-20261006/report.md) 和 [HTML时间线](outputs/joust-flow-guide-20261006/index.html)。
+- 原服完整发包顺序、state5发送点、三组比赛动画、中途加入/重连的原生消费仍无完整 WireCaptured。相关静态取证保存在 [客户端重分析](outputs/joust-client-reanalysis-20261006/report.md) 和 [HTML时间线](https://github.com/Gloria-GK-406/DNF-JP-86-Server/blob/eacd6d2797318ef9acf926cf1ac6019a2e47a135/Document/outputs/joust-flow-guide-20261006/index.html)。
 - 赛丽亚代币PVF已同步到用户实际使用的 `DNFClient-A21-protocol2`，SHA256 `03154D18DE43F5A0BCB11B2935AE8BB40BABD22495700657D682E491A24A3543`；仅保留已观察的人工结论，不把服务端购买/出售测试当成原生商店证据。
 - 本次 PR 合并和清理不自动重启游戏服务，不回滚玩家数据库，也不修改 ClientHack 仓库。发布工件、运行数据库和外部客户端资源均保留；已有测试进程不等于新版本已部署。
 - 父级背包/仓库、塔、通用活动、签到、成长和增值服务 issue 仍有未覆盖范围，继续保持开放。本服骑士竞猜已按用户授权收口；其未知原服时序在协议中继续保留。

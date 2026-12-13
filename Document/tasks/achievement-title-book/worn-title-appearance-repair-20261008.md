@@ -1,6 +1,6 @@
 # 称号簿穿戴与外观独立同步修复（2026-10-08）
 
-> 历史候选，已被实机否定：space=18+category 跳过原生 pending 清理，导致无法再次佩戴。以下保留原设计与验证范围；当前修复恢复原生 ACK，见[原生确认修复](native-title-confirmation-repair-20261008.md)。不得将以下自动化与分支模拟记为 ClientVerified。
+> 历史候选，已被实机否定：space=18+category 跳过原生 pending 清理，导致无法再次佩戴。以下保留原设计与验证范围；当前修复恢复原生 ACK，见[原生确认修复](https://github.com/Gloria-GK-406/DNF-JP-86-Server/blob/eacd6d2797318ef9acf926cf1ac6019a2e47a135/Document/tasks/achievement-title-book/native-title-confirmation-repair-20261008.md)。不得将以下自动化与分支模拟记为 ClientVerified。
 
 ## 授权与边界
 

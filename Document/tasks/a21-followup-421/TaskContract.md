@@ -62,7 +62,7 @@
 ## 参照与实帧检索
 
 - **现行内容。** 复读 ClientStore `content:0.3.3-dev.1`，`Script.pvf` SHA-256 `A97132DDA0970B3E0CE7C3DE8052ACF0BE2664F52E26C819B1D8CB6D427CFCD2`。`town/underfoot.twn` area 2 选用的广场放置 20013，`npc/chn_father.npc` 有 `[wedding]`，`etc/popupmenu.etc` 含 1015/1016。婚姻配置和匹配的 A21 静态消费支持本轮核查。PVF 中的旧西海岸地图放置、国服历史玩法及同号活动仅提供地区和版本线索。[PVF 调查](../../outputs/marriage-research-20261016/pvf/pvf.md)
-- **上游与 70。** 本地 ServerS4A21 `5ea893b6056426d3e0167963d229a2a7efb7376c` 的两个 NOTI 命中枚举，婚姻固定帧回放可供查刷新线索。70 的有界扫描没有找到可核实的解除入口或旁观发送策略。[上游资料](../../MarriageHousing-ReferenceAndSeams-20261018.md) · [70 扫描](../../outputs/marriage-research-20261016/reference/70-bounded-scan.txt)
+- **上游与 70。** 本地 ServerS4A21 `5ea893b6056426d3e0167963d229a2a7efb7376c` 的两个 NOTI 命中枚举，婚姻固定帧回放可供查刷新线索。70 的有界扫描没有找到可核实的解除入口或旁观发送策略。[上游资料](https://github.com/Gloria-GK-406/DNF-JP-86-Server/blob/eacd6d2797318ef9acf926cf1ac6019a2e47a135/Document/MarriageHousing-ReferenceAndSeams-20261018.md) · [70 扫描](https://github.com/Gloria-GK-406/DNF-JP-86-Server/blob/eacd6d2797318ef9acf926cf1ac6019a2e47a135/Document/outputs/marriage-research-20261016/reference/70-bounded-scan.txt)
 - **第三方 S4A21 v3.3。** 本地 `Research/third-party-s4a21-v3.3`，源 `Server.exe` SHA-256 `DA091EE559C0E615FBDDC8D9FD11BD332EBDB120F12F880959EBC766310AE701`。`WeddingHandler.EndRelationship/ProjectRelationshipEnd` 支持对方离线时作单方解除。协议同意时绑定双方会话，由发起方付款。`WeddingRelationshipRepository.EndInTransaction` 对 5 取零、6 和 7 用不同索引。其取值条件与 A21 报价 getter 不同，现行 PVF 两列相等会掩盖差异。参照事务清任务并记录冷却，MySQL 删除夫妻行时级联移除仓储、装饰及成员等数据。在线端发送单字节 `03D2` 后另发关系、任务与离场。没有定位到 `03DD` 发送路径。这些结论仅限该第三方实现。
 - **已归档帧。** 本仓样本和 traces、`ClientEvidence/traces` 按方向、族和 type 检索，未找到能归属到此次两条 NOTI 的实帧。原生客户端登录本仓隔离主线的请求及拒绝证据见下节。
 

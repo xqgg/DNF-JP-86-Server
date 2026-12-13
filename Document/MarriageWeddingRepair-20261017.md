@@ -13,7 +13,7 @@
 
 ## 原生证据与边界
 
-Opus 报告：[调查](Opus-WeddingInvestigation-Report-20261016.md)。另有本地只读取证 `artifacts/wedding-investigation-20261016/`，具体布局如下协议记录。
+Opus 报告：工作区归档 `E:/Project/DNF/Document/WorkspaceArchive-20261020-next-round/untracked/Document/Opus-WeddingInvestigation-Report-20261016.md`。另有本地只读取证 `artifacts/wedding-investigation-20261016/`，具体布局如下协议记录。
 
 ClientStatic / High：03CF 非零操作不仅恢复装扮，还结束本地上下文、删除婚礼列表并可能发起离场；准备期离场不能使用它。0088A780 的空文本刷新已按固定镜像逐字节核对。关闭请柬（包括右上角 X）没有“跳到剩余一分钟”的原生发送入口；关闭只结束派送窗口，固定 5/10/15 分钟开场不变。
 

@@ -8,7 +8,7 @@
 
 补正只修改03F3编码：正模板ID保留，空槽输出i32 -1（FF FF FF FF）；不改98B长度、名字/职业/等级字段、结果信封或03D0订婚状态。这个协议的空值约定不能照搬其他库存消息，也不应通过取消对象查询或隐藏持久关系规避。
 
-[只读反汇编探针](outputs/marriage-engagement-fix-20261016/probe_client.py)及[输出](outputs/marriage-engagement-fix-20261016/client-evidence.txt)闭合上述调用链。原始异常记录及服务端日志副本保留在忽略目录`artifacts/marriage-engagement-fix-20261016/`。镜像SHA256为6BD2746DA3858E6F29B3E2D386AF4938056269BAD6C9FFF9455E133E7D953507。
+[只读反汇编探针](https://github.com/Gloria-GK-406/DNF-JP-86-Server/blob/eacd6d2797318ef9acf926cf1ac6019a2e47a135/Document/outputs/marriage-engagement-fix-20261016/probe_client.py)及[输出](https://github.com/Gloria-GK-406/DNF-JP-86-Server/blob/eacd6d2797318ef9acf926cf1ac6019a2e47a135/Document/outputs/marriage-engagement-fix-20261016/client-evidence.txt)闭合上述调用链。原始异常记录及服务端日志副本保留在忽略目录`artifacts/marriage-engagement-fix-20261016/`。镜像SHA256为6BD2746DA3858E6F29B3E2D386AF4938056269BAD6C9FFF9455E133E7D953507。
 
 此前GrowType helper证据摘录误把VA019DAFB0作为RVA，已改为RVA015DAFB0重新生成；该辅助函数只是存储编码字节，不影响本次空槽根因，字段位置与回包长度不变。
 

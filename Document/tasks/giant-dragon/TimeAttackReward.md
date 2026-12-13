@@ -4,7 +4,7 @@
 
 ## 物品与玩家反馈
 
-计时奖励物品为10094602“未精炼的念气结晶”；3326“强烈的气息”是独立的锻造材料，保留原生掉落，见 [气息摘录](evidence/item-3326.txt)。10094603“精炼的念气结晶”和10002515“念气矿石碎片”也是不同物品。不能仅凭条旁图标或Boss同时掉落某材料，就认定该材料受计时条控制。
+计时奖励物品为10094602“未精炼的念气结晶”；3326“强烈的气息”是独立的锻造材料，保留原生掉落，见 [气息摘录](https://github.com/Gloria-GK-406/DNF-JP-86-Server/blob/eacd6d2797318ef9acf926cf1ac6019a2e47a135/Document/tasks/giant-dragon/evidence/item-3326.txt)。10094603“精炼的念气结晶”和10002515“念气矿石碎片”也是不同物品。不能仅凭条旁图标或Boss同时掉落某材料，就认定该材料受计时条控制。
 
 [日服2016-03-30官方公告](https://arad.nexon.co.jp/news/update_view.aspx?no=7159) 明确说明第一张石像Boss图按通关时间改变未精炼结晶数量。[2015-01-26韩服实测攻略](https://dnf.17173.com/content/2015-01-26/20150126102127164_5.shtml) 描述双层条，第一条耗尽后第二条开始影响结晶奖励，最高9、最低2。官方公告直接确认的是第一张图；普通3200–3202沿用本服共用计时策略，不能把统一策略扩大为三图历史整数算法均已还原。
 
@@ -14,7 +14,7 @@
 
 - Content：3200–3202声明 `[nateram time attack info] = 7 45000 100000`；材料与兑换读取当前01F1档案，不能混用未登记的旧版任务文件。
 - ClientStatic：原生START_MAP调用巨龙计时对象，manager更新界面/状态，ACT可读取状态；证据统一见 [001D](../../../protocol/game/server-to-client/NOTI-0x001D.md#巨龙原生计时调用)。这与玩家看见条自行变化一致，不证明服务器发奖。
-- ClientRuntime：普通3200实际副本对象+BE8及UI对象+384均为 `7,100000,45000`，PVF文本的后两项在原生结构中交换。两次只读采样的墙钟间隔约36491ms、原生累计增量36487，支持该运行计时的毫秒量纲。详情见 [运行字段与HUD身份](evidence/native-timer-and-hud-20261027.json)。
+- ClientRuntime：普通3200实际副本对象+BE8及UI对象+384均为 `7,100000,45000`，PVF文本的后两项在原生结构中交换。两次只读采样的墙钟间隔约36491ms、原生累计增量36487，支持该运行计时的毫秒量纲。详情见 [运行字段与HUD身份](https://github.com/Gloria-GK-406/DNF-JP-86-Server/blob/eacd6d2797318ef9acf926cf1ac6019a2e47a135/Document/tasks/giant-dragon/evidence/native-timer-and-hud-20261027.json)。
 - CurrentImplementation：入场由 `GiantDragonRuleService` 核对10094602材料元数据，冻结本服计时策略到 `DungeonLayout.Mode`（`DungeonRunMode.GiantDragon.TimeReward`）。普通掉落仍在 `DungeonCellFactory` 建房时预生成；最后一名实际Boss在Boss房确认死亡时，`DungeonRunDomainService` 用既有 `StartedAt` 与死亡claim的 `OccurredAt` 调规则服务决定10094602共享数量，在同一次actor死亡提交中生成地面物品。3326原生预生成数量不变，没有客户端数量或新计时账本。
 - RuntimeObserved：当前服务日志记载3200完成并结算，拾取了3326；这只证明普通掉落链能给该材料。日志与本次只读探查保存在私有运行目录 `reward-research` 及 `native-channel-stdout.log`，不代表官方实帧或计时奖励正确。
 
@@ -38,11 +38,11 @@
 - `BOSS_DIE_CHECK 0x0075` 两局39字节样本只有前4字节具备解释，尾部35字节仍未完全核定；不能从旧副本144样本推定巨龙奖励。
 - `DIE_MONSTER 0x0027` 也需对照Boss死亡时的实帧。材料在地面生成早于翻牌，单查翻牌请求会遗漏更早的上报。
 
-只读静态摘录使用既有映射镜像SHA-256 `AAAE24216E0E260AFA528445775E767D104F658FD68FDAD21EC7BB601B9C8A3D`，工具为 [time_attack_client.py](probe/time_attack_client.py)。额外反汇编仍是静态线索，未升级为WireCaptured。
+只读静态摘录使用既有映射镜像SHA-256 `AAAE24216E0E260AFA528445775E767D104F658FD68FDAD21EC7BB601B9C8A3D`，工具为 [time_attack_client.py](https://github.com/Gloria-GK-406/DNF-JP-86-Server/blob/eacd6d2797318ef9acf926cf1ac6019a2e47a135/Document/tasks/giant-dragon/probe/time_attack_client.py)。额外反汇编仍是静态线索，未升级为WireCaptured。
 
 ### 受限服务端采样
 
-归档实帧由私有采样Networking程序集采集（身份及SHA见[部署记录](Deployment-20261027.md)），记录入站包身份、序号、次序与长度；仅CMD0027/002E/0075保存最多512字节正文，其他正文隐藏。原有未知协议警告沿用其原规则。该采样产物、配置和日志保留用于复核；计时奖励新候选已撤掉临时逐包采样，Networking传输源恢复普通基线，只保留领域发奖数量日志。
+归档实帧由私有采样Networking程序集采集（身份及SHA见[部署记录](https://github.com/Gloria-GK-406/DNF-JP-86-Server/blob/eacd6d2797318ef9acf926cf1ac6019a2e47a135/Document/tasks/giant-dragon/Deployment-20261027.md)），记录入站包身份、序号、次序与长度；仅CMD0027/002E/0075保存最多512字节正文，其他正文隐藏。原有未知协议警告沿用其原规则。该采样产物、配置和日志保留用于复核；计时奖励新候选已撤掉临时逐包采样，Networking传输源恢复普通基线，只保留领域发奖数量日志。
 
 原诊断Networking程序集及原始启动参数位于私有运行目录的 `reward-research/trace-payload`、`trace-switch-20261027-220721` 和 `combat-trace-process.json`，可复核取证时的真实产物。后续候选不再通过启动脚本打开该临时采样。客户端文件不需要更改。
 
@@ -53,7 +53,7 @@
 3. 服务端归档这两局0027/0075/002E正文及同一连接的完整请求身份序列，再按原生构包追溯差分字段。单个字节恰好等于显示数不构成字段含义确认；若其他请求出现在结束阶段，再追加定向正文采样。
 4. 查明上报是否存在后再选择实现输入。客户端报告可作为显示对照，最终发奖仍须经服务端已确认运行/死亡事实约束，避免伪造数量或重复领取。
 
-实际客户端本轮运行于protocol2目录，已核实EXE仍为同一A21身份、PVF为D45共同普通内容；不将这两局扩展为恢复入口验收。用户已回城，原生副本计时对象被释放。为继续核对状态，准备 [受限只读字段探针](probe/read_time_attack_state.py)：核对EXE哈希及已验证的原生getter后，最多读取4KiB的定点字段，不暂停、不注入、不写客户端；必须在普通巨龙出生房读取，城镇状态明确拒绝。它只输出计时三参数、计时器状态及原生累计值，不自行把未知量纲升级为发奖规则。
+实际客户端本轮运行于protocol2目录，已核实EXE仍为同一A21身份、PVF为D45共同普通内容；不将这两局扩展为恢复入口验收。用户已回城，原生副本计时对象被释放。为继续核对状态，准备 [受限只读字段探针](https://github.com/Gloria-GK-406/DNF-JP-86-Server/blob/eacd6d2797318ef9acf926cf1ac6019a2e47a135/Document/tasks/giant-dragon/probe/read_time_attack_state.py)：核对EXE哈希及已验证的原生getter后，最多读取4KiB的定点字段，不暂停、不注入、不写客户端；必须在普通巨龙出生房读取，城镇状态明确拒绝。它只输出计时三参数、计时器状态及原生累计值，不自行把未知量纲升级为发奖规则。
 
 ## 原生进度条的确定部分
 
@@ -93,7 +93,7 @@
 
 ## 本服结晶兑换任务
 
-当前 `n_quest/quest.lst` 已登记8557「进攻准备」，NPC333白鸣，84–99级，`[daily]`、`[seeking]`，需求10094602共10个，奖励490000338「深渊派对通行证」1个，见 [任务摘录](evidence/quest-8557.txt)、[结晶](evidence/item-10094602.txt) 和 [通行证](evidence/item-490000338.txt)。无需恢复登记或修改PVF。该票本服声明为任务物品，发放及持久化仍由既有物品owner处理。兑换链接受不代表深渊入场消耗该票的玩法已验收。
+当前 `n_quest/quest.lst` 已登记8557「进攻准备」，NPC333白鸣，84–99级，`[daily]`、`[seeking]`，需求10094602共10个，奖励490000338「深渊派对通行证」1个，见 [任务摘录](https://github.com/Gloria-GK-406/DNF-JP-86-Server/blob/eacd6d2797318ef9acf926cf1ac6019a2e47a135/Document/tasks/giant-dragon/evidence/quest-8557.txt)、[结晶](https://github.com/Gloria-GK-406/DNF-JP-86-Server/blob/eacd6d2797318ef9acf926cf1ac6019a2e47a135/Document/tasks/giant-dragon/evidence/item-10094602.txt) 和 [通行证](https://github.com/Gloria-GK-406/DNF-JP-86-Server/blob/eacd6d2797318ef9acf926cf1ac6019a2e47a135/Document/tasks/giant-dragon/evidence/item-490000338.txt)。无需恢复登记或修改PVF。该票本服声明为任务物品，发放及持久化仍由既有物品owner处理。兑换链接受不代表深渊入场消耗该票的玩法已验收。
 
 不要误用未登记的 `n_quest/dragon_kurun_kor/daily_84_kurun_02.qst`：该旧文件是3个未精炼结晶换5个精炼结晶，且要求13700前置，不能代替已登记8557。8557每日一次，不按无限重复任务实现；条件不足拒绝，成功消耗10个并发1张，重复完成/同日重接均不得再发。
 

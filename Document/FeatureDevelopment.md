@@ -24,7 +24,7 @@
 `ClientVerified`、`70Reference`、`CurrentImplementation` 与 `Unknown` 的区别；
 置信度和来源标签遵循 [协议证据规则](../protocol/evidence.md)。参照代码不直接证明 A21 行为。
 
-实现前阅读 [架构漂移审核规范](ArchitectureReview.md)、[架构与分层](Architecture.md)
+实现前阅读 [架构漂移审核规范](https://github.com/Gloria-GK-406/DNF-JP-86-Server/blob/eacd6d2797318ef9acf926cf1ac6019a2e47a135/Document/ArchitectureReview.md)、[架构与分层](https://github.com/Gloria-GK-406/DNF-JP-86-Server/blob/eacd6d2797318ef9acf926cf1ac6019a2e47a135/Document/Architecture.md)
 及涉及的专项文档，检查周边同类路径后确定方案。方案至少说明职责归属、复用点、
 状态所有权、事务与通知边界、协议证据、数据兼容、验证方法和用户测试顺序。
 架构缺口或影响功能语义的证据不足需要用户决定时，使用提问工具主动询问，决定前不推进依赖部分。
@@ -32,7 +32,7 @@
 ## 3. 实现与自动验证
 
 按方案在功能工作区实现，补充与行为风险相称的测试，更新相关开发说明及协议记录。
-按 [构建与测试](BuildAndTest.md) 完成构建、相关自动测试和必要的集成验证，保留失败与跳过边界。
+按 [构建与测试](https://github.com/Gloria-GK-406/DNF-JP-86-Server/blob/eacd6d2797318ef9acf926cf1ac6019a2e47a135/Document/BuildAndTest.md) 完成构建、相关自动测试和必要的集成验证，保留失败与跳过边界。
 自动测试使用隔离数据库，不能用玩家库执行清库、夹具初始化或破坏性回归。
 自动测试通过只证明其覆盖范围。功能分支不修改版本号，见 [版本规则](server-ci-release.md#版本规则)。
 
@@ -52,7 +52,7 @@ SQLite 活跃库通过 backup API 备份，或停服后取得完整一致快照�
 测试服务准备好后，向用户声明功能分支／提交、运行版本、连接方式、数据库路径及就绪情况，
 并提供明确的**编号测试流程**：账号／角色和前置条件 → 逐步操作 → 每步预期 → 资产／持久化检查
 → 正常退出重登 → 相关回归。多人、跨日或重启等条件按功能列明，未满足项单独标记。
-相关场景可参考 [E2E 验收目录](E2E-验收全测试集-20261027.md)，但本流程的用户测试使用当前主干库，
+相关场景可参考 [E2E 验收目录](https://github.com/Gloria-GK-406/DNF-JP-86-Server/blob/eacd6d2797318ef9acf926cf1ac6019a2e47a135/Document/E2E-验收全测试集-20261027.md)，但本流程的用户测试使用当前主干库，
 不套用该目录中专用自动回归基线库的重置步骤。
 
 使用提问工具主动请用户按顺序测试并反馈，不以“等待用户确认”类 todo 反复触发 continuation。
@@ -67,7 +67,7 @@ SQLite 活跃库通过 backup API 备份，或停服后取得完整一致快照�
 说明功能行为、实现方案、相关证据、自动验证及用户测试结果，附已执行的测试顺序和未覆盖项。
 
 按 [Codex 审核闭环](server-ci-release.md#codex-审核闭环) 取得当前提交的审核通过；
-架构审核标准见 [架构漂移审核规范](ArchitectureReview.md)。处理审核意见时，涉及行为的修复回到自动验证，
+架构审核标准见 [架构漂移审核规范](https://github.com/Gloria-GK-406/DNF-JP-86-Server/blob/eacd6d2797318ef9acf926cf1ac6019a2e47a135/Document/ArchitectureReview.md)。处理审核意见时，涉及行为的修复回到自动验证，
 并请用户复测受影响步骤。目标 `main` 前进时重新核对冲突及受影响的验收；
 旧提交的审核或测试结果不能自动覆盖新变更。
 

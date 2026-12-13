@@ -50,4 +50,4 @@ TRX位于相应测试项目的 `TestResults/creature-instance-*.trx`。副本探
 
 ## 交付状态
 
-独立代码复核 [approved](../reviews/instance-refactor-review-20260930.md)，最终Release构建0警告/错误，`git diff --check`通过。代码与文档已完成，可在同一命令事务内使用实例API。本次未重启实机服务；当前用户使用的仍为此前验收通过的孵化部署。测试通过不等于重构后客户端已经重新实机验收，也不表示完整宠物功能完成。
+独立代码复核 [approved](https://github.com/Gloria-GK-406/DNF-JP-86-Server/blob/eacd6d2797318ef9acf926cf1ac6019a2e47a135/Document/tasks/creature-system/reviews/instance-refactor-review-20260930.md)，最终Release构建0警告/错误，`git diff --check`通过。代码与文档已完成，可在同一命令事务内使用实例API。本次未重启实机服务；当前用户使用的仍为此前验收通过的孵化部署。测试通过不等于重构后客户端已经重新实机验收，也不表示完整宠物功能完成。

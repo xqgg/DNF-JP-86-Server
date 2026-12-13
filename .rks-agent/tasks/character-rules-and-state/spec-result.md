@@ -27,4 +27,4 @@ terminal_stage: verification
 ## Artifacts
 
 - [完整独立审查](reviews/change-review.md)。
-- [基础属性规则](../../../Document/CharacterBaseStatRules.md)、[技能规则](../../../Document/CharacterSkillRules.md)、[当前角色事实](../../../Document/CurrentCharacterFacts.md)。
+- [基础属性规则](https://github.com/Gloria-GK-406/DNF-JP-86-Server/blob/eacd6d2797318ef9acf926cf1ac6019a2e47a135/Document/CharacterBaseStatRules.md)、[技能规则](https://github.com/Gloria-GK-406/DNF-JP-86-Server/blob/eacd6d2797318ef9acf926cf1ac6019a2e47a135/Document/CharacterSkillRules.md)、[当前角色事实](https://github.com/Gloria-GK-406/DNF-JP-86-Server/blob/eacd6d2797318ef9acf926cf1ac6019a2e47a135/Document/CurrentCharacterFacts.md)。

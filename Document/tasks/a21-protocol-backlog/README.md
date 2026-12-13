@@ -19,7 +19,7 @@
 
 - 在原基线中，攻坚的 S→C CMD 0x0294、0x0295、0x029B 和 0x029D 都由 AntonRaidReply 构造和发出。旧动态映射表只列了同一编码器的其他三种编号。原基线的 413 个缺失响应候选因此至少应减这四条。 [编码器注册](../../../Server/src/Dfo.Server.Protocol/Game/AntonRaid/AntonRaidRegistration.cs#L43) · [攻坚请求应答](../../../Server/src/Dfo.Server.Protocol/Game/AntonRaid/AntonRaidCommand.cs#L129) · [过场与选牌](../../../Server/src/Dfo.Server.Protocol/Game/AntonRaid/AntonRaidRewardCommands.cs#L58)
 - 91a5bbefb 新增三个协议身份，分别是幸运角色燃烧开关的请求和响应 CMD 0x0233，以及幸运职业名单 NOTI 0x0406。以同一机读口径对照该提交，新增这三条，没有移除。 [PR #401](https://github.com/Gloria-GK-406/DNF-JP-86-Server/pull/401)
-- 源码登记说明服务端的收发入口。固定拒绝、部分子类型、空数据或复用其他通知的入口，按玩家流程阅读。多态帧的具体操作和玩法缺口见 [已接入口的覆盖边界](registered-variants.md)。
+- 源码登记说明服务端的收发入口。固定拒绝、部分子类型、空数据或复用其他通知的入口，按玩家流程阅读。多态帧的具体操作和玩法缺口见 [已接入口的覆盖边界](https://github.com/Gloria-GK-406/DNF-JP-86-Server/blob/eacd6d2797318ef9acf926cf1ac6019a2e47a135/Document/tasks/a21-protocol-backlog/registered-variants.md)。
 
 ## 判读
 
@@ -43,8 +43,8 @@ ClientStatic 描述客户端静态构包和消费。WireCaptured 描述实际帧
 
 - [分批逐号台账](batches/) 依编号展开原始候选。
 - [A21 空接收入口证据](client-handler-evidence.md) 可复核明确的遗漏误报。
-- [构帧位置补证](unresolved-builders.md) 逐项记录原始普查中类型未定的 20 个位置。
-- [已有交付议题校准](issue-updates.md) 记录已更新议题与原验收范围。
+- [构帧位置补证](https://github.com/Gloria-GK-406/DNF-JP-86-Server/blob/eacd6d2797318ef9acf926cf1ac6019a2e47a135/Document/tasks/a21-protocol-backlog/unresolved-builders.md) 逐项记录原始普查中类型未定的 20 个位置。
+- [已有交付议题校准](https://github.com/Gloria-GK-406/DNF-JP-86-Server/blob/eacd6d2797318ef9acf926cf1ac6019a2e47a135/Document/tasks/a21-protocol-backlog/issue-updates.md) 记录已更新议题与原验收范围。
 - [功能任务与 GitHub 议题](function-backlog.md) 记录可执行的功能组和已有追踪项。
 
 ## 逐号分类结果
@@ -93,16 +93,16 @@ ClientStatic 描述客户端静态构包和消费。WireCaptured 描述实际帧
 
 | 批次 | 编号范围 | 身份数 |
 |---|---|---:|
-| [batch-01](batches/batch-01.md) | 0x0000–0x00A2 | 112 |
-| [batch-02](batches/batch-02.md) | 0x00A3–0x00F6 | 112 |
-| [batch-03](batches/batch-03.md) | 0x00F7–0x0157 | 112 |
-| [batch-04](batches/batch-04.md) | 0x0159–0x01BE | 112 |
-| [batch-05](batches/batch-05.md) | 0x01BF–0x0202 | 112 |
+| [batch-01](https://github.com/Gloria-GK-406/DNF-JP-86-Server/blob/eacd6d2797318ef9acf926cf1ac6019a2e47a135/Document/tasks/a21-protocol-backlog/batches/batch-01.md) | 0x0000–0x00A2 | 112 |
+| [batch-02](https://github.com/Gloria-GK-406/DNF-JP-86-Server/blob/eacd6d2797318ef9acf926cf1ac6019a2e47a135/Document/tasks/a21-protocol-backlog/batches/batch-02.md) | 0x00A3–0x00F6 | 112 |
+| [batch-03](https://github.com/Gloria-GK-406/DNF-JP-86-Server/blob/eacd6d2797318ef9acf926cf1ac6019a2e47a135/Document/tasks/a21-protocol-backlog/batches/batch-03.md) | 0x00F7–0x0157 | 112 |
+| [batch-04](https://github.com/Gloria-GK-406/DNF-JP-86-Server/blob/eacd6d2797318ef9acf926cf1ac6019a2e47a135/Document/tasks/a21-protocol-backlog/batches/batch-04.md) | 0x0159–0x01BE | 112 |
+| [batch-05](https://github.com/Gloria-GK-406/DNF-JP-86-Server/blob/eacd6d2797318ef9acf926cf1ac6019a2e47a135/Document/tasks/a21-protocol-backlog/batches/batch-05.md) | 0x01BF–0x0202 | 112 |
 | [batch-06](batches/batch-06.md) | 0x0202–0x0242 | 112 |
-| [batch-07](batches/batch-07.md) | 0x0243–0x0288 | 112 |
-| [batch-08](batches/batch-08.md) | 0x0288–0x02C7 | 112 |
-| [batch-09](batches/batch-09.md) | 0x02C8–0x0311 | 112 |
-| [batch-10](batches/batch-10.md) | 0x0312–0x0372 | 112 |
-| [batch-11](batches/batch-11.md) | 0x0375–0x0406 | 112 |
-| [batch-12](batches/batch-12.md) | 0x0407–0x0477 | 112 |
-| [batch-13](batches/batch-13.md) | 0x0477–0x04F6 | 93 |
+| [batch-07](https://github.com/Gloria-GK-406/DNF-JP-86-Server/blob/eacd6d2797318ef9acf926cf1ac6019a2e47a135/Document/tasks/a21-protocol-backlog/batches/batch-07.md) | 0x0243–0x0288 | 112 |
+| [batch-08](https://github.com/Gloria-GK-406/DNF-JP-86-Server/blob/eacd6d2797318ef9acf926cf1ac6019a2e47a135/Document/tasks/a21-protocol-backlog/batches/batch-08.md) | 0x0288–0x02C7 | 112 |
+| [batch-09](https://github.com/Gloria-GK-406/DNF-JP-86-Server/blob/eacd6d2797318ef9acf926cf1ac6019a2e47a135/Document/tasks/a21-protocol-backlog/batches/batch-09.md) | 0x02C8–0x0311 | 112 |
+| [batch-10](https://github.com/Gloria-GK-406/DNF-JP-86-Server/blob/eacd6d2797318ef9acf926cf1ac6019a2e47a135/Document/tasks/a21-protocol-backlog/batches/batch-10.md) | 0x0312–0x0372 | 112 |
+| [batch-11](https://github.com/Gloria-GK-406/DNF-JP-86-Server/blob/eacd6d2797318ef9acf926cf1ac6019a2e47a135/Document/tasks/a21-protocol-backlog/batches/batch-11.md) | 0x0375–0x0406 | 112 |
+| [batch-12](https://github.com/Gloria-GK-406/DNF-JP-86-Server/blob/eacd6d2797318ef9acf926cf1ac6019a2e47a135/Document/tasks/a21-protocol-backlog/batches/batch-12.md) | 0x0407–0x0477 | 112 |
+| [batch-13](https://github.com/Gloria-GK-406/DNF-JP-86-Server/blob/eacd6d2797318ef9acf926cf1ac6019a2e47a135/Document/tasks/a21-protocol-backlog/batches/batch-13.md) | 0x0477–0x04F6 | 93 |

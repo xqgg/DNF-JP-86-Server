@@ -77,13 +77,13 @@ dotnet run --project Tool/PvfHotTimePatch -- <源PVF> <新PVF> <期次参数JSON
 
 ### 70 服务端参照
 
-**70Reference。** `Research/1995chen-dnf@504b4a3721dea6eb151d3fd536549ba3edbcdeeb` 的 `other/等级补丁/70/df_game_r`，SHA-256 `CF45F4E8514C3BF560DD322C146F8441249F6C28246EC8566DCF9EBC4E1B2EB7`。`CBurningFatigueEvent::StartEvent(Word_Param)`（`0x0810A048`）与 `EndEvent`（`0x0810A09A`）置开关。EXP 路径先检查重复活动 15 的开关，再把当前角色已用疲劳传入 `getBonusExpRate`（`0x0810A0EC`）。`getRefillFatigue`（`0x0810A166`）按扣点前后的阈值交叉返回恢复值。[EXP 调用指令](../../outputs/illusion-tower-20261003/tw70-functions.md)
+**70Reference。** `Research/1995chen-dnf@504b4a3721dea6eb151d3fd536549ba3edbcdeeb` 的 `other/等级补丁/70/df_game_r`，SHA-256 `CF45F4E8514C3BF560DD322C146F8441249F6C28246EC8566DCF9EBC4E1B2EB7`。`CBurningFatigueEvent::StartEvent(Word_Param)`（`0x0810A048`）与 `EndEvent`（`0x0810A09A`）置开关。EXP 路径先检查重复活动 15 的开关，再把当前角色已用疲劳传入 `getBonusExpRate`（`0x0810A0EC`）。`getRefillFatigue`（`0x0810A166`）按扣点前后的阈值交叉返回恢复值。[EXP 调用指令](https://github.com/Gloria-GK-406/DNF-JP-86-Server/blob/eacd6d2797318ef9acf926cf1ac6019a2e47a135/Document/outputs/illusion-tower-20261003/tw70-functions.md)
 
 同一 ELF 还有独立的 `CPCRoomBurningEvent` 和带邮件发放的 `CUser::_processFatigueBuffEvent`，两条分支不能作为当期日服入账依据。台服 70 的 `Script.20130704.pvf` 通过旧档案只读解析器检查 321,277 个文件名，`burningtime`、`hottime`、`burningfatique`、`burningfatigue` 均无命中。70 支持「按已用疲劳分段」的设计参照，其编号、阈值、经验类别及邮件行为只适用于该样本。
 
 ### ServerS4A21 上游参照
 
-**UpstreamReference。** 本地 `ServerS4A21@5ea893b6056426d3e0167963d229a2a7efb7376c` 及第三方 v3.3 反编译源码按 `BURNING_TIME_BUFF`、`RENEWAL_HOT_TIME_EVENT`、`HOT_TIME_DATE_UI_EVENT_UNIV`、`chn_burningtimebuff` 检索。相关 C# 命中仅为协议枚举，未定位对应配置、启用、消费者、阶段或发放逻辑。上游 `DungeonProgressNotificationProjector` 会把经验药增量传入 `ExpNotificationBuilder` 的 `fatigueBuffBonusExp` 参数，属于上游对显示槽的用法。上游没有可用于验证 #509 的已知通路。[经验来源对账](../../outputs/experience-client-mapping-20260928/source-audit.md)
+**UpstreamReference。** 本地 `ServerS4A21@5ea893b6056426d3e0167963d229a2a7efb7376c` 及第三方 v3.3 反编译源码按 `BURNING_TIME_BUFF`、`RENEWAL_HOT_TIME_EVENT`、`HOT_TIME_DATE_UI_EVENT_UNIV`、`chn_burningtimebuff` 检索。相关 C# 命中仅为协议枚举，未定位对应配置、启用、消费者、阶段或发放逻辑。上游 `DungeonProgressNotificationProjector` 会把经验药增量传入 `ExpNotificationBuilder` 的 `fatigueBuffBonusExp` 参数，属于上游对显示槽的用法。上游没有可用于验证 #509 的已知通路。[经验来源对账](https://github.com/Gloria-GK-406/DNF-JP-86-Server/blob/eacd6d2797318ef9acf926cf1ac6019a2e47a135/Document/outputs/experience-client-mapping-20260928/source-audit.md)
 
 ## 主线与参照分支
 

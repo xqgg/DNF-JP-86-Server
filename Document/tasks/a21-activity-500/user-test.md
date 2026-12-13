@@ -50,7 +50,7 @@ dev 和上游 A21 的 `event/missioncaptureobject/missioncaptureobject.evt` 均�
 
 ## 隔离服实机
 
-1. 从本工作树构建 Host，使用独立测试 SQLite 库与 Gate、Channel、Game 端口。按[隔离服启动与就绪检查](../a21-issue-102/manual-verification.md#启动与就绪检查)配置，使用与客户端相同的 dev PVF。通过 GM 开启活动 `10500`，设 `CaptureAntonie:ChancePercent=100`，并把测试用副本 ID 放入名单。用 ClientStore 新建 trace 客户端并指向本次 Gate。
+1. 从本工作树构建 Host，使用独立测试 SQLite 库与 Gate、Channel、Game 端口。按[隔离服启动与就绪检查](https://github.com/Gloria-GK-406/DNF-JP-86-Server/blob/eacd6d2797318ef9acf926cf1ac6019a2e47a135/Document/tasks/a21-issue-102/manual-verification.md#启动与就绪检查)配置，使用与客户端相同的 dev PVF。通过 GM 开启活动 `10500`，设 `CaptureAntonie:ChancePercent=100`，并把测试用副本 ID 放入名单。用 ClientStore 新建 trace 客户端并指向本次 Gate。
 2. 登录普通频道后，先在赛丽亚房间核对黄金蛋罐子。可保持角色在房间，使用 GM 停用、再开启活动各一次，观察 NPC 消失后只出现一个。角色 `1123` 为 86 级，本次隔离环境只在斯曼工业基地能源中心「格兰迪发电站」`104` 投放。选普通档入场。首房加载后预期出现一张颜色卡。进入相邻普通房，确认同色目标可见、可受击、可击杀。击杀后检查卡片，然后打 Boss 并完成通关结算。回城开邮件，核对附件数量，领取后确认背包增量。独立 55 级测试角色可另设名单为「悬空城」`17`，选择冒险档。
 3. 重进，击杀目标后立即回城，邮箱不应增加本局奖励。另开一局，尝试只清普通怪后走门，检查客户端是否允许留下目标继续通关。用 `--CaptureAntonie:LimitSeconds=10` 启动新一轮隔离验收，等十秒后再通关，确认普通结算正常、抓捕失败且无活动邮件。关闭活动后再进一局，检查没有新卡、目标或活动邮件。
 4. 两个符合推荐等级的不同账号组队，检查两端同一颜色、同一目标及击杀进度。两端各自完成通关结算，应各收一封邮件。另开一局，确认结算前退出的一方没有奖励。

@@ -17,7 +17,7 @@
 - Host DLL SHA-256：3C0A068772AEF98221E7BE3F254A8BF23CBC304DECA2BCD64745BF8158C388E4。
 - 服务端PVF SHA-256：87599470F3F387B14DEAC355177DDF49B8FE70E9A8D521B3E496786CB2384714。
 - 等级修复自动检查：Application 230项、Protocol 54项通过；布局历史扫描50图×16种子=800次通过，另124组合/1779首次有向入口通过。上述是对应提交的保存结果，并非本次重跑。
-- 详细证据：[布局修复](outputs/mirror-layout-repair-20261010/findings.md)、[等级与经验](outputs/mirror-experience-20261010/findings.md)、[入场协议](../protocol/game/client-to-server/0x02B6.md)。
+- 详细证据：[布局修复](https://github.com/Gloria-GK-406/DNF-JP-86-Server/blob/eacd6d2797318ef9acf926cf1ac6019a2e47a135/Document/outputs/mirror-layout-repair-20261010/findings.md)、[等级与经验](https://github.com/Gloria-GK-406/DNF-JP-86-Server/blob/eacd6d2797318ef9acf926cf1ac6019a2e47a135/Document/outputs/mirror-experience-20261010/findings.md)、[入场协议](../protocol/game/client-to-server/0x02B6.md)。
 
 ## 后续边界
 

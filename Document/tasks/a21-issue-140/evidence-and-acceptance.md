@@ -2,7 +2,7 @@
 
 ## 裁定
 
-用户已批准在 JP86 启用随机深渊。A21 选图提示把 Lv70 门槛用于**地下城等级**，并说明组队通关会提高下次遇到深渊派对的机会。客户端读值、地图坐标和结算投影有静态与隔离实机证据。原生服务端的触发算法、关注度发放与消耗仍缺原服证据。本服采用 [已批准规则](TaskContract.md#交付范围)。
+用户已批准在 JP86 启用随机深渊。A21 选图提示把 Lv70 门槛用于**地下城等级**，并说明组队通关会提高下次遇到深渊派对的机会。客户端读值、地图坐标和结算投影有静态与隔离实机证据。原生服务端的触发算法、关注度发放与消耗仍缺原服证据。本服采用 [已批准规则](https://github.com/Gloria-GK-406/DNF-JP-86-Server/blob/eacd6d2797318ef9acf926cf1ac6019a2e47a135/Document/tasks/a21-issue-140/TaskContract.md#交付范围)。
 
 | 问题 | 当前证据与裁定 |
 | --- | --- |
@@ -31,8 +31,8 @@
 
 - **CurrentImplementation。** `CMD 0010` 先走活动、塔、镜像和循环等现有分流。模式 1 使用原有主动深渊。模式 0 由深渊入场规则服务判定候选图、人数、地下城基础等级及随机命中，命中后由领域服务执行普通准入并构建既有深渊房。本服使用 PVF 的 `BasisLevel`，原服精确属性仍是 Unknown。[路由](../../../Server/src/Dfo.Server.Application/World/DungeonEntryRoutingDomainService.cs) · [入场规则](../../../Server/src/Dfo.Server.Application/World/HellDungeonEntryRuleService.cs) · [领域入口](../../../Server/src/Dfo.Server.Application/World/HellDungeonEntryDomainService.cs)
 - **CurrentImplementation。** `PartyService` 持有队伍关注度。真实 `PartyKey` 跨队长交接保持。首次打开共享结算时，通关服务将队员等级和本局事实传给结算规则服务计算增量，队伍规则服务提供初始值及累计上限。随机深渊成功提交时重置到 1。协议层从同一队伍值投影选图、通关变化与结算。[队伍关注度](../../../Server/src/Dfo.Server.Application/Parties/PartyService.HellInterest.cs) · [结算规则](../../../Server/src/Dfo.Server.Application/World/DungeonSettlementRuleService.cs)
-- **70Reference。** `Research/1995chen-dnf` 的 `504b4a3721dea6eb151d3fd536549ba3edbcdeeb` 下，70 ELF 路径显示最终随机入场人数为至少两人，还检查角色与地下城等级差、队伍等级差。通关更新 Party 标量，主动和随机入场会消耗，`0xCF` 投递该标量的比例。这套门槛、消耗及比例是 70 的取证结果，A21 对应项仍须确认。[70 指令记录](../../abyss-research-20261007/70-reference.md)
-- **上游与第三方参照。** [#140](https://github.com/Gloria-GK-406/DNF-JP-86-Server/issues/140) 记录 ServerS4A21 历史锚点 `c20dba5fa52c2faf4b5087a3b477676be8434e8f`。本轮只读核对 HEAD `1870c85860375f7232a022b6b1b98e78cf840e4f` 的 `DungeonEntryHandler.cs:2690`，仍从主动请求 flag 写 `run.HellMode` 并要求非教程和深渊图。第三方 `Research/third-party-s4a21-v3.3/decompiled/DfoServer/DfoServer.Network.Handlers.Dungeon/DungeonEntryHandler.cs:1717` 也由主动 flag 写入。两者源码检索的 `HELLPARTY_VALUE` 命中为协议枚举，相关入场、结算路径未发现随机判定与通关累计。可用这些环境复现主动路径；需要另外确认具备随机深渊的 A21 参照环境。[既有上游对照](../../abyss-research-20261007/upstream.md)
+- **70Reference。** `Research/1995chen-dnf` 的 `504b4a3721dea6eb151d3fd536549ba3edbcdeeb` 下，70 ELF 路径显示最终随机入场人数为至少两人，还检查角色与地下城等级差、队伍等级差。通关更新 Party 标量，主动和随机入场会消耗，`0xCF` 投递该标量的比例。这套门槛、消耗及比例是 70 的取证结果，A21 对应项仍须确认。[70 指令记录](https://github.com/Gloria-GK-406/DNF-JP-86-Server/blob/eacd6d2797318ef9acf926cf1ac6019a2e47a135/Document/abyss-research-20261007/70-reference.md)
+- **上游与第三方参照。** [#140](https://github.com/Gloria-GK-406/DNF-JP-86-Server/issues/140) 记录 ServerS4A21 历史锚点 `c20dba5fa52c2faf4b5087a3b477676be8434e8f`。本轮只读核对 HEAD `1870c85860375f7232a022b6b1b98e78cf840e4f` 的 `DungeonEntryHandler.cs:2690`，仍从主动请求 flag 写 `run.HellMode` 并要求非教程和深渊图。第三方 `Research/third-party-s4a21-v3.3/decompiled/DfoServer/DfoServer.Network.Handlers.Dungeon/DungeonEntryHandler.cs:1717` 也由主动 flag 写入。两者源码检索的 `HELLPARTY_VALUE` 命中为协议枚举，相关入场、结算路径未发现随机判定与通关累计。可用这些环境复现主动路径；需要另外确认具备随机深渊的 A21 参照环境。[既有上游对照](https://github.com/Gloria-GK-406/DNF-JP-86-Server/blob/eacd6d2797318ef9acf926cf1ac6019a2e47a135/Document/abyss-research-20261007/upstream.md)
 
 ## 实机取证顺序
 

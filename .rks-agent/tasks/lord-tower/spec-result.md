@@ -26,4 +26,4 @@ terminal_stage: verification
 ## Artifacts
 
 - [独立结果评审](reviews/change-review.md)。
-- [部署记录](../../../Document/LordTower-Deployment-20261019.md)、[实机验收清单](../../../Document/LordTower-Acceptance-20261019.md)、[实现说明](../../../Document/LordTower-Implementation-20261019.md)。
+- [部署记录](https://github.com/Gloria-GK-406/DNF-JP-86-Server/blob/eacd6d2797318ef9acf926cf1ac6019a2e47a135/Document/LordTower-Deployment-20261019.md)、[实机验收清单](https://github.com/Gloria-GK-406/DNF-JP-86-Server/blob/eacd6d2797318ef9acf926cf1ac6019a2e47a135/Document/LordTower-Acceptance-20261019.md)、[实现说明](../../../Document/LordTower-Implementation-20261019.md)。

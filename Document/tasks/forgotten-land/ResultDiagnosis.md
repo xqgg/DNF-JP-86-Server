@@ -12,7 +12,7 @@ decision: manual_required
 ## 已核对的来源
 
 ClientStatic：A21映像SHA256为`6BD2746DA3858E6F29B3E2D386AF4938056269BAD6C9FFF9455E133E7D953507`。
-[有界探查脚本](probe-result.py)输出[指令摘录](evidence/client-result-paths.txt)，不是当前实机内存或双向抓包。
+[有界探查脚本](https://github.com/Gloria-GK-406/DNF-JP-86-Server/blob/eacd6d2797318ef9acf926cf1ac6019a2e47a135/Document/tasks/forgotten-land/probe-result.py)输出[指令摘录](https://github.com/Gloria-GK-406/DNF-JP-86-Server/blob/eacd6d2797318ef9acf926cf1ac6019a2e47a135/Document/tasks/forgotten-land/evidence/client-result-paths.txt)，不是当前实机内存或双向抓包。
 
 - VA00C4DB10按物品ID累计数量，保存到模式对象的`+C70`映射及`+C84`顺序列表。
 - VA01155067在NOTI0026掉落记录处理过程中调用上述累计函数，发生在拾取请求之前；VA01180391还有掉落通知路径的直接调用。因此“没有拾取”不足以证明该物品不会进入展示。
@@ -48,14 +48,14 @@ run `339963af-ff7c-4c8a-8bb9-08d220a76267`，角色8，地下城4000。
 
 ## 空白对照结果
 
-ClientVerified：用户明确反馈第一局“全空”，并提供[截图](evidence/result-blank-client.png)。截图可见三列各10格卡背，没有显示物品名称／图标，经验值0；单张截图本身不证明后续所有动画帧，完整空白结果依据用户反馈。
+ClientVerified：用户明确反馈第一局“全空”，并提供[截图](https://github.com/Gloria-GK-406/DNF-JP-86-Server/blob/eacd6d2797318ef9acf926cf1ac6019a2e47a135/Document/tasks/forgotten-land/evidence/result-blank-client.png)。截图可见三列各10格卡背，没有显示物品名称／图标，经验值0；单张截图本身不证明后续所有动画帧，完整空白结果依据用户反馈。
 对应run为`ffcf49ba-00c1-4f1b-9c90-8ea0f71590d4`，入场种子1119856705、初始地面物0。入场至结束之间没有击杀上报、击杀掉落登记、换房地面物登记或拾取日志，随后`run ended=True`。
-[关联摘要](evidence/result-blank-observation.json)保留日志行号和截图SHA256。
+[关联摘要](https://github.com/Gloria-GK-406/DNF-JP-86-Server/blob/eacd6d2797318ef9acf926cf1ac6019a2e47a135/Document/tasks/forgotten-land/evidence/result-blank-observation.json)保留日志行号和截图SHA256。
 该对照说明这次无输入局没有固定显示一批物品；尚不能排除击杀／领取等条件触发独立奖励，也没有解释上一局装备名称来源或证明无需补发。
 
 ## 少量击杀与未拾取对照结果
 
-run `d18c80b0-2255-41b5-a57f-bec0dd1b3318`，角色8。用户反馈只手动拿了最下级砥石，其他显示项确实都曾掉落；[截图](evidence/result-partial-pickup-client.png)可辨认的四项与怪物掉落登记逐项对应。
+run `d18c80b0-2255-41b5-a57f-bec0dd1b3318`，角色8。用户反馈只手动拿了最下级砥石，其他显示项确实都曾掉落；[截图](https://github.com/Gloria-GK-406/DNF-JP-86-Server/blob/eacd6d2797318ef9acf926cf1ac6019a2e47a135/Document/tasks/forgotten-land/evidence/result-partial-pickup-client.png)可辨认的四项与怪物掉落登记逐项对应。
 
 | 物品 | 地面序号／生成量 | 拾取日志 | 入图前→结束后库存 |
 |---|---|---|---|
@@ -65,7 +65,7 @@ run `d18c80b0-2255-41b5-a57f-bec0dd1b3318`，角色8。用户反馈只手动拿�
 | 最下级硬化剂3151 | 6／1 | 无领取 | 7→7 |
 
 金币有单独的领取成功记录，不能把“只手动捡砥石”扩大为客户端没有领取金币。库存比较使用入图前一致备份与当前原库的只读事务；用户未单独确认已完成重登，不将落库证据替代实机重登反馈。
-[关联摘要](evidence/result-partial-pickup-observation.json)保留生成／拾取日志行号、库存差分及截图SHA256。没有原始双向抓包，不升级为WireCaptured。
+[关联摘要](https://github.com/Gloria-GK-406/DNF-JP-86-Server/blob/eacd6d2797318ef9acf926cf1ac6019a2e47a135/Document/tasks/forgotten-land/evidence/result-partial-pickup-observation.json)保留生成／拾取日志行号、库存差分及截图SHA256。没有原始双向抓包，不升级为WireCaptured。
 本轮未发现独立抽奖结果或已拾取物漏发；按整张展示列表补发会重复给已领取的砥石和金币。普通掉落这两局对账完成，不扩大为各区域领主、最终奖励或所有背包边界已验收。
 
 ## 对照实验准备与步骤

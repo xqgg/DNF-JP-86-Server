@@ -1,6 +1,6 @@
 # 万圣节特快列车首版（#529）
 
-[#529](https://github.com/Gloria-GK-406/DNF-JP-86-Server/issues/529) 为 [#547](https://github.com/Gloria-GK-406/DNF-JP-86-Server/issues/547) 第 62 项。父项 [#169](https://github.com/Gloria-GK-406/DNF-JP-86-Server/issues/169) 将列车列为历史候选。首版的 A21 实机验收见 [验收记录](user-test.md)。
+[#529](https://github.com/Gloria-GK-406/DNF-JP-86-Server/issues/529) 为 [#547](https://github.com/Gloria-GK-406/DNF-JP-86-Server/issues/547) 第 62 项。父项 [#169](https://github.com/Gloria-GK-406/DNF-JP-86-Server/issues/169) 将列车列为历史候选。首版的 A21 实机验收见 [验收记录](https://github.com/Gloria-GK-406/DNF-JP-86-Server/blob/eacd6d2797318ef9acf926cf1ac6019a2e47a135/Document/tasks/a21-activity-529/user-test.md)。
 
 ## 候选玩法
 

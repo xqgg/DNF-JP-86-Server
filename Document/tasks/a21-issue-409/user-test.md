@@ -9,7 +9,7 @@ decision: pass
 
 验收覆盖本项目的五槽保存、换角和重登恢复，以及改选转职的盾牌检查。
 
-范围由 [任务契约](TaskContract.md) 定义。五槽是角色级设置，资格来自职业、当前 PVF 目录、
+范围由 [任务契约](https://github.com/Gloria-GK-406/DNF-JP-86-Server/blob/eacd6d2797318ef9acf926cf1ac6019a2e47a135/Document/tasks/a21-issue-409/TaskContract.md) 定义。五槽是角色级设置，资格来自职业、当前 PVF 目录、
 等级和任务日志。全量保存与盾牌栏移位共用一个写入口，通过现有工作单元写入
 `character_knight_shield_deck`，仅存非空槽。选角读取同一张表，无须迁移。
 

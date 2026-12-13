@@ -75,4 +75,4 @@ state: ready
 
 ## 参考设计
 
-沿用现有两张角色存档表，以角色绑定的副职业入口返回四种专属服务，现有专家商店继续持有摊位运行态。已确认的服务协议、事务边界和组织方式见 [副职业领域服务设计](DomainDesign.md)。仓库开发和验收约定见 [新功能开发流程](../../../Document/FeatureDevelopment.md)。
+沿用现有两张角色存档表，以角色绑定的副职业入口返回四种专属服务，现有专家商店继续持有摊位运行态。已确认的服务协议、事务边界和组织方式见 [副职业领域服务设计](https://github.com/Gloria-GK-406/DNF-JP-86-Server/blob/eacd6d2797318ef9acf926cf1ac6019a2e47a135/Document/tasks/expert-jobs/DomainDesign.md)。仓库开发和验收约定见 [新功能开发流程](../../../Document/FeatureDevelopment.md)。

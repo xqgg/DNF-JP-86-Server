@@ -1,7 +1,7 @@
 # 镇魂武器释魂开光方案（#282）
 
 基线：`main` 35049db76（0.2.12）。分支 `feature/requiem-weapon-282`，工作区 `DNF-JP-86-Server-group8`。
-证据：[PVF 盘点](pvf-inventory.md)、[参照调查](reference-survey.md)、[客户端设计图路径](client-re.md)、
+证据：[PVF 盘点](https://github.com/Gloria-GK-406/DNF-JP-86-Server/blob/eacd6d2797318ef9acf926cf1ac6019a2e47a135/Document/tasks/requiem-weapon/pvf-inventory.md)、[参照调查](https://github.com/Gloria-GK-406/DNF-JP-86-Server/blob/eacd6d2797318ef9acf926cf1ac6019a2e47a135/Document/tasks/requiem-weapon/reference-survey.md)、[客户端设计图路径](client-re.md)、
 [客户端开光路径](client-re-emancipate.md)。所用 PVF 为 `DNFClient-A21-debug/Script.pvf`（DC250D42…），
 用户测试前须核对实际运行服务的 PVF。
 

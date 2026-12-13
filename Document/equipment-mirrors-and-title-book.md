@@ -32,7 +32,7 @@
 
 持久化与客户端书槽投影分开：按 `MirrorSourceUid` 隐藏当前镜像来源的书槽实体，`000E` 用 ItemId=-1 清空该槽，登录/查询 `0166` 排除该实体；取消后恢复原件投影。服务器原件始终存在，不按模板 ID 隐藏其他同名实例。原生固定槽可匹配穿戴实体显示 state3；仅有候选[-1] 的手动自由槽佩戴时可能显示空槽，并通过穿戴栏取消。不要把 UI 实体暂时隐藏当作所有权删除。
 
-GET 只佩戴，PUT 负责取消；重复 GET 同一来源保留外观。镜像变化不会被转换成称号解锁公告。上一版 ACK space=18+category 方案被实机否定，当前证据及验收边界见[原生确认修复](tasks/achievement-title-book/native-title-confirmation-repair-20261008.md)。
+GET 只佩戴，PUT 负责取消；重复 GET 同一来源保留外观。镜像变化不会被转换成称号解锁公告。上一版 ACK space=18+category 方案被实机否定，当前证据及验收边界见[原生确认修复](https://github.com/Gloria-GK-406/DNF-JP-86-Server/blob/eacd6d2797318ef9acf926cf1ac6019a2e47a135/Document/tasks/achievement-title-book/native-title-confirmation-repair-20261008.md)。
 
 ## 验证与验收
 

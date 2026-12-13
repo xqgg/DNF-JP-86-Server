@@ -2,7 +2,7 @@
 
 日期：2026-10-19。调查基线：`ccc0e845`；对应 [#155](https://github.com/Gloria-GK-406/DNF-JP-86-Server/issues/155)。
 
-2026-10-19 用户确认本轮金角银角实机验收通过，#155已添加验收评论并关闭，总览#170已同步。复活币消耗品无法使用、商城无法购买、无法领取免费复活币分别保留#171、#172、#173独立跟踪，不随本活动验收视为修复。协议依据见 [042B 静态证据](GoldSilverHorn-Research-20261019/protocol.md)，奖励依据见 [购买与开启语义](GoldSilverHorn-Research-20261019/rewards.md)。
+2026-10-19 用户确认本轮金角银角实机验收通过，#155已添加验收评论并关闭，总览#170已同步。复活币消耗品无法使用、商城无法购买、无法领取免费复活币分别保留#171、#172、#173独立跟踪，不随本活动验收视为修复。协议依据见 [042B 静态证据](GoldSilverHorn-Research-20261019/protocol.md)，奖励依据见 [购买与开启语义](https://github.com/Gloria-GK-406/DNF-JP-86-Server/blob/eacd6d2797318ef9acf926cf1ac6019a2e47a135/Document/GoldSilverHorn-Research-20261019/rewards.md)。
 
 ## 采用规则
 

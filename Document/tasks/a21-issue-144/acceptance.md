@@ -13,7 +13,7 @@
 | `DNFClient-A21-upstream/Script.pvf` | `8FA275A3FC91B482D66A2DCD744ACF3D309BA95EADC23BBBB0C209E9C2DEDFD7` | ContentStatic，参照档案，16 个旧任务都登记在此 |
 | `DNFClient-A21-upstream/DNF.exe` | `1F8244D3F7309BBE2FDE4299E1863A894F6B28D5707BF01732980585B20B00DD` | 与协议台账 A21 客户端身份一致。本文沿用下述相关函数的既有 ClientStatic 证据 |
 
-旧版镇魂 PVF 盘点第 3.4 节使用另一哈希。现行 dev 中 `n_quest/requiem/ancient_day*.qst`、`requiem_day*.qst` 仍可按路径读取，但常驻 ID 无索引。服务端 [PvfQuestDefinitionSource.Build](../../../Server/src/Dfo.Server.Infrastructure/Content/PvfQuestDefinitionSource.cs) 只沿 `quest.lst` 建目录，`GetAsync` 按该目录查 ID。服务端接受入口先查定义，取不到即拒绝。现行 dev 和 release 的已登记任务中均无 `[daily random]`。[旧版镇魂 PVF 盘点](../requiem-weapon/pvf-inventory.md)
+旧版镇魂 PVF 盘点第 3.4 节使用另一哈希。现行 dev 中 `n_quest/requiem/ancient_day*.qst`、`requiem_day*.qst` 仍可按路径读取，但常驻 ID 无索引。服务端 [PvfQuestDefinitionSource.Build](../../../Server/src/Dfo.Server.Infrastructure/Content/PvfQuestDefinitionSource.cs) 只沿 `quest.lst` 建目录，`GetAsync` 按该目录查 ID。服务端接受入口先查定义，取不到即拒绝。现行 dev 和 release 的已登记任务中均无 `[daily random]`。[旧版镇魂 PVF 盘点](https://github.com/Gloria-GK-406/DNF-JP-86-Server/blob/eacd6d2797318ef9acf926cf1ac6019a2e47a135/Document/tasks/requiem-weapon/pvf-inventory.md)
 
 | 现行可查条目 | 可达性与用法 |
 |---|---|

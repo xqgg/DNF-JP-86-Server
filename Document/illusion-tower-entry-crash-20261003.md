@@ -7,7 +7,7 @@
 - 原始样本：`E:/Project/DNF/Document/illusion-tower-acceptance-20261003/samples/20261003-233303-004-first-entry-crash/`，包括客户端 2 的 fault 日志、服务端 stdout/stderr 和部署清单。
 - 客户端 exe SHA-256：`1F8244D3F7309BBE2FDE4299E1863A894F6B28D5707BF01732980585B20B00DD`。
 - 客户端与服务端 PVF SHA-256 相同：`3B2FE3DA115FEE949282558A864A319FC9CA197E1D1F22E656E74316A0F04B06`。
-- 静态 dump 身份见 [inputs.json](outputs/illusion-tower-20261003/inputs.json)，SHA-256 `aaae24216e0e260afa528445775e767d104f658fd68fdad21ec7bb601b9c8a3d`。本次反汇编摘录保存在现场目录 `entry-crash-disassembly.txt`。
+- 静态 dump 身份见 [inputs.json](https://github.com/Gloria-GK-406/DNF-JP-86-Server/blob/eacd6d2797318ef9acf926cf1ac6019a2e47a135/Document/outputs/illusion-tower-20261003/inputs.json)，SHA-256 `aaae24216e0e260afa528445775e767d104f658fd68fdad21ec7bb601b9c8a3d`。本次反汇编摘录保存在现场目录 `entry-crash-disassembly.txt`。
 
 ## 已确认的直接崩溃路径
 

@@ -29,7 +29,7 @@
 | 正式进图 | 冻结cohort的IsLeader定位成员，再使用该成员slot发001A | 已读源，按实际slot发送，本轮未改 |
 | 幻影塔进图/离队 | 从当前cohort或leader读取slot | 已读源，未发现同一默认0构造，本轮未改 |
 
-A21 RVA00D65640读取001A的1B槽位，RVA00D656AF调用成员查询；RVA00D6570D取本地化key0xBBBD，当前dstr对应“玩家[%s]被任命为队长”。旧选择路径固定0足以解释本次名册标记与聊天提示不一致。[只读探针](outputs/party-state-audit-20261016/probe_client.py)、[反汇编与字符串](outputs/party-state-audit-20261016/client-evidence.txt)。完整成员状态、UDP选主和权限提示的单帧效应仍以原生复测为准，未宣称二者在所有场景下完全等价。
+A21 RVA00D65640读取001A的1B槽位，RVA00D656AF调用成员查询；RVA00D6570D取本地化key0xBBBD，当前dstr对应“玩家[%s]被任命为队长”。旧选择路径固定0足以解释本次名册标记与聊天提示不一致。[只读探针](https://github.com/Gloria-GK-406/DNF-JP-86-Server/blob/eacd6d2797318ef9acf926cf1ac6019a2e47a135/Document/outputs/party-state-audit-20261016/probe_client.py)、[反汇编与字符串](outputs/party-state-audit-20261016/client-evidence.txt)。完整成员状态、UDP选主和权限提示的单帧效应仍以原生复测为准，未宣称二者在所有场景下完全等价。
 
 ## 本轮修正边界
 
