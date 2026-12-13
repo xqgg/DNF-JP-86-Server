@@ -72,6 +72,29 @@ internal sealed class TelemetryBackgroundService : BackgroundService
         return base.StartAsync(cancellationToken);
     }
 
+    public override async Task StopAsync(CancellationToken cancellationToken)
+    {
+        try
+        {
+            await base.StopAsync(cancellationToken).ConfigureAwait(false);
+        }
+        finally
+        {
+            // In .NET 10, BackgroundService starts ExecuteAsync asynchronously on the ThreadPool;
+            // if StopAsync fires before ExecuteAsync enters its try/finally block, the task is
+            // cancelled before running. Running an idempotent drain here guarantees no buffered
+            // telemetry is lost and the SQLite pool is always released on shutdown.
+            if (options.Enabled)
+            {
+                pipeline.CompleteIngress();
+                if (ExecuteTask is null || ExecuteTask.IsCompleted)
+                {
+                    await DrainOnShutdownAsync(new List<RawTelemetryEnvelope>(options.BatchSize)).ConfigureAwait(false);
+                }
+            }
+        }
+    }
+
     protected override async Task ExecuteAsync(CancellationToken stoppingToken)
     {
         if (!options.Enabled)
