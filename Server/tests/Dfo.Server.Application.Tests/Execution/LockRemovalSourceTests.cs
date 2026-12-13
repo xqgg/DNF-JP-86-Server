@@ -87,6 +87,7 @@ public sealed class LockRemovalSourceTests(ITestOutputHelper output)
         ["Dfo.Server.Application/Authentication/PasswordComputationLimiter.cs"] = (2, "password hashing limit off the executor (RQ-007); stays"),
         ["Dfo.Server.Infrastructure/Content/PvfItemCatalogSource.cs"] = (1, "PVF content initialization (appendix F keep); stays"),
         ["Dfo.Server.Infrastructure/Content/PvfBossTowerContentSource.cs"] = (1, "PVF content initialization (appendix F keep); stays"),
+        ["Dfo.Server.Networking/Runtime/A21PartyRelayService.cs"] = (1, "serialize frames from concurrent senders on one recipient TCP stream outside the gameplay executor"),
     };
 
     private static readonly Regex Semaphore = new(@"\bSemaphoreSlim\b", RegexOptions.CultureInvariant);
