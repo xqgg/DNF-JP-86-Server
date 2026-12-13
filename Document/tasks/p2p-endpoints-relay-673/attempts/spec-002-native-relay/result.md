@@ -13,6 +13,7 @@
 |---|---|
 | UserServiceTests | 未认证拒绝、同地址不同监听实例、IPv4 映射、来源不符、连接复用、断线及旧会话迟到清理 |
 | PartyRelayWireTests | 独立 SQLite 与真实 Game 登录、两人组队、同出口和第三名未入队玩家、拆分握手、双向 TCP 载荷、未知或重复标识、超长帧、伪造来源、退队、断线拒绝重放、占用端口降级、停用时发布变化与撤回 |
+| A21PartyRelayProtocolTests | 握手与数据头、长度边界、来源校验、等待写入后重验队伍、双向标识转换与载荷保留 |
 | A21PartyRelayServiceTests | 握手超时、挂起读、停止后同端口重启、立即停用、无效监听端口 |
 | PartyEstablishmentWireTests | 现有组队和共享端点消费者。街头争霸旁观名册第 158 行保留基线失败 |
 

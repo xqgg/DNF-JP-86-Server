@@ -22,6 +22,7 @@ code_roots:
   - Server/src/Dfo.Server.Data/Networking/A21UdpDiscoveryProtocol.cs
   - Server/src/Dfo.Server.Networking/Runtime/A21UdpDiscoveryService.cs
   - Server/src/Dfo.Server.Networking/Runtime/A21PartyRelayService.cs
+  - Server/src/Dfo.Server.Protocol/Game/Party/A21PartyRelayProtocol.cs
   - Server/src/Dfo.Server.Application/Users/SessionEndpointPolicy.cs
   - Server/src/Dfo.Server.Application/Parties/PartyRelayAccess.cs
   - Server/src/Dfo.Server.Protocol/Game/Login/GameLoginCommand.cs
@@ -70,7 +71,8 @@ updated: 2026-12-13
 ### 1.3 原生 TCP 中继
 
 - [A21 登录与中继帧](../../../protocol/game/server-to-client/CMD-0x0001.md)记录字段证据和未验证部分。直连与中继均由客户端探测，建连期间可以尝试中继，较小编号的直连可优先。高延迟自动切中继仍无证据。
-- `A21PartyRelayService` 为 Game 组件内可独立配置的 TCP 服务，默认关闭。发现服务独立。中继不改写直连地址、不解析战斗业务。仅转发双方均在线、当前角色属于同一真实队伍的帧。每次发送前重查，退队不撤销仍然有效的 Game 端点。
+- `A21PartyRelayService` 为 Game 组件内可独立配置的 TCP 服务，默认关闭。网络层管理监听、连接、读写超时与每个收件连接的串行写入。UDP 发现服务独立。
+- 协议层的 `A21PartyRelayProtocol` 负责握手、帧头校验、目标解析和收发标识转换。应用层的 `PartyRelayAccess` 校验双方在线身份和同队关系。等待写入后再次验证授权，队伍或收发身份变化时丢弃该帧。中继保留直连地址和战斗载荷，退队不撤销有效的 Game 端点。
 - `OnlineStateRegistry` 按登录会话和监听实例绑定临时标识，要求来源地址与 Game TCP 一致。身份撤销即不可路由，失效连接由网络层巡检回收。重启监听需要重新登录。没有数据库和历史统计。
 - [配置、脱敏关联和双端验收](../../../Document/tasks/p2p-endpoints-relay-673/acceptance.md)。同机 A21 在直连候选失效时通过中继通关。直连正常时也观察到组队初期的双向中继帧，不能只凭首次转发判定战斗路径。
 

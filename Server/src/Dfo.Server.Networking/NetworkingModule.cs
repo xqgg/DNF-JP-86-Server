@@ -95,7 +95,7 @@ public sealed class NetworkingModule : IServerModule
         {
             _ = int.TryParse(configuration["GameLogin:EndpointPortA"], out var relayPort);
             services.AddHostedService(provider => new A21PartyRelayService(options.TcpBindAddress, relayPort,
-                provider.GetRequiredService<IPartyRelayAccess>(),
+                provider.GetRequiredService<IRelayProtocol>(),
                 provider.GetRequiredService<ILogger<A21PartyRelayService>>()));
         }
 

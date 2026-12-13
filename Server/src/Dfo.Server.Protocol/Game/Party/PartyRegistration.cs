@@ -26,6 +26,7 @@ internal static class PartyRegistration
 {
     internal static IServiceCollection AddPartySlice(this IServiceCollection services, bool enableStreetAssaultProbe)
     {
+        services.TryAddSingleton<IRelayProtocol, A21PartyRelayProtocol>();
         services.TryAddSingleton<PartyClientIdRegistry>();
         // The client-facing party service wraps the Application one, which it takes by its concrete type. Replace
         // leaves only this registration whichever module runs first: Application only TryAdds IPartyService.
