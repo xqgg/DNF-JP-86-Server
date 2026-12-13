@@ -518,12 +518,10 @@ public sealed class PartyEstablishmentWireTests
         Assert.Null(observed.Owner.CurrentCharacterId);
         Assert.NotNull(observed.Owner.AccountId);
         Assert.True(observed.Accepted);
-        Assert.Equal(new SessionIpv4Address(127, 0, 0, 1), observed.Endpoint.InnerAddress);
-        Assert.Equal(observed.Endpoint.InnerAddress, observed.Endpoint.OuterAddress);
-        Assert.Equal((ushort)30976, observed.Endpoint.Port);
-        Assert.Equal(1500U, observed.Endpoint.Mtu);
-        Assert.Equal(0, observed.Endpoint.NatType);
-        Assert.Equal(observed.Endpoint, probe.Find(observed.Owner.SessionIdentity));
+        Assert.Equal(new SessionEndpoint(5, new(192, 0, 2, 1), new(198, 51, 100, 1), 30976, 1472),
+            observed.Endpoint);
+        Assert.Equal(new SessionEndpoint(0, new(127, 0, 0, 1), new(127, 0, 0, 1), 30976, 1500),
+            probe.Find(observed.Owner.SessionIdentity));
         Assert.All(client.Frames.Skip(start), frame => Assert.True(frame.Is(1, WireClient.FenceType)));
         Assert.False(client.IsClosed);
     }

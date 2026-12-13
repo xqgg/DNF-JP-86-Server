@@ -338,97 +338,15 @@ public sealed partial class PartyCommandHandlerTests
                 new SetUdpIpPortRequest(GameMessageMetadata.Empty, Endpoint(), []), CancellationToken.None);
 
             var (_, notification) = Assert.Single(projections.Projected);
+            var next = Endpoint() with { OuterAddress = new(203, 0, 113, 8) };
+            foreach (var report in new[] { next, next with { Port = 5064 } })
+                await handler.HandleAsync(new NetworkDispatchContext(connection),
+                    new SetUdpIpPortRequest(GameMessageMetadata.Empty, report, []), CancellationToken.None);
+            Assert.Equal(3, projections.Projected.Count);
             var changed = Assert.IsType<PartyEndpointsChanged>(notification);
             Assert.Equal([Inviter.CharacterId, Invitee.CharacterId],
                 changed.Snapshot.Members.Select(member => member.CharacterId).OrderBy(id => id.Value));
         });
-    }
-
-    [Fact]
-    public async Task Set_udp_advertises_the_observed_tcp_address_instead_of_a_reported_adapter()
-    {
-        await TestGameplay.RunAsync(async () =>
-        {
-            var reported = Endpoint();
-            var connection = new NetworkConnectionContext(
-                Inviter.ConnectionId,
-                NetworkEndpointKind.Game,
-                Inviter.ListenerPort,
-                System.Net.IPAddress.Loopback);
-            var online = AuthenticatedSession(connection);
-            var endpoints = new RecordingSessionEndpoints();
-
-            await DriveSetUdpIpPort(
-                    new FixedOnlineUsers(online),
-                    endpoints,
-                    NullLogger<SetUdpIpPortHandler>.Instance)
-                .HandleAsync(
-                    new NetworkDispatchContext(connection),
-                    new SetUdpIpPortRequest(GameMessageMetadata.Empty, reported, []),
-                    CancellationToken.None);
-
-            var observed = Assert.IsType<SessionEndpoint>(endpoints.Find(online.SessionIdentity));
-            Assert.Equal(new SessionIpv4Address(127, 0, 0, 1), observed.InnerAddress);
-            Assert.Equal(new SessionIpv4Address(127, 0, 0, 1), observed.OuterAddress);
-            Assert.Equal(reported.Port, observed.Port);
-            Assert.Equal(0, observed.NatType);
-            Assert.Equal(1500U, observed.Mtu);
-        });
-    }
-
-    [Fact]
-    public async Task Set_udp_with_an_unusable_reported_address_keeps_the_observed_endpoint()
-    {
-        await TestGameplay.RunAsync(async () =>
-        {
-            var reported = Endpoint() with { OuterAddress = new SessionIpv4Address(230, 113, 0, 203) };
-            Assert.False(reported.IsValidClientReport);
-            var connection = new NetworkConnectionContext(
-                Inviter.ConnectionId,
-                NetworkEndpointKind.Game,
-                Inviter.ListenerPort,
-                System.Net.IPAddress.Parse("203.0.113.230"));
-            var online = AuthenticatedSession(connection);
-            var endpoints = new RecordingSessionEndpoints();
-
-            await DriveSetUdpIpPort(
-                    new FixedOnlineUsers(online),
-                    endpoints,
-                    NullLogger<SetUdpIpPortHandler>.Instance)
-                .HandleAsync(
-                    new NetworkDispatchContext(connection),
-                    new SetUdpIpPortRequest(GameMessageMetadata.Empty, reported, []),
-                    CancellationToken.None);
-
-            var observed = Assert.IsType<SessionEndpoint>(endpoints.Find(online.SessionIdentity));
-            Assert.Equal(new SessionIpv4Address(203, 0, 113, 230), observed.InnerAddress);
-            Assert.Equal(new SessionIpv4Address(203, 0, 113, 230), observed.OuterAddress);
-            Assert.Equal(reported.Port, observed.Port);
-        });
-    }
-
-    [Theory]
-    [InlineData("203.0.113.9", 203, 0, 113, 9)]
-    [InlineData("::ffff:198.51.100.7", 198, 51, 100, 7)]
-    public void Endpoint_observation_canonicalizes_supported_tcp_remote_addresses(
-        string remoteAddress,
-        byte a,
-        byte b,
-        byte c,
-        byte d)
-    {
-        var reported = Endpoint();
-
-        var observed = SessionEndpointObservation.FromConnection(
-            reported,
-            System.Net.IPAddress.Parse(remoteAddress));
-
-        var expectedAddress = new SessionIpv4Address(a, b, c, d);
-        Assert.Equal(expectedAddress, observed.InnerAddress);
-        Assert.Equal(expectedAddress, observed.OuterAddress);
-        Assert.Equal(reported.Port, observed.Port);
-        Assert.Equal(0, observed.NatType);
-        Assert.Equal(1500U, observed.Mtu);
     }
 
     [Fact]

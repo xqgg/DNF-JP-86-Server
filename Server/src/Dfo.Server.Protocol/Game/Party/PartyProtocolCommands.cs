@@ -112,25 +112,16 @@ internal sealed class GameSetUdpIpPortCommandHandler(IOnlineUserQueryDomainServi
 
         cancellationToken.ThrowIfCancellationRequested();
         var previous = endpoints.Find(session.SessionIdentity);
-        var observed = SessionEndpointObservation.FromConnection(
-            message.Endpoint, context.Connection.RemoteAddress);
-        var accepted = endpoints.TryObserve(session.SessionIdentity, observed);
-        if (accepted && previous != observed)
+        var accepted = endpoints.TryObserve(session.SessionIdentity, message.Endpoint);
+        var published = endpoints.Find(session.SessionIdentity);
+        if (accepted && previous != published)
             await RepublishPartyEndpointsAsync().ConfigureAwait(false);
         logger.Log(
             accepted ? LogLevel.Information : LogLevel.Warning,
-            "SET_UDP_IP_PORT session={SessionId} accepted={Accepted} "
-                + "reported={ReportedInner}/{ReportedOuter}:{Port} nat={NatType} mtu={Mtu} "
-                + "reportValid={ReportValid} observed={ObservedAddress}",
-            session.SessionIdentity,
-            accepted,
-            message.Endpoint.InnerAddress,
-            message.Endpoint.OuterAddress,
-            message.Endpoint.Port,
-            message.Endpoint.NatType,
-            message.Endpoint.Mtu,
-            message.Endpoint.IsValidClientReport,
-            context.Connection.RemoteAddress);
+            "SET_UDP_IP_PORT session={SessionId} accepted={Accepted} published={Published} "
+                + "changed={Changed} nat={NatType} mtu={Mtu} reportValid={ReportValid}",
+            session.OnlineUserId, accepted, published is not null, previous != published,
+            message.Endpoint.NatType, message.Endpoint.Mtu, message.Endpoint.IsValidClientReport);
         return accepted;
 
         // A member whose endpoint arrives or changes after joining would otherwise stay at the

@@ -33,13 +33,75 @@ namespace Dfo.Server.Application.Tests.OnlineUsers;
 public sealed class UserServiceTests
 {
     [Fact]
+    public async Task Relay_grants_require_the_authenticated_game_session_listener_and_source()
+    {
+        await TestGameplay.RunAsync(async () =>
+        {
+            var service = CreateService(new AccountId(703));
+            var address = System.Net.IPAddress.Parse("203.0.113.9");
+            var connection = new NetworkConnectionContext(new("relay:reused"), NetworkEndpointKind.Game, 10011, address);
+            var user = service.RegisterConnection(connection);
+            var instance = Guid.NewGuid();
+            var state = service.State;
+            Assert.Null(state.IssueRelayIdentity(user.SessionIdentity, instance));
+            await service.AuthenticateForTestAsync(user.OnlineUserId);
+            var identity = Assert.IsType<int>(state.IssueRelayIdentity(user.SessionIdentity, instance));
+            Assert.Equal(identity, state.IssueRelayIdentity(user.SessionIdentity, instance));
+            Assert.Equal(user.SessionIdentity, state.ResolveRelayIdentity(identity, instance, address.MapToIPv6()));
+            Assert.Null(state.ResolveRelayIdentity(identity, instance, System.Net.IPAddress.Loopback));
+            Assert.Null(state.ResolveRelayIdentity(identity, Guid.NewGuid(), address));
+            Assert.True(service.TryDisconnectConnection(connection.ConnectionId));
+            var replacement = service.RegisterConnection(connection);
+            await service.AuthenticateForTestAsync(replacement.OnlineUserId);
+            Assert.Null(state.ResolveRelayIdentity(identity, instance, address));
+            Assert.Null(state.IssueRelayIdentity(user.SessionIdentity, instance));
+            var next = Assert.IsType<int>(state.IssueRelayIdentity(replacement.SessionIdentity, instance));
+            Assert.False(service.TryDisconnect(user.OnlineUserId, connection.ConnectionId, user.Generation));
+            Assert.Equal(replacement.SessionIdentity, state.ResolveRelayIdentity(next, instance, address));
+        });
+    }
+
+    [Fact]
+    public async Task Session_publishes_udp_changes_independently_of_tcp_and_withdraws_invalid_reports()
+    {
+        await TestGameplay.RunAsync(async () =>
+        {
+            var service = CreateService(new AccountId(702));
+            var connection = new NetworkConnectionContext(new("game:peer"), NetworkEndpointKind.Game,
+                10011, System.Net.IPAddress.Parse("::ffff:203.0.113.9"));
+            var user = service.RegisterConnection(connection);
+            await service.AuthenticateForTestAsync(user.OnlineUserId);
+            var id = user.SessionIdentity;
+            var report = new SessionEndpoint(4, new(10, 1, 1, 2), new(203, 0, 113, 9), 30976, 512);
+            Assert.True(service.TryObserve(id, report));
+            Assert.Equal(report, service.Find(id));
+            var split = report with { OuterAddress = new(198, 51, 100, 1) };
+            Assert.True(service.TryObserve(id, split));
+            Assert.Equal(split, service.Find(id));
+            var observation = Assert.IsType<SessionEndpointObservation>(service.State.FindEndpoint(id));
+            Assert.Equal(split, observation.Reported);
+            Assert.Equal(report.OuterAddress, observation.TcpAddress);
+            foreach (var invalid in new[] { report with { OuterAddress = default },
+                report with { NatType = 5 }, report with { NatType = 7 }, report with { Port = 0 },
+                report with { Mtu = 513 } })
+            {
+                Assert.True(service.TryObserve(id, invalid));
+                Assert.Null(service.Find(id));
+                Assert.Equal(invalid, service.State.FindEndpoint(id)!.Reported);
+            }
+            Assert.True(service.TryDisconnectConnection(connection.ConnectionId));
+            Assert.Null(service.State.FindEndpoint(id));
+        });
+    }
+
+    [Fact]
     public async Task Udp_endpoint_belongs_to_the_game_session_not_its_selected_character()
     {
         await TestGameplay.RunAsync(async () =>
         {
             var service = CreateService(new AccountId(700));
             var connection = new NetworkConnectionContext(
-                new NetworkConnectionId("Game:endpoint-owner"), NetworkEndpointKind.Game, 10011);
+                new NetworkConnectionId("Game:endpoint-owner"), NetworkEndpointKind.Game, 10011, System.Net.IPAddress.Parse("172.17.208.1"));
             var connected = service.RegisterConnection(connection);
             await service.AuthenticateForTestAsync(connected.OnlineUserId);
             var authenticated = service.GetRequired(connected.OnlineUserId);
@@ -620,7 +682,7 @@ public sealed class UserServiceTests
     }
 
     private static SessionEndpoint Endpoint(ushort port) => new(
-        NatType: 5,
+        NatType: 2,
         InnerAddress: new SessionIpv4Address(172, 17, 208, 1),
         OuterAddress: new SessionIpv4Address(172, 17, 208, 1),
         Port: port,

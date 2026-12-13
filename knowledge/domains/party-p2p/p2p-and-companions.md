@@ -5,6 +5,7 @@ layer: domain
 domain: party-p2p
 status: active
 protocols:
+  - CMD-0x0001
   - 0x0002
   - 0x000D
   - 0x0027
@@ -20,6 +21,11 @@ protocols:
 code_roots:
   - Server/src/Dfo.Server.Data/Networking/A21UdpDiscoveryProtocol.cs
   - Server/src/Dfo.Server.Networking/Runtime/A21UdpDiscoveryService.cs
+  - Server/src/Dfo.Server.Networking/Runtime/A21PartyRelayService.cs
+  - Server/src/Dfo.Server.Protocol/Game/Party/A21PartyRelayProtocol.cs
+  - Server/src/Dfo.Server.Application/Users/SessionEndpointPolicy.cs
+  - Server/src/Dfo.Server.Application/Parties/PartyRelayAccess.cs
+  - Server/src/Dfo.Server.Protocol/Game/Login/GameLoginCommand.cs
   - Server/src/Dfo.Server.Application/Parties/PartyMemberSessionEndpointSource.cs
   - Server/src/Dfo.Server.Protocol/Game/Party/PartyProtocolCommands.cs
   - Server/src/Dfo.Server.Protocol/Game/Party/PartyCommandSlice.cs
@@ -27,6 +33,7 @@ code_roots:
   - Server/src/Dfo.Server.Application/Guilds/GuildVolunteerDomainService.cs
   - Server/src/Dfo.Server.Protocol/Game/GuildVolunteers
 evidence:
+  - Document/issue-673-p2p-static.md
   - eacd6d279731:Document/StoryPartyDungeon-20260914.md
   - Document/PartyStateAudit-20261016.md
   - E:/Project/DNF/Backups/docs-retired-202612/workspace-document-root/Document/A21-组队与P2P职责审计-20261130.md
@@ -56,9 +63,18 @@ updated: 2026-12-13
 ### 1.2 端点上报与广播投影（`0x0002` → `NOTI 0x000B`）
 
 - 客户端完成探测后经 `CMD 0x0002`（`SET_UDP_IP_PORT`）上报动态 UDP 端口与地址。
-- **Protocol 边界直连投影**：为避免转发客户端失效的虚拟网卡内网地址（且客户端 LOCAL 路径端口写死 `5063`），Protocol 层统一以**已认证 Game TCP 连接的远端 IPv4** 作为内外网地址，仅保留客户端上报的动态 UDP 端口，并将直连参数固定为 `NatType = 0`、`MTU = 1500`。`PartyService` 本身保持传输无关，仅通过 `IPartyMemberSessionEndpointSource` 从当前会话投影端点。
+- 原始报告、规范化 TCP 来源和允许发布的端点按 GameSessionIdentity 保存在同一条内存记录。未选角即可报告，退队保留，断线或顶号随在线身份移除。PartyService 只经当前在世界的会话查询发布值。决斗场和街头争霸共享同一读取边界。
+- 发布策略见 `SessionEndpointPolicy`。同机回环沿用非零动态端口、NAT 0 和 MTU 1500。其他有效 IPv4 连接要求内外地址都是可用单播、端口非零、NAT 0–4 或 6、MTU 512/1024/1280/1472。通过检查即按报告原样下发两条候选，TCP 与 UDP 出口可以不同，端口变化无需配置。参数无效或 NAT 5 时撤回旧发布值，沿用缺失占位。
+- 客户端报告未经地址归属验证，队友可能向错误地址发起探测。发布值不证明 UDP 可达。中继单独校验来源、精确会话和当前队伍，转发只使用已绑定的 TCP 连接。
 - **端点变更补发**：当角色已在真实队伍中且收到新的 `0x0002` 导致端点变化时，服务端向全队补发一次 `NOTI 0x000B`，避免成员在进图前仍持有占位端点（客户端 `0x000B` 处理幂等，在 `addPeer` 建立 P2P 时生效）。
-- **跨网中继边界**：A21 登录应答可通告独立 UDP 中继地址（`setRelayServer`），但独立中继进程尚未实现（由 #298 跟踪）；当前仅同机直连经双端实机验证。
+
+### 1.3 原生 TCP 中继
+
+- [A21 登录与中继帧](../../../protocol/game/server-to-client/CMD-0x0001.md)记录字段证据和未验证部分。直连与中继均由客户端探测，建连期间可以尝试中继，较小编号的直连可优先。高延迟自动切中继仍无证据。
+- `A21PartyRelayService` 为 Game 组件内可独立配置的 TCP 服务，默认关闭。网络层管理监听、连接、读写超时与每个收件连接的串行写入。UDP 发现服务独立。
+- 协议层的 `A21PartyRelayProtocol` 负责握手、帧头校验、目标解析和收发标识转换。应用层的 `PartyRelayAccess` 校验双方在线身份和同队关系。等待写入后再次验证授权，队伍或收发身份变化时丢弃该帧。中继保留直连地址和战斗载荷，退队不撤销有效的 Game 端点。
+- `OnlineStateRegistry` 按登录会话和监听实例绑定临时标识，要求来源地址与 Game TCP 一致。身份撤销即不可路由，失效连接由网络层巡检回收。重启监听需要重新登录。没有数据库和历史统计。
+- [配置、脱敏关联和双端验收](../../../Document/tasks/p2p-endpoints-relay-673/acceptance.md)。同机 A21 在直连候选失效时通过中继通关。直连正常时也观察到组队初期的双向中继帧，不能只凭首次转发判定战斗路径。
 
 ---
 

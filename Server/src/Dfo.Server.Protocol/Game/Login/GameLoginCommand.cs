@@ -32,6 +32,7 @@ public sealed class GameLoginCommandHandler(
     ICommandWorkUnits workUnits,
     IGameCommandOutbox outbox,
     ICommandConnectionClosures closer,
+    IPartyRelayLoginDomainService relay,
     ILogger<GameLoginCommandHandler> logger) : ICommandHandler<GameLoginCommand, GameLoginCompleted>
 {
     private readonly record struct Redemption(Dfo.Server.Data.Accounts.AccountId? AccountId);
@@ -79,7 +80,10 @@ public sealed class GameLoginCommandHandler(
             var entry = await channels.ResolveLoginAsync(
                 command.Dispatch.Connection.ListenerPort, cancellationToken).ConfigureAwait(false);
             var response = new GameLoginResponse(true, entry.Environment, entry.Endpoints.ConnectionPort,
-                entry.Endpoints.Host, entry.Endpoints.EndpointPortA, entry.Endpoints.EndpointPortB);
+                entry.Endpoints.Host, entry.Endpoints.EndpointPortA, entry.Endpoints.EndpointPortB)
+            {
+                RelayIdentity = relay.Issue(authenticated.SessionIdentity, entry.Endpoints.EndpointPortA),
+            };
             await outbox.RegisterCmdAsync(connectionId, response, cancellationToken).ConfigureAwait(false);
             foreach (var notification in notifications)
             {

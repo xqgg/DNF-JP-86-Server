@@ -7,6 +7,7 @@
 | 协议号 | 协议库文档 | 关联 Knowledge 文档 |
 | --- | --- | --- |
 | `0x0001` | [0x0001.md](../protocol/game/client-to-server/0x0001.md) | [传输帧、协议切片与失谐边界规范](architecture/networking-and-protocol-slices.md), [宿主运行时、执行器、时钟与周期规范](architecture/runtime-and-clock.md) |
+| `CMD-0x0001` | [CMD-0x0001.md](../protocol/game/server-to-client/CMD-0x0001.md) | [P2P 网络协调与托管 NPC / 志愿兵边界](domains/party-p2p/p2p-and-companions.md) |
 | `NOTI-0x0001` | [NOTI-0x0001.md](../protocol/game/server-to-client/NOTI-0x0001.md) | [传输帧、协议切片与失谐边界规范](architecture/networking-and-protocol-slices.md), [组队、匹配与 P2P](domains/party-p2p/README.md), [P2P 网络协调与托管 NPC / 志愿兵边界](domains/party-p2p/p2p-and-companions.md) |
 | `0x0002` | [0x0002.md](../protocol/game/client-to-server/0x0002.md) | [组队、匹配与 P2P](domains/party-p2p/README.md), [P2P 网络协调与托管 NPC / 志愿兵边界](domains/party-p2p/p2p-and-companions.md) |
 | `NOTI-0x0002` | [NOTI-0x0002.md](../protocol/game/server-to-client/NOTI-0x0002.md) | [传输帧、协议切片与失谐边界规范](architecture/networking-and-protocol-slices.md), [角色、经验、技能与外观总览](domains/character/README.md), [技能树、SP/TP 账本、洗点与转职觉醒](domains/character/skills-and-progression.md), [背包与物品总览](domains/inventory/README.md), [装备穿戴、分解与养成操作](domains/inventory/equipment-and-disjoint.md), [组队、匹配与 P2P](domains/party-p2p/README.md) |

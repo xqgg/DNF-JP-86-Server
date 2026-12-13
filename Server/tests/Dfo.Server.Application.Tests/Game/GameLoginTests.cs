@@ -297,7 +297,12 @@ public sealed class GameLoginTests
         IChannelEntryDomainService? channels = null) => new(new DirectLoginBus(new GameLoginCommandHandler(
             users, authentication, settings, TestRequired.InitialHonor, channels ?? new LoginChannelDomain(null), new Settings(),
             new DirectWorkUnits(), new Outbox(sender), new Closures(closer),
-            logger ?? NullLogger<GameLoginCommandHandler>.Instance), sender));
+            new DisabledPartyRelayLogin(), logger ?? NullLogger<GameLoginCommandHandler>.Instance), sender));
+
+    private sealed class DisabledPartyRelayLogin : IPartyRelayLoginDomainService
+    {
+        public int? Issue(GameSessionIdentity session, int advertisedPort) => null;
+    }
 
     private sealed class DirectLoginBus(GameLoginCommandHandler handler, IGameMessageSender sender) : ICommandBus
     {

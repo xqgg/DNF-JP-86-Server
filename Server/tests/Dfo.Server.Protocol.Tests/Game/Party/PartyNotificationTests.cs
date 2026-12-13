@@ -78,6 +78,18 @@ public sealed class PartyNotificationTests
     }
 
     [Fact]
+    public void Endpoint_body_keeps_distinct_addresses_network_port_and_small_mtu()
+    {
+        var snapshot = Snapshot();
+        var member = snapshot.Members[0] with
+        {
+            Endpoint = new(4, new(192, 168, 1, 9), new(203, 0, 113, 9), 5064, 512),
+        };
+        var body = PartyEndpointsEncoder.EncodeBody(new PartyEndpointsMessage(snapshot with { Members = [member] }));
+        Assert.Equal(Hex("010100C0A80109CB00710913C801000000040002000049"), body);
+    }
+
+    [Fact]
     public void Endpoint_body_uses_reported_octets_network_order_port_and_safe_unknown_fallback()
     {
         var body = PartyEndpointsEncoder.EncodeBody(new PartyEndpointsMessage(Snapshot()));

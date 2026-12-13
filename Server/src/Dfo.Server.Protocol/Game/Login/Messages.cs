@@ -18,5 +18,6 @@ public sealed record GameLoginResponse(
     int EndpointPortA,
     int EndpointPortB) : IGameCmdMessage
 {
+    public int? RelayIdentity { get; init; }
     public ServerMessageType MessageType => ServerMessageType.GameLogin;
 }

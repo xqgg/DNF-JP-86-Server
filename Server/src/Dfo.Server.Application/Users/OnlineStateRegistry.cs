@@ -36,7 +36,9 @@ internal sealed class OnlineStateRegistry(IDomainTransactionAccessor transaction
     private readonly Dictionary<OnlineUserId, OnlineUser> byId = [];
     private readonly Dictionary<NetworkConnectionId, OnlineUserId> byConnection = [];
     private readonly Dictionary<AccountId, Selection> selections = [];
-    private readonly Dictionary<GameSessionIdentity, SessionEndpoint> endpoints = [];
+    private readonly Dictionary<GameSessionIdentity, SessionEndpointObservation> endpoints = [];
+    private readonly Dictionary<int, (GameSessionIdentity Session, Guid Listener)> relayGrants = [];
+    private readonly Dictionary<GameSessionIdentity, int> relayIdentities = [];
 
     internal OnlineStateRegistry(IDomainTransactionAccessor transactions) : this(transactions, new(), TimeProvider.System) { }
 
@@ -318,12 +320,46 @@ internal sealed class OnlineStateRegistry(IDomainTransactionAccessor transaction
         && user.AccountId == selection.Session.AccountId
         && byConnection.TryGetValue(selection.Session.ConnectionId, out var owner) && owner == ownerId;
 
+    internal int? IssueRelayIdentity(GameSessionIdentity session, Guid listener)
+    {
+        GameplayWriteAssertion.Writing(nameof(OnlineStateRegistry) + "." + nameof(IssueRelayIdentity));
+        lock (sync)
+        {
+            if (!byId.TryGetValue(session.OnlineUserId, out var user)
+                || user.Connection.ConnectionId != session.ConnectionId || user.AccountId is null
+                || user.Connection.EndpointKind != NetworkEndpointKind.Game || user.Connection.RemoteAddress is null)
+                return null;
+            if (relayIdentities.TryGetValue(session, out var existing))
+            {
+                if (relayGrants[existing].Listener == listener) return existing;
+                relayGrants.Remove(existing);
+            }
+
+            int identity;
+            do identity = System.Security.Cryptography.RandomNumberGenerator.GetInt32(65536, int.MaxValue);
+            while (relayGrants.ContainsKey(identity));
+            relayIdentities[session] = identity;
+            relayGrants.Add(identity, (session, listener));
+            return identity;
+        }
+    }
+
+    internal GameSessionIdentity? ResolveRelayIdentity(int identity, Guid listener, System.Net.IPAddress address)
+    {
+        lock (sync)
+        {
+            if (!relayGrants.TryGetValue(identity, out var grant) || grant.Listener != listener
+                || !byId.TryGetValue(grant.Session.OnlineUserId, out var user)
+                || user.Connection.RemoteAddress is not { } remote || !remote.MapToIPv6().Equals(address.MapToIPv6()))
+                return null;
+            return grant.Session;
+        }
+    }
+
     public bool TryObserveEndpoint(GameSessionIdentity session, SessionEndpoint endpoint)
     {
         GameplayWriteAssertion.Writing(nameof(OnlineStateRegistry) + "." + nameof(TryObserveEndpoint));
         ArgumentNullException.ThrowIfNull(endpoint);
-        if (!endpoint.IsValid)
-            return false;
 
         lock (sync)
         {
@@ -336,12 +372,14 @@ internal sealed class OnlineStateRegistry(IDomainTransactionAccessor transaction
                 return false;
             }
 
-            endpoints[session] = endpoint;
+            if (onlineUser.Connection.EndpointKind != NetworkEndpointKind.Game)
+                return false;
+            endpoints[session] = SessionEndpointPolicy.Observe(endpoint, onlineUser.Connection.RemoteAddress);
             return true;
         }
     }
 
-    public SessionEndpoint? FindEndpoint(GameSessionIdentity session)
+    public SessionEndpointObservation? FindEndpoint(GameSessionIdentity session)
     {
         lock (sync)
         {
@@ -361,7 +399,9 @@ internal sealed class OnlineStateRegistry(IDomainTransactionAccessor transaction
     {
         // The selection stays: its teardown still has to release what it holds elsewhere, and
         // from now on it reads as revoked.
-        endpoints.Remove(SnapshotOf(user).SessionIdentity);
+        var session = new GameSessionIdentity(user.Id, user.Connection.ConnectionId);
+        endpoints.Remove(session);
+        if (relayIdentities.Remove(session, out var identity)) relayGrants.Remove(identity);
         byConnection.Remove(user.Connection.ConnectionId);
         byId.Remove(user.Id);
     }

@@ -414,6 +414,15 @@ public sealed partial class PartyService(
                 : PartySnapshot.Virtual(character, modeRules.DefaultSettings);
     }
 
+    // Check both members in a single read without constructing a roster for every peer frame.
+    internal (PartyKey Key, PartyCharacterSnapshot Target)? SharedParty(CharacterId first, CharacterId second)
+    {
+        lock (sync)
+            return membership.TryGetValue(first, out var party)
+                && membership.TryGetValue(second, out var other) && party == other
+                && party.Find(second) is { } target ? (party.Key, target.Character) : null;
+    }
+
     public PartyKey KeyOf(CharacterId characterId)
     {
         lock (sync)

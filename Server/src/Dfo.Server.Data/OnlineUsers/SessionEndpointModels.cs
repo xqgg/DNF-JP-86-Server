@@ -7,7 +7,12 @@ public readonly record struct SessionIpv4Address(byte A, byte B, byte C, byte D)
     public bool IsUsableUnicast => A is > 0 and < 224 and not 127;
 }
 
-/// <summary>The latest UDP endpoint observed for one exact game-connection session.</summary>
+/// <summary>Only Published may be used for peer traffic. The report is not proof of ownership.</summary>
+public sealed record SessionEndpointObservation(
+    SessionEndpoint Reported,
+    SessionIpv4Address? TcpAddress,
+    SessionEndpoint? Published);
+
 public sealed record SessionEndpoint(
     byte NatType,
     SessionIpv4Address InnerAddress,
