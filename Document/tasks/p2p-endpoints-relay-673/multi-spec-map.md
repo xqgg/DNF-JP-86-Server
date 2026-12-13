@@ -21,11 +21,13 @@ workspace:
 | SC | Requirement | Progress | Evidence | Remaining gap | Constraint |
 |---|---|---|---|---|---|
 | SC-1 至 SC-3 | 会话与发布 | satisfied | [端点隔离结果](attempts/spec-001-session-endpoints/result.md) | A21 属于 SC-4/5 | aligned |
-| SC-4 至 SC-6 | 中继 | in_progress | 静态调查 | 实现与双端验收 | aligned |
-| SC-7、SC-8 | 关联和验收 | in_progress | 任务契约 | 验收说明及结果 | aligned |
+| SC-4、SC-5 | 原生中继 | in_progress | [静态与隔离验证](attempts/spec-002-native-relay/result.md) | 缺 A21 双端直连及阻断对照 | aligned |
+| SC-6 | 授权与失效 | satisfied | [隔离结果](attempts/spec-002-native-relay/result.md) | 实机对应 SC-4、SC-5 | aligned |
+| SC-7 | 关联 | satisfied | [关联样例](acceptance.md) | 客户端最终选路需另观测 | aligned |
+| SC-8 | 验收 | in_progress | [验收步骤](acceptance.md) | 实机未测，保留候选状态 | aligned |
 
 ## Spec Attempts
 | # | Attempt | TaskContract | Outcome | Affects | Result | Git result |
 |---:|---|---|---|---|---|---|
 | 1 | session-endpoints | [端点](attempts/spec-001-session-endpoints/TaskContract.md) | candidate | SC-1 至 SC-3、SC-7、SC-8 | [结果](attempts/spec-001-session-endpoints/result.md) | 51cf29f34 |
-| 2 | native-relay | [原生中继](attempts/spec-002-native-relay/TaskContract.md) | active | SC-4 至 SC-8 | | |
+| 2 | native-relay | [原生中继](attempts/spec-002-native-relay/TaskContract.md) | candidate | SC-4 至 SC-8 | [结果](attempts/spec-002-native-relay/result.md) | b93c90129 |
